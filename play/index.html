@@ -5086,12 +5086,16 @@ function taEmailFix(email){
      .replace(/traditonal/,'traditional').replace(/shcool/,'school').replace(/scool/,'school');
   return d!==dom?user+'@'+d:null;
 }
-function taMsg(t,good){$('taMsg').textContent=t;$('taMsg').className='msg '+(good?'good':'bad');}
+function taMsg(t,good){$('taMsg').textContent=t;$('taMsg').className='msg '+(good?'good':'bad');if(t&&!good&&taMode==='up')tpxSignErr(t);}
+/* funnel: why sign-ups fail (a reason code only, never the email or name) */
+const TPX_ERR=[[/your email address/,'email_missing'],[/Did you mean/,'email_typo'],[/your name/,'name_missing'],[/at least 8/,'password_short'],[/tick the box/,'agree_unticked'],[/too easy/,'weak_password'],[/Too many/,'rate_limit'],[/already has an account/,'already_has_account'],[/Could not create/,'create_failed']],tpxErrSent={};
+function tpxSignErr(t){const f=TPX_ERR.find(x=>x[0].test(t)),reason=f?f[1]:'other';if(tpxErrSent[reason])return;tpxErrSent[reason]=1;ttTeacherPx('SignUpError',{reason});}
 function setTaMode(m){
   taMode=m;$('taModeIn').classList.toggle('on',m==='in');$('taModeUp').classList.toggle('on',m==='up');
   $('taUpOnly').hidden=$('taAgreeRow').hidden=$('taPassHint').hidden=(m!=='up');
   $('taForgotRow').hidden=(m==='up');$('taGo').textContent=m==='up'?'Create my teacher account':'Sign in';
   $('taPass').autocomplete=m==='up'?'new-password':'current-password';taMsg('');
+  if(m==='up')ttTeacherPx('ViewSignUpForm',null,true);
 }
 function openTAuth(msg,good){
   $('taForm').hidden=false;$('taCheck').hidden=true;setTaMode('in');if(msg)taMsg(msg,good);
@@ -5210,6 +5214,7 @@ $('taGo').onclick=taSubmit;$('taForgot').onclick=taForgot;$('rcGo').onclick=taSe
 $('taCheckBack').onclick=()=>openTAuth();
 $('taBack').onclick=()=>{if(me)goMenu();else{renderLogin();show('s-login');}};
 ['taEmail','taPass','taName','taSchool'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter')taSubmit();}));
+['taEmail','taPass','taName','taSchool'].forEach(id=>$(id).addEventListener('focus',()=>{if(taMode==='up')ttTeacherPx('SignUpFormStart',null,true);}));
 $('rcPass').addEventListener('keydown',e=>{if(e.key==='Enter')taSetPassword();});
 const tlinkKey=(id,fn)=>{$(id).onclick=fn;$(id).addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fn();}});};
 tlinkKey('loginTeacher',()=>{TA.next='dash';ensureTeacher('dash').then(ok=>{if(ok)taGo();});});
@@ -5252,6 +5257,7 @@ async function goCheckout(o){o=o||{};let pref={};try{pref=JSON.parse(sessionStor
   try{const eid='tts_'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);localStorage.setItem('tt_eid',eid);q.set('eid',eid);
     const ck=n=>{const m=document.cookie.match(new RegExp('(?:^|; )'+n+'=([^;]*)'));return m?decodeURIComponent(m[1]):'';};
     const fbp=ck('_fbp'),fbc=ck('_fbc');if(fbp)q.set('fbp',fbp);if(fbc)q.set('fbc',fbc);}catch(e){}
+  try{sessionStorage.setItem('tt_cotried','1');}catch(e){}
   ttTeacherPx('InitiateCheckout',tpxPlan(o));await tpxFlush();
   location.href=TT_CHECKOUT_URL+'?'+q.toString();}
 async function skipCard(btn){btn.disabled=true;
@@ -5261,6 +5267,8 @@ function renderCardGate(T){
   const body=$('tdBody');
   if(TA.coWait)return body.replaceChildren(h('div',{class:'card td-gate'},h('h2',null,'Setting up your free trial…'),h('p',{class:'sub'},'This takes a few seconds after checkout. The page will open by itself.')));
   const pp=tpxPlan(),bundle=pp.content_name!=='Turn-Table',monthly=pp.content_category==='monthly';
+  ttTeacherPx('ViewCardPage',{content_name:pp.content_name,content_category:pp.content_category,after_free_day:T.card_skipped?1:0},true);
+  try{if(sessionStorage.getItem('tt_cotried'))ttTeacherPx('ReturnedWithoutTrial',{content_name:pp.content_name,content_category:pp.content_category},true);}catch(e){}
   const fmt=d=>d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
   const end=new Date(Date.now()+7*864e5),remind=new Date(end.getTime()-3*864e5);
   const product=bundle?'Turn-Table™ + The Science Hook Lab':'Turn-Table™';
@@ -5284,9 +5292,9 @@ function renderCardGate(T){
     h('div',{class:'td-trust'},
       h('img',{src:'/welcome/img/dennis.webp',alt:'Dennis Turner',width:56,height:56,loading:'lazy'}),
       h('div',null,
-        h('p',null,h('b',null,'Made by Dennis Turner, '),'a 7th grade science teacher in New York. Questions? ',h('a',{href:'mailto:dennisturner@thesciencehooklab.com'},'Email me'),'.'),
-        h('p',null,'Students join with a class code and a made-up nickname: no student emails or real names, and no ads or tracking on student screens. ',h('a',{href:'/privacy/#laws',target:'_blank',rel:'noopener'},'Privacy, FERPA and COPPA')))),
-    h('p',{class:'td-email'},'Your account email: ',h('b',null,T.email||''),' ',T.card_skipped?null:h('a',{href:'#',onclick:e=>{e.preventDefault();taStartOver(T);}},'Typo? Start over'),' · ',h('a',{href:'#',onclick:e=>{e.preventDefault();taLogout();}},'Sign out'))));
+        h('p',null,h('b',null,'Made by Dennis Turner, '),'a 7th grade science teacher in New York. Questions? ',h('a',{href:'mailto:dennisturner@thesciencehooklab.com',onclick:()=>ttTeacherPx('CardPageEmailMe',null,true)},'Email me'),'.'),
+        h('p',null,'Students join with a class code and a made-up nickname: no student emails or real names, and no ads or tracking on student screens. ',h('a',{href:'/privacy/#laws',target:'_blank',rel:'noopener',onclick:()=>ttTeacherPx('CardPagePrivacy',null,true)},'Privacy, FERPA and COPPA')))),
+    h('p',{class:'td-email'},'Your account email: ',h('b',null,T.email||''),' ',T.card_skipped?null:h('a',{href:'#',onclick:e=>{e.preventDefault();ttTeacherPx('CardPageStartOver',null,true);taStartOver(T);}},'Typo? Start over'),' · ',h('a',{href:'#',onclick:e=>{e.preventDefault();ttTeacherPx('CardPageSignOut',null,true);taLogout();}},'Sign out'))));
 }
 /* Stripe billing portal on the Science Hook Lab (manage card, cancel). */
 async function openBilling(){const r=await tcall('tt_t_checkout_token');if(!r||!r.token)return;

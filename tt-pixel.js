@@ -12,11 +12,15 @@
  *    Only the events Turn-Table sends by name are recorded.
  *
  * Events this site sends:
- *   Landing page   PageView, ViewContent, ClickSignUp (custom, when a trial/sign-up button is clicked)
+ *   Landing page   PageView, ViewContent, ClickSignUp (custom, when a trial/sign-up button is clicked),
+ *                  funnel (custom): ScrollHalf, ViewPricing, ScrollEnd, Stay30s, OpenFAQ {question}
  *   Teacher app    ViewContent (sign-in page), Lead (sign-up form sent), CompleteRegistration
- *                  (first sign-in after confirming email), InitiateCheckout (sent to card page),
+ *                  (first sign-in), InitiateCheckout (pressed "Start my free trial" on the card page),
  *                  StartTrial (back from checkout), plus custom: TeacherDashboard, ClassCreated,
- *                  TeacherTriedGames, TeacherViewedData
+ *                  TeacherTriedGames, TeacherViewedData, SkipCard (took the free day)
+ *                  funnel (custom): ViewSignUpForm, SignUpFormStart, SignUpError {reason},
+ *                  ViewCardPage {after_free_day}, ReturnedWithoutTrial (came back from checkout
+ *                  with no card), CardPageEmailMe, CardPagePrivacy, CardPageStartOver, CardPageSignOut
  *   Purchase is NOT sent from here: a trial turns into a payment days later, so it has to come
  *   from the Stripe webhook on the server (Meta Conversions API).
  */

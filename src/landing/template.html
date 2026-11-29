@@ -849,7 +849,14 @@ h2{background:linear-gradient(100deg,var(--ink) 0%,var(--ink) 60%,#2b3f86 100%);
     let plan='';try{plan=new URL(a.href,location.href).searchParams.get('plan')||'';}catch(x){}
     P.track('ClickSignUp',{content_name:'Teacher sign-up',plan});
     if(e.ctrlKey||e.metaKey||e.shiftKey||a.target==='_blank')return;
-    e.preventDefault();setTimeout(()=>{location.href=a.href;},300);});})();
+    e.preventDefault();setTimeout(()=>{location.href=a.href;},300);});
+  /* funnel: how far down the page visitors get, and what they open */
+  const sent={},once=(n,p)=>{if(sent[n])return;sent[n]=1;P.track(n,p||{});};
+  const pr=document.getElementById('pricing');
+  if(pr&&'IntersectionObserver' in window)new IntersectionObserver((es,o)=>{if(es.some(x=>x.isIntersecting)){once('ViewPricing');o.disconnect();}},{threshold:0.3}).observe(pr);
+  addEventListener('scroll',()=>{const d=document.documentElement,f=(scrollY+innerHeight)/d.scrollHeight;if(f>=0.5)once('ScrollHalf');if(f>=0.9)once('ScrollEnd');},{passive:true});
+  document.querySelectorAll('.faq details').forEach((d,i)=>d.addEventListener('toggle',()=>{if(!d.open||sent['faq'+i])return;sent['faq'+i]=1;P.track('OpenFAQ',{question:((d.querySelector('summary')||{}).textContent||'').slice(0,80)});}));
+  setTimeout(()=>once('Stay30s'),30000);})();
 </script>
 <script>
 const GAMES={{GAMES}};
