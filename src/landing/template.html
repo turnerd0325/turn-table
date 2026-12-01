@@ -103,7 +103,7 @@ section{position:relative}
 .hero .wrap{position:relative;display:grid;grid-template-columns:1.08fr .92fr;gap:48px;align-items:center;padding-top:128px;padding-bottom:64px}
 .kicker{display:inline-flex;align-items:center;gap:10px;font-size:15px;font-weight:600;color:var(--sun2);margin-bottom:26px}
 .kicker i{width:8px;height:8px;border-radius:50%;background:var(--sun);box-shadow:0 0 12px var(--sun)}
-.hero h1{color:#fff;font-size:clamp(42px,4.7vw,68px);font-weight:760;letter-spacing:-.018em;line-height:1.02;font-stretch:94%}
+.hero h1{color:#fff;font-size:clamp(40px,4vw,58px);font-weight:760;letter-spacing:-.018em;line-height:1.02;font-stretch:94%}
 .hero h1 span{display:block;color:#8ea0cc;font-weight:560;margin-top:.12em}
 .hero .lede{color:#b3c0de;margin:26px 0 34px;font-size:20px;max-width:52ch}
 .hero .ctas{display:flex;gap:14px;flex-wrap:wrap}
@@ -331,6 +331,18 @@ section{position:relative}
 .nocharge{margin-top:16px;font-size:14.5px;line-height:1.45;font-weight:650;color:var(--muted)}
 .nocharge::before{content:"";display:inline-block;vertical-align:-3px;margin-right:7px;width:16px;height:16px;border-radius:50%;background:var(--good,#1f9d55) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.3l2.2 2.2 4.8-4.9' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat}
 .hero .nocharge,.close p.nocharge{color:#cfd8ec}
+.hero .lede em{font-style:normal;color:#fff;font-weight:700}
+.offer{margin:0 0 18px;font-size:17px;line-height:1.45;color:#dfe6f6}
+.offer b{color:#fff}
+.deal{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 16px;padding:12px 16px;border-radius:14px;background:rgba(255,200,87,.12);border:1px solid rgba(255,200,87,.45);color:#ffe7ad;font-size:15.5px;line-height:1.4;max-width:560px}
+.deal[hidden]{display:none}
+.deal b{background:var(--sun);color:var(--night);font-weight:800;border-radius:999px;padding:3px 10px;font-size:13px;letter-spacing:.02em}
+.deal code{font:800 15.5px/1 var(--body);color:#fff;letter-spacing:.04em}
+.mbar{position:fixed;left:0;right:0;bottom:0;z-index:60;display:none;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgba(8,18,46,.96);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid rgba(255,255,255,.14);transform:translateY(110%);transition:transform .25s ease}
+.mbar.on{transform:none}
+.mbar span{color:#cfd8ee;font-size:14px;line-height:1.3}
+.mbar span b{display:block;color:#fff;font-size:15.5px}
+.mbar .btn{height:46px;padding:0 18px;font-size:15.5px;white-space:nowrap;flex:none}
 .close p.nocharge{margin:18px auto 0;font-size:15px}
 .plan .nocharge{text-align:center;margin-top:12px;font-size:13.5px}
 .plan.best .nocharge{color:#cfd8ec}
@@ -443,8 +455,19 @@ h2{background:linear-gradient(100deg,var(--ink) 0%,var(--ink) 60%,#2b3f86 100%);
   .pad.founder{padding:48px 0}
   .nav .login,.nav .btn{display:none}
   .nav .wrap{height:72px}
-  .hero .wrap{padding-top:104px;padding-bottom:72px}
-  .hero .lede{font-size:19px}
+  .hero .wrap{padding-top:88px;padding-bottom:72px}
+  .kicker{margin-bottom:16px;font-size:14px}
+  .hero h1{font-size:31px;line-height:1.06}
+  .hero h1 span{font-size:.82em}
+  .hero .lede{font-size:16.5px;line-height:1.5;margin:14px 0 16px}
+  .deal{font-size:14px;padding:9px 12px;margin-bottom:12px;gap:4px 8px}
+  .deal code{font-size:14px}
+  .offer{font-size:15.5px;margin-bottom:14px}
+  .hero .nocharge{margin-top:10px}
+  .hero .ctas .btn.ghost{display:none}
+  .hero .ctas .btn.sun{width:100%}
+  .mbar{display:flex}
+  body{padding-bottom:72px}
   .proof{gap:26px}
   .stack{aspect-ratio:1.05;margin:8px 0 12px;width:100%}
   .shot{padding:6px;border-radius:12px}
@@ -498,14 +521,16 @@ h2{background:linear-gradient(100deg,var(--ink) 0%,var(--ink) 60%,#2b3f86 100%);
 <section class="hero">
   <div class="wrap">
     <div>
-      <p class="kicker"><i></i>NGSS-aligned middle school science, grades 6 to 8</p>
-      <h1>Games were never the problem.<span>Putting the science second is.</span></h1>
-      <p class="lede">Too many science games ask two or three questions, then reward kids with a game that has nothing to do with science. In Turn-Table, the science is the game the whole time. Every level checks what students actually know, and every miss is explained before they try again.</p>
+      <p class="kicker"><i></i>Made by a 7th grade science teacher</p>
+      <h1>Science review kids can't guess their way through.<span>Every point comes from the science.</span></h1>
+      <p class="lede">No three questions and then a reward game that has nothing to do with science. In Turn-Table, the science <em>is</em> the game: build the atom, wire the circuit, rebuild Pangaea. 24 NGSS games that run on any Chromebook.</p>
+      <p class="deal" id="heroDeal" hidden><b>Cyber Monday</b>Code <code>CYBORGMON</code> takes 30% off your first year. Ends Tue 10 am ET.</p>
+      <p class="offer"><b>$36 a year</b> founding price for the first 100 teachers · <b>7 days free</b></p>
       <div class="ctas">
-        <a class="btn sun" href="/play/?teacher=new">Start your free trial</a>
+        <a class="btn sun" href="/play/?teacher=new">Start my free 7-day trial</a>
         <a class="btn ghost" href="#games">See all 24 games</a>
       </div>
-      <p class="nocharge">No charge until the end of the trial period.</p>
+      <p class="nocharge">No charge for 7 days. Cancel anytime.</p>
       <p class="hero-ngss"><b>NGSS</b>Every game is built on an NGSS standard. <a href="#ngss" style="color:#fff;font-weight:700">See the standards ↓</a></p>
       <div class="proof">
         <div><b>24</b><span>education-focused games</span></div>
@@ -841,6 +866,16 @@ h2{background:linear-gradient(100deg,var(--ink) 0%,var(--ink) 60%,#2b3f86 100%);
   </div>
 </footer>
 
+<div class="mbar" id="mbar" aria-hidden="true"><span><b>7 days free</b>then $36 a year, founding price</span><a class="btn sun" href="/play/?teacher=new" tabindex="-1">Start free trial</a></div>
+<script>
+/* Cyber Monday code in the hero: same window as the card page (until Tue Dec 1, 10 am ET) */
+(()=>{const n=Date.now(),d=document.getElementById('heroDeal');if(d&&n>=Date.parse('2026-11-30T00:00:00Z')&&n<Date.parse('2026-12-01T15:00:00Z'))d.hidden=false;})();
+/* phone sign-up bar: shows once the hero button scrolls away, hides at the closing sign-up section */
+(()=>{const bar=document.getElementById('mbar'),cta=document.querySelector('.hero .ctas'),end=document.querySelector('.close');if(!bar||!cta||!('IntersectionObserver' in window))return;
+  let pastHero=false,atEnd=false;const set=()=>{const on=pastHero&&!atEnd;bar.classList.toggle('on',on);bar.setAttribute('aria-hidden',on?'false':'true');bar.querySelector('a').tabIndex=on?0:-1;};
+  new IntersectionObserver(es=>{es.forEach(e=>{pastHero=!e.isIntersecting&&e.boundingClientRect.top<0;});set();}).observe(cta);
+  if(end)new IntersectionObserver(es=>{es.forEach(e=>{atEnd=e.isIntersecting;});set();}).observe(end);})();
+</script>
 <script src="/tt-pixel.js"></script>
 <script>
 /* ad pixel: teacher-facing landing page (see /tt-pixel.js) */
