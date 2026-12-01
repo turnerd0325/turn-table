@@ -5088,14 +5088,17 @@ function taEmailFix(email){
 }
 function taMsg(t,good){$('taMsg').textContent=t;$('taMsg').className='msg '+(good?'good':'bad');if(t&&!good&&taMode==='up')tpxSignErr(t);}
 /* funnel: why sign-ups fail (a reason code only, never the email or name) */
-const TPX_ERR=[[/your email address/,'email_missing'],[/Did you mean/,'email_typo'],[/your name/,'name_missing'],[/at least 8/,'password_short'],[/tick the box/,'agree_unticked'],[/too easy/,'weak_password'],[/Too many/,'rate_limit'],[/already has an account/,'already_has_account'],[/Could not create/,'create_failed']],tpxErrSent={};
-function tpxSignErr(t){const f=TPX_ERR.find(x=>x[0].test(t)),reason=f?f[1]:'other';if(tpxErrSent[reason])return;tpxErrSent[reason]=1;ttTeacherPx('SignUpError',{reason});}
+const TPX_ERR=[[/your email address/,'email_missing'],[/Did you mean/,'email_typo'],[/your name/,'name_missing'],[/at least 8/,'password_short'],[/tick the box/,'agree_unticked'],[/too easy/,'weak_password'],[/Too many/,'rate_limit'],[/already has an account/,'already_has_account'],[/Could not create/,'create_failed'],[/reach the server/,'network']],tpxErrSent={};
+/* first-party sign-up log: a random per-visit id and a reason code only (no email, no name), so we can see who gets stuck and whether they got through */
+const TA_SID=(()=>{try{return crypto.randomUUID();}catch(e){return String(Date.now())+Math.random().toString(36).slice(2);}})(),taLogged={};
+function taLog(r,once){if(once&&taLogged[r])return;taLogged[r]=1;try{rpc('tt_log_signup',{p_sid:TA_SID,p_reason:r},6000).catch(()=>{});}catch(e){}}
+function tpxSignErr(t){const f=TPX_ERR.find(x=>x[0].test(t)),reason=f?f[1]:'other';taLog(reason);if(tpxErrSent[reason])return;tpxErrSent[reason]=1;ttTeacherPx('SignUpError',{reason});}
 function setTaMode(m){
   taMode=m;$('taModeIn').classList.toggle('on',m==='in');$('taModeUp').classList.toggle('on',m==='up');
   $('taUpOnly').hidden=$('taAgreeRow').hidden=$('taPassHint').hidden=(m!=='up');
   $('taForgotRow').hidden=(m==='up');$('taGo').textContent=m==='up'?'Create my teacher account':'Sign in';
   $('taPass').autocomplete=m==='up'?'new-password':'current-password';taMsg('');
-  if(m==='up')ttTeacherPx('ViewSignUpForm',null,true);
+  if(m==='up'){ttTeacherPx('ViewSignUpForm',null,true);taLog('form_view',true);}
 }
 function openTAuth(msg,good){
   $('taForm').hidden=false;$('taCheck').hidden=true;setTaMode('in');if(msg)taMsg(msg,good);
@@ -5122,7 +5125,7 @@ async function taSubmit(){
         const c=r.j.error_code||r.j.code||'';
         return taMsg(c==='weak_password'?'That password is too easy to guess. Try a longer one with letters and numbers.':(c==='over_email_send_rate_limit'||r.status===429)?'Too many emails were sent just now. Wait a few minutes and try again.':c==='user_already_exists'?'That email already has an account. Tap Sign in.':'Could not create the account. Check the email and try again.');
       }
-      ttTeacherPx('Lead',{content_name:'Teacher sign-up'});
+      ttTeacherPx('Lead',{content_name:'Teacher sign-up'});taLog('ok',true);
       if(r.j.access_token){taSet(r.j);return await taAfterLogin();}
       $('taCheckTxt').textContent=`We sent a link to ${email}. Open it to confirm your email, then come back and sign in. It can take a minute, and it may land in spam.`;
       $('taForm').hidden=true;$('taCheck').hidden=false;
