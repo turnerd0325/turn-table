@@ -11,13 +11,17 @@
 (function (global) {
   'use strict';
 
+  var LAST = null; /* last status drawn, so a dashboard redraw does not blink */
   var CSS = [
-    '.gs{margin:0 0 14px}',
-    '.gs-card{background:var(--card,#fff);border-radius:18px;box-shadow:0 2px 10px rgba(20,33,61,.08);padding:20px;color:var(--ink,#1b2433)}',
-    '.gs-card+.gs-card{margin-top:12px}',
+    '.gs{margin:0 0 16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,340px);gap:16px;align-items:start}',
+    '@media (max-width:980px){.gs{grid-template-columns:minmax(0,1fr)}}',
+    '.gs-card{background:var(--card,#fff);border-radius:16px;border:1px solid rgba(18,40,59,.06);box-shadow:var(--tt-shadow,0 2px 10px rgba(20,33,61,.08));padding:24px 26px;color:var(--ink,#1b2433);min-width:0}',
+    '@media (max-width:720px){.gs-card{padding:18px 16px}}',
+    
     '.gs-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 4px}',
-    '.gs-head h2{margin:0;font-size:22px}',
-    '.gs-count{color:var(--muted,#5b6b86);font-size:14px;font-weight:600}',
+    '.gs-head{align-items:center}',
+    '.gs-head h2{margin:0;font-size:24px}',
+    '.gs-count{color:var(--tt-teal-ink,#5b6b86);background:var(--tt-teal-tint,#f1f4fa);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:600}',
     '.gs-lead{color:var(--muted,#5b6b86);margin:0 0 16px;max-width:64ch}',
     '.gs-steps{list-style:none;margin:0;padding:0}',
     '.gs-step{position:relative;display:grid;grid-template-columns:28px minmax(0,1fr);column-gap:14px;padding:0 0 18px}',
@@ -35,7 +39,10 @@
     '.gs-step.locked .gs-dot{background:#f4f7fc}',
     '.gs-text{margin:4px 0 0;color:var(--muted,#5b6b86);font-size:15px;line-height:1.5;max-width:64ch}',
     '.gs-state{margin:6px 0 0;font-size:14px;font-weight:600;color:var(--ink,#1b2433)}',
-    '.gs-step.current .gs-body{background:#f4f7fe;border:1px solid var(--line,#d5deee);border-radius:14px;padding:14px 16px;margin-top:-6px}',
+    '.gs-step.current .gs-body{background:var(--tt-teal-tint,#f4f7fe);border:1px solid var(--tt-teal-line,#d5deee);border-radius:14px;padding:14px 18px 16px;margin-top:-6px}',
+    '.gs-step.done .gs-dot svg{animation:gsCheck .35s ease both}',
+    '@keyframes gsCheck{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:none}}',
+    '@media (prefers-reduced-motion:reduce){.gs-step.done .gs-dot svg{animation:none}}',
     '.gs-row{margin:12px 0 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}',
     '.gs-link{text-align:left;font:inherit;font-size:14px;font-weight:600;background:none;border:0;padding:4px 0;color:var(--accent,#2f6bff);text-decoration:underline;text-underline-offset:3px;cursor:pointer}',
     '.gs-form{margin:14px 0 0;display:grid;gap:14px;max-width:640px}',
@@ -48,12 +55,14 @@
     '.gs-check input{width:18px;height:18px;margin:2px 0 0;flex:none}',
     '.gs-note{margin:0;padding:12px 14px;border-left:3px solid var(--line,#d5deee);background:#f7f9fd;border-radius:0 10px 10px 0;font-size:14px;line-height:1.5;color:var(--ink,#1b2433)}',
     '.gs-err{margin:0;font-size:14px;font-weight:600;color:var(--bad,#d64545);min-height:20px}',
-    '.gs-price h3{margin:0 0 10px;font-size:18px}',
-    '.gs-amounts{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin:0 0 10px}',
+    '.gs-price{position:relative;overflow:hidden}',
+    '.gs-price::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,var(--tt-orange,#f5b700),#f2b27a)}',
+    '.gs-price h3{margin:0 0 12px;font-size:13px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted,#5b6b86)}',
+    '.gs-amounts{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin:0 0 14px;padding:0 0 14px;border-bottom:1px solid var(--line,#d5deee)}',
     '.gs-now{color:var(--muted,#5b6b86);font-size:15px}',
     '.gs-now s{text-decoration-thickness:1px}',
-    '.gs-new{font-size:26px;font-weight:800;line-height:1.1}',
-    '.gs-new small{font-size:15px;font-weight:600;color:var(--muted,#5b6b86)}',
+    '.gs-new{font-family:var(--tt-display,inherit);font-size:44px;font-weight:600;line-height:1;letter-spacing:-.02em;color:var(--navy,#14213d)}',
+    '.gs-new small{font-family:Inter,system-ui,sans-serif;font-size:15px;font-weight:500;letter-spacing:0;color:var(--muted,#5b6b86)}',
     '.gs-price p{margin:0 0 6px;font-size:15px;line-height:1.55;max-width:64ch}',
     '.gs-price p.gs-fine{color:var(--muted,#5b6b86);font-size:14px;margin:0}',
     '.gs-print{position:fixed;inset:0;z-index:1000;background:rgba(20,33,61,.55);overflow:auto;padding:24px 12px}',
@@ -182,12 +191,14 @@
     function curClass() { var k = classes(); return k.filter(function (c) { return c.id === o.classId; })[0] || k[0] || null; }
     function call(fn) { return function () { if (typeof fn === 'function') fn(); }; }
 
+    var who = String((o.me && o.me.teacher && (o.me.teacher.id || o.me.teacher.email || o.me.teacher.name)) || '');
     function load() {
       return o.rpc('tt_a_gs_status', {}).then(function (s) { draw(s && s.ok && s.show ? s : null); })
         .catch(function () { draw(null); });
     }
 
     function draw(S) {
+      LAST = { who: who, s: S };
       root.replaceChildren();
       root.hidden = !S;
       if (!S) return;
@@ -289,6 +300,7 @@
         el('p', { class: 'gs-fine' }, 'We apply it to your plan within one business day.')));
     }
 
+    if (LAST && LAST.who === who && LAST.s) draw(LAST.s);
     return load();
   }
 

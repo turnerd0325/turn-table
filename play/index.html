@@ -2719,10 +2719,11 @@ body.ingame .ngsvg.kfsvg,.ngsvg.kfsvg{display:block;width:100%;height:auto;max-h
 .nickwarn{margin:6px 0 10px;padding:10px 12px;border-radius:12px;background:#fff4d6;border:2px solid #f0c24a;color:#5a3d00;font-size:14.5px;line-height:1.4}.nickwarn b{display:block;color:#3d2900}
 .tm{font-size:.5em;vertical-align:super;line-height:0;margin-left:.08em;font-weight:600;letter-spacing:0}
 </style>
+<link rel="stylesheet" href="tt-theme.css?v=1">
 </head>
 <body>
 <header>
-  <div class="brand" id="brand"><i data-logo="30"></i><span>Turn-Table<sup class="tm">™</sup></span></div>
+  <div class="brand" id="brand"><i data-logo="30"></i><span>Turn-Table<sup class="tm">™</sup></span><span class="brandby"><img src="shl-mark.webp" alt="" width="25" height="26">by The Science Hook Lab</span></div>
   <div id="feedBar" hidden role="marquee" aria-label="Live scores from other players"></div>
   <div id="userChip" hidden>
     <span class="who" id="userName"></span>
@@ -3651,7 +3652,7 @@ body.ingame .ngsvg.kfsvg,.ngsvg.kfsvg{display:block;width:100%;height:auto;max-h
 <div id="fx" aria-hidden="true"></div>
 <div id="countdown" hidden><div id="cdNum"></div></div>
 
-<script src="tt-getting-started.js?v=1"></script>
+<script src="tt-getting-started.js?v=2"></script>
 <script>
 (function(){
 'use strict';
@@ -5326,19 +5327,24 @@ function renderDash(){
   const body=$('tdBody');
   const els=[];
   /* Getting started checklist (trial teachers only; the score server decides who sees it). */
-  const gs=document.createElement('div');gs.id='gsMount';gs.hidden=true;gs.style.marginBottom='14px';els.push(gs);
-  els.push(h('div',{class:'card'},
-    h('div',{class:'td-top'},
-      h('div',null,h('h2',{style:'margin:0'},I('cap'),`Hi, ${T.name}!`),h('div',{class:'td-plan'+(T.expired?' bad':'')},planTxt),
+  const gs=document.createElement('div');gs.id='gsMount';gs.hidden=true;
+  const navl=(txt,fn,cls)=>h('button',{class:'td-navl'+(cls?' '+cls:''),type:'button',onclick:fn},txt);
+  els.push(h('div',{class:'td-head'},
+    h('div',{class:'td-hrow'},h('h2',{class:'td-hello'},`Hi, ${T.name}!`),
+      h('div',{class:'td-meta'},h('div',{class:'td-plan'+(T.expired?' bad':'')},planTxt),
         T.limits&&!T.limits.unlimited?h('div',{class:'td-use'+(T.limits.students>=T.limits.max_students*.9||T.limits.classes>=T.limits.max_classes?' near':'')},
-          `Classes ${T.limits.classes} of ${T.limits.max_classes} · Students ${T.limits.students} of ${T.limits.max_students}`):null),
-      h('div',{class:'tbar'},act([I('play'),' Play the games'],teacherPlay,'good'),act([I('chart'),' Progress & data'],()=>openProgress(),'good'),act('Class Games',()=>{if(needWrite()){renderCG();showT('s-cg');}},'good'),act('Roster & scores',openRoster),act('Student feedback',openTeacherFeedback),T.role!=='founder'&&!T.needs_card&&(T.plan==='paid'||(T.plan==='trial'&&!T.card_skipped))?act('Manage billing',openBilling):null,T.role==='founder'?act('Founder panel',openFounder):null,T.role==='founder'?act('Inbox',()=>window.open('https://app.thesciencehooklab.com/admin/inbox','_blank','noopener')):null,act('Sign out',taLogout))),
+          `Classes ${T.limits.classes} of ${T.limits.max_classes} · Students ${T.limits.students} of ${T.limits.max_students}`):null)),
+    h('nav',{class:'td-nav','aria-label':'Teacher pages'},h('button',{class:'btn good td-play',type:'button',onclick:teacherPlay},I('play'),' Play the games'),navl([I('chart'),' Progress & data'],()=>openProgress()),navl('Class Games',()=>{if(needWrite()){renderCG();showT('s-cg');}}),navl('Roster & scores',openRoster),navl('Student feedback',openTeacherFeedback),T.role!=='founder'&&!T.needs_card&&(T.plan==='paid'||(T.plan==='trial'&&!T.card_skipped))?navl('Manage billing',openBilling):null,T.role==='founder'?navl('Founder panel',openFounder):null,T.role==='founder'?navl('Inbox',()=>window.open('https://app.thesciencehooklab.com/admin/inbox','_blank','noopener')):null,navl('Sign out',taLogout,'out')),
+    h('p',{class:'td-trynote'},h('b',null,'Try every game yourself. '),'Play any game as a student would, including Review, Pre-Test and Post-Test. Nothing you do there is saved to a class.')));
+  els.push(gs);
+  els.push(
     T.expired&&T.free_lock?h('div',{class:'td-banner'},h('b',null,'Your free trial has ended. '),'Your students can still play the free version: Speed Find, Cell Shop and Moonwatch (first levels, 3 plays a day). Everything else, Pre-Test and Post-Test, and Class Games come with a membership. ',h('a',{href:'#',onclick:e=>{e.preventDefault();goCheckout({trial:0});}},'Upgrade now')):
 T.expired?h('div',{class:'td-banner'},'Your free trial has ended. You can still look at your classes and scores, but you cannot start class games or make new classes. ',TT_CHECKOUT_LIVE?h('a',{href:'#',onclick:e=>{e.preventDefault();goCheckout({trial:0});}},'Upgrade to keep going'):'Contact Turn-Table™ to keep going','.'):
     TT_CHECKOUT_LIVE&&T.card_skipped&&T.plan==='trial'?h('div',{class:'td-up'},h('div',null,h('b',null,'Free day pass. '),h('span',null,'Add a card any time to get your full 7-day free trial. No charge until it ends.')),h('div',{class:'td-upact'},h('a',{class:'btn sm good',href:'#',onclick:e=>{e.preventDefault();goCheckout();}},'Add my card'))):
-    TT_CHECKOUT_LIVE&&T.plan==='trial'&&T.role!=='founder'?h('div',{class:'td-up'},h('div',null,h('b',null,'Founding price: $36 a year '),h('s',null,'$49'),h('b',{class:'td-save'},' You save $13 every year.'),h('span',null,' Locked in for as long as you stay, for the first 100 teachers. Turn-Table unlocks as soon as you check out.')),h('div',{class:'td-upact'},h('a',{class:'btn sm good',href:'#',onclick:e=>{e.preventDefault();goCheckout({trial:0});}},'Upgrade now'),h('a',{class:'td-month',href:'#',onclick:e=>{e.preventDefault();goCheckout({trial:0,billing:'monthly'});}},'or pay monthly, $7 a month'))):null,
-    h('div',{class:'td-try'},h('div',null,h('b',null,'Try every game yourself'),h('span',null,'Play any game as a student would, including Review, Pre-Test and Post-Test. Nothing you do there is saved to a class.')),act([I('play'),' Play the games'],teacherPlay,'good big')),
-    h('h3',{class:'td-sec',style:'margin-top:4px'},'Your classes'),
+    TT_CHECKOUT_LIVE&&T.plan==='trial'&&T.role!=='founder'?h('div',{class:'td-up'},h('div',null,h('b',null,'Founding price: $36 a year '),h('s',null,'$49'),h('b',{class:'td-save'},' You save $13 every year.'),h('span',null,' Locked in for as long as you stay, for the first 100 teachers. Turn-Table unlocks as soon as you check out.')),h('div',{class:'td-upact'},h('a',{class:'btn sm good',href:'#',onclick:e=>{e.preventDefault();goCheckout({trial:0});}},'Upgrade now'),h('a',{class:'td-month',href:'#',onclick:e=>{e.preventDefault();goCheckout({trial:0,billing:'monthly'});}},'or pay monthly, $7 a month'))):null
+);
+  els.push(h('div',{class:'card td-classes'},
+    h('h3',{class:'td-sec',style:'margin-top:0'},'Your classes'),
     h('div',{class:'td-chips'},...K.map(c=>h('button',{class:'td-chip'+(C&&c.id===C.id?' on':'')+(c.archived?' arch':''),type:'button',onclick:()=>{TA.cls=c.id;store.set('tt_tcls',c.id);renderDash();}},c.name+(c.archived?' (archived)':''),h('small',null,` · ${c.students} student${c.students===1?'':'s'}`))),
       h('button',{class:'td-chip add',type:'button',onclick:newClass},'+ New class')),
     C?h('div',{class:'td-class'},
@@ -5541,6 +5547,8 @@ let runId=0, spTimer=null, liveTimer=null, liveTick=null;
 function stopAll(){runId++;clearInterval(spTimer);clearInterval(liveTimer);clearInterval(liveTick);$('countdown').hidden=true;}
 /* screens where a student is actually playing: no live score bar there, and the game gets that room */
 const PLAY_SCREENS=new Set(['s-speed','s-trivia','s-lab','s-explore','s-atom','s-balance','s-diner','s-sep','s-laser','s-blackout','s-evidence','s-coaster','s-ng']);
+/* screens that use the Science Hook Lab theme (tt-theme.css) */
+const TT2_SCREENS=new Set(['s-tdash']);
 const inGame=()=>document.body.classList.contains('ingame');
 function show(id){
   if(me&&GAME_SCREENS[id]&&gameLocked(GAME_SCREENS[id])){stopAll();renderMenu();id='s-menu';}
@@ -5549,6 +5557,7 @@ function show(id){
   document.querySelectorAll('.screen').forEach(s=>s.hidden=(s.id!==id));
   document.body.classList.toggle('stage',id==='s-livet'||id==='s-jpg'||id==='s-live'||id==='s-join');
   document.body.classList.toggle('ingame',PLAY_SCREENS.has(id));
+  document.body.classList.toggle('tt2',TT2_SCREENS.has(id));
   try{if(id!=='s-jpg')jgStop();if(id!=='s-livet'&&id!=='s-jpg')lgSnd.musicStop();}catch(e){}
   $('userChip').hidden=!me; if(me)$('userName').replaceChildren(I('user'),prof().name);
   try{$('btnInbox').hidden=!(TA.me&&TA.me.teacher&&TA.me.teacher.role==='founder');}catch(e){}
