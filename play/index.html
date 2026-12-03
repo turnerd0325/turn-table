@@ -3651,6 +3651,7 @@ body.ingame .ngsvg.kfsvg,.ngsvg.kfsvg{display:block;width:100%;height:auto;max-h
 <div id="fx" aria-hidden="true"></div>
 <div id="countdown" hidden><div id="cdNum"></div></div>
 
+<script src="tt-getting-started.js?v=1"></script>
 <script>
 (function(){
 'use strict';
@@ -5324,6 +5325,8 @@ function renderDash(){
   const act=(txt,fn,cls)=>h('button',{class:'btn sm '+(cls||'ghost'),type:'button',onclick:fn},txt);
   const body=$('tdBody');
   const els=[];
+  /* Getting started checklist (trial teachers only; the score server decides who sees it). */
+  const gs=document.createElement('div');gs.id='gsMount';gs.hidden=true;gs.style.marginBottom='14px';els.push(gs);
   els.push(h('div',{class:'card'},
     h('div',{class:'td-top'},
       h('div',null,h('h2',{style:'margin:0'},I('cap'),`Hi, ${T.name}!`),h('div',{class:'td-plan'+(T.expired?' bad':'')},planTxt),
@@ -5357,6 +5360,10 @@ T.expired?h('div',{class:'td-banner'},'Your free trial has ended. You can still 
   const q=new URLSearchParams(location.search);
   if(T.role!=='founder'&&q.has('founder'))els.push(h('p',{style:'margin-top:14px'},act('Claim founder access',claimFounder)));
   body.replaceChildren(...els.filter(Boolean));
+  try{if(window.TTGettingStarted)TTGettingStarted.mount(gs,{rpc,me:M,classId:C?C.id:null,siteHost:location.host,actions:{
+    newClass,
+    classGames:()=>{if(needWrite()){renderCG();showT('s-cg');}},
+    showCode:()=>{const e=$('tdCode');if(e)e.scrollIntoView({behavior:'smooth',block:'center'});}}});}catch(e){console.error(e);}
 }
 async function saveGames(C,list){
   const prev=C.games_off;C.games_off=list;renderDash();
