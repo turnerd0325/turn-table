@@ -904,3 +904,52 @@ body.ingame .ngsvg.kfsvg,.ngsvg.kfsvg{display:block;width:100%;height:auto;max-h
 @media (max-width:1180px){.pvart{display:none}}
 .pvtxt p{display:block;-webkit-line-clamp:unset;overflow:visible;font-size:clamp(12px,.95vw,13.5px);line-height:1.3}
 .pvart{min-height:40px}
+/* ---- src/ng/casefile.css ---- Case Files (key: casefile) */
+#s-ng[data-g="casefile"] .cfhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.cfrank,.cfmini{display:inline-block;color:#fff;font-weight:900;font-size:12px;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;border-radius:999px;font-family:'IBM Plex Mono',ui-monospace,monospace}
+.cfmini{font-size:9.5px;padding:2px 7px}
+.cfhead b{font-size:18px;font-family:Fredoka,system-ui;flex:1;min-width:0}
+.cfscenewrap{border-radius:14px;overflow:hidden;border:3px solid #12283b;box-shadow:0 8px 24px rgba(18,40,59,.25)}
+.cfscene{display:block;width:100%;height:auto}
+.cfpin{cursor:pointer;outline:none}
+.cfpin .cfring{animation:cfpulse 1.8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.cfpin.seen .cfring{animation:none;opacity:.7}
+.cfpin:hover .cfring,.cfpin:focus-visible .cfring{stroke:#f4b942;stroke-width:5}
+@keyframes cfpulse{0%,100%{transform:scale(1);opacity:.9}50%{transform:scale(1.18);opacity:.35}}
+.cfflick{animation:cfflick 1.3s steps(2) infinite}@keyframes cfflick{50%{opacity:.1}}
+.cfobs{margin-top:10px;background:#fff8ea;border:2px solid #e8833a;border-radius:12px;padding:10px 14px;position:relative}
+.cfobs.empty{background:#f6f8fd;border-color:#d5deee;color:#5b6b86;font-weight:700}
+.cfobs p{margin:4px 0 0;font-size:15.5px;line-height:1.45}
+.cftag{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px;font-weight:700;letter-spacing:.08em;color:#c2410c;text-transform:uppercase}
+.cfbook{background:#f6f1e4;border:3px solid #12283b;border-radius:14px;padding:10px 12px 14px;display:flex;flex-direction:column;gap:8px;
+  background-image:repeating-linear-gradient(#f6f1e4 0 27px,#dfe6f0 27px 28px)}
+.cfbookhd{background:#12283b;color:#fff;margin:-10px -12px 2px;padding:8px 12px;border-radius:10px 10px 0 0;font-weight:900;letter-spacing:.1em;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:13px;display:flex;align-items:center;gap:6px}
+.cfch .ngc{font-size:13.5px;font-weight:700;width:100%}
+.cfch .ngc.on{border-color:#1e8c74;background:#e3f4ef}
+.cfev{display:flex;flex-direction:column;gap:5px}
+.cfevi{display:flex;gap:8px;align-items:flex-start;background:#fff;border:2px solid #d5deee;border-radius:10px;padding:6px 9px;font-weight:700;font-size:13.5px;cursor:pointer}
+.cfevi.on{border-color:#e8833a;background:#fdeedd}
+.cfevi input{margin-top:2px;accent-color:#e8833a;width:16px;height:16px;flex-shrink:0}
+.cfnote{margin:0;color:#5b6b86;font-size:13px;font-style:italic}
+.cfdebrief{font-size:14px;line-height:1.4}
+.cfreconwrap{position:relative}
+.cfrecon{display:block;width:100%;height:auto;border-radius:14px}
+.cfstamp{position:absolute;right:6%;top:10%;font-family:'Archivo Black',Fredoka,system-ui;font-size:34px;color:#e04a3a;border:5px solid #e04a3a;border-radius:10px;padding:4px 14px;transform:rotate(-12deg) scale(2.4);opacity:0;animation:cfslam .45s 7.6s cubic-bezier(.2,1.6,.4,1) forwards;background:rgba(255,255,255,.85)}
+@keyframes cfslam{to{transform:rotate(-12deg) scale(1);opacity:1}}
+.cfcell.shrink{animation:cfshrink 7s ease-in-out forwards;transform-box:fill-box;transform-origin:center}
+.cfcell.grow{transform:scale(.72);animation:cfgrow 7s ease-in-out forwards;transform-box:fill-box;transform-origin:center}
+@keyframes cfshrink{to{transform:scale(.7)}}@keyframes cfgrow{to{transform:scale(1)}}
+.cfh2o{opacity:0}.cfh2o.out{animation:cfout 2.6s ease-in infinite}.cfh2o.in{animation:cfin 2.6s ease-in infinite}
+@keyframes cfout{0%{opacity:1;transform:translateX(0)}100%{opacity:0;transform:translateX(260px)}}
+@keyframes cfin{0%{opacity:1;transform:translateX(0)}100%{opacity:0;transform:translateX(-270px)}}
+.cfgas{animation:cffall 3s ease-in infinite;opacity:0}@keyframes cffall{0%{opacity:1;transform:translateY(0)}85%{opacity:1;transform:translateY(122px)}100%{opacity:0;transform:translateY(126px)}}
+.cftarn{transform-box:fill-box;transform-origin:bottom;transform:scaleY(0);animation:cftarn 7s linear forwards}@keyframes cftarn{to{transform:scaleY(1)}}
+.cfmass{opacity:0;animation:cffade 1s 4s forwards}@keyframes cffade{to{opacity:1}}
+/* projector mode: big type for whole-class play */
+body.cfproj #s-ng[data-g="casefile"] .cfobs p{font-size:22px}
+body.cfproj #s-ng[data-g="casefile"] .cfch .ngc,body.cfproj #s-ng[data-g="casefile"] .cfevi{font-size:18px}
+body.cfproj #s-ng[data-g="casefile"] .cfhead b{font-size:26px}
+@media (prefers-reduced-motion:reduce){.cfpin .cfring,.cfflick,.cfh2o,.cfgas{animation:none}.cfh2o,.cfgas{opacity:1}.cfstamp{animation:none;opacity:1;transform:rotate(-12deg)}}
+
+.cfstep{opacity:0;animation:cffade .8s forwards}
+@media (prefers-reduced-motion:reduce){.cfstep{animation:none;opacity:1}}
