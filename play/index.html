@@ -2719,7 +2719,7 @@ body.ingame .ngsvg.kfsvg,.ngsvg.kfsvg{display:block;width:100%;height:auto;max-h
 .nickwarn{margin:6px 0 10px;padding:10px 12px;border-radius:12px;background:#fff4d6;border:2px solid #f0c24a;color:#5a3d00;font-size:14.5px;line-height:1.4}.nickwarn b{display:block;color:#3d2900}
 .tm{font-size:.5em;vertical-align:super;line-height:0;margin-left:.08em;font-weight:600;letter-spacing:0}
 </style>
-<link rel="stylesheet" href="tt-theme.css?v=1">
+<link rel="stylesheet" href="tt-theme.css?v=2">
 </head>
 <body>
 <header>
@@ -5548,7 +5548,7 @@ function stopAll(){runId++;clearInterval(spTimer);clearInterval(liveTimer);clear
 /* screens where a student is actually playing: no live score bar there, and the game gets that room */
 const PLAY_SCREENS=new Set(['s-speed','s-trivia','s-lab','s-explore','s-atom','s-balance','s-diner','s-sep','s-laser','s-blackout','s-evidence','s-coaster','s-ng']);
 /* screens that use the Science Hook Lab theme (tt-theme.css) */
-const TT2_SCREENS=new Set(['s-tdash']);
+const TT2_SCREENS=new Set(['s-tdash','s-tauth','s-trecover','s-tfound','s-teacher','s-progress','s-cg','s-tfb','s-thist','s-login','s-menu','s-stats','s-feedback','s-end']);
 const inGame=()=>document.body.classList.contains('ingame');
 function show(id){
   if(me&&GAME_SCREENS[id]&&gameLocked(GAME_SCREENS[id])){stopAll();renderMenu();id='s-menu';}
