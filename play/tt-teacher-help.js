@@ -79,7 +79,7 @@
       'Tap **Class Games** on your dashboard, set up the game and start it. Students tap **Class Game** on their menu and type the 4-digit code shown on your screen.'],
 
     ['Account and billing', 'How do I manage billing or cancel?',
-      'Tap **Manage billing** on your dashboard. You can update your card, see receipts or cancel there. Cancelling stays on until the end of the period you have paid for.'],
+      'Tap **Manage billing** on your dashboard. You can update your card, see receipts or cancel there. If you cancel, you keep access until the end of the period you have already paid for (or the end of your free trial) and you will not be charged again.'],
     ['Account and billing', 'How does the free trial work?',
       'The trial is 7 days with a card on file and nothing is charged until it ends. Cancel any time before then and you will not be charged.'],
 
