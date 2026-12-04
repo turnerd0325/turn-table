@@ -2768,7 +2768,7 @@ body.cfproj #s-ng[data-g="casefile"] .cfhead b{font-size:26px}
 .nickwarn{margin:6px 0 10px;padding:10px 12px;border-radius:12px;background:#fff4d6;border:2px solid #f0c24a;color:#5a3d00;font-size:14.5px;line-height:1.4}.nickwarn b{display:block;color:#3d2900}
 .tm{font-size:.5em;vertical-align:super;line-height:0;margin-left:.08em;font-weight:600;letter-spacing:0}
 </style>
-<link rel="stylesheet" href="tt-theme.css?v=2">
+<link rel="stylesheet" href="tt-theme.css?v=3">
 </head>
 <body>
 <header>
@@ -2788,22 +2788,48 @@ body.cfproj #s-ng[data-g="casefile"] .cfhead b{font-size:26px}
 <main>
 <!-- LOGIN -->
 <section class="screen" id="s-login">
-  <div class="card center">
-    <div class="hero"><i data-logo="64"></i></div>
-    <h1 style="text-align:center">Welcome to Turn-Table<sup class="tm">™</sup>!</h1>
-    <p class="sub">Log in to save your scores. Use a nickname — <b>not</b> your full name.</p>
-    <div class="seg">
-      <button id="modeRet" class="on">I've played before</button>
-      <button id="modeNew">I'm new here</button>
+  <div class="lgn">
+    <div class="lgn-p lgn-s" role="region" aria-labelledby="lgnSH">
+      <div class="lgn-band"><h1 id="lgnSH">Student Login Area</h1><p>Students only. Use your nickname and 4-digit PIN.</p></div>
+      <div class="lgn-body">
+        <a class="lgn-strip" id="loginTeacher2" role="button" tabindex="0"><b>Teacher?</b> This is the student area. <u>Go to Teacher Login</u> <span aria-hidden="true">&rarr;</span></a>
+        <p class="sub" style="margin:0 0 12px">Log in to save your scores. Use a nickname &mdash; <b>not</b> your full name.</p>
+        <div class="seg">
+          <button id="modeRet" class="on">I've played before</button>
+          <button id="modeNew">I'm new here</button>
+        </div>
+        <div class="field"><label for="uName">Nickname</label><input type="text" id="uName" maxlength="16" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+        <div class="field"><label for="uPin">4-digit PIN</label><input type="password" id="uPin" maxlength="4" inputmode="numeric" autocomplete="off"></div>
+        <div class="nickwarn" id="nickWarn" hidden><b>Use a nickname, not your real name.</b> Make one up, like NeonFalcon or Atom42. Never type your first and last name.</div>
+        <div class="field" id="classField" hidden><label for="uClass">Class code <small>(6 letters and numbers from your teacher)</small></label><input type="text" id="uClass" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" style="text-transform:uppercase;letter-spacing:3px;font-weight:800"></div>
+        <div class="msg bad" id="loginMsg"></div>
+        <button class="btn" id="btnLogin" style="width:100%">Log in</button>
+        <div id="nameList" style="margin-top:14px" hidden><small class="sub">Tap your nickname:</small><div class="chips" id="nameChips"></div></div>
+        <p class="lgn-forgot"><b>Forgot your PIN?</b> Ask your teacher to reset it. Then tap &ldquo;I've played before&rdquo; and type a new 4-digit PIN.</p>
+      </div>
     </div>
-    <div class="field"><label for="uName">Nickname</label><input type="text" id="uName" maxlength="16" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
-    <div class="field"><label for="uPin">4-digit PIN</label><input type="password" id="uPin" maxlength="4" inputmode="numeric" autocomplete="off"></div>
-    <div class="nickwarn" id="nickWarn" hidden><b>Use a nickname, not your real name.</b> Make one up, like NeonFalcon or Atom42. Never type your first and last name.</div>
-    <div class="field" id="classField" hidden><label for="uClass">Class code <small>(6 letters and numbers from your teacher)</small></label><input type="text" id="uClass" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" style="text-transform:uppercase;letter-spacing:3px;font-weight:800"></div>
-    <div class="msg bad" id="loginMsg"></div>
-    <button class="btn" id="btnLogin" style="width:100%">Log in</button>
-    <div id="nameList" style="margin-top:14px" hidden><small class="sub">Tap your nickname:</small><div class="chips" id="nameChips"></div></div>
-    <p style="text-align:center;margin:16px 0 0"><a class="tlink" id="loginTeacher" role="button" tabindex="0">Teacher? Sign in or create an account</a></p>
+    <div class="lgn-p lgn-t" role="region" aria-labelledby="lgnTH">
+      <div class="lgn-band"><h2 id="lgnTH">Teacher Login</h2><p>Teachers only. Sign in with your email and password.</p></div>
+      <div class="lgn-body">
+        <a class="lgn-tbtn" id="loginTeacher" role="button" tabindex="0">Teacher Login <span aria-hidden="true">&rarr;</span></a>
+        <p class="lgn-links"><a class="tlink" id="loginTeacherNew" role="button" tabindex="0">Create a teacher account</a><span aria-hidden="true">&middot;</span><a class="tlink" id="loginTeacherForgot" role="button" tabindex="0">Forgot your password?</a></p>
+        <ul class="lgn-list">
+          <li>Make classes and share a class code</li>
+          <li>See every student's scores and progress</li>
+          <li>Reset a student's PIN in a few taps</li>
+          <li>Run live class games and switch games on or off</li>
+        </ul>
+        <div class="lgn-how"><b>How students join your class</b>
+          <ol>
+            <li>Sign in here and make a class. You get a 6-letter class code.</li>
+            <li>Give students the code. They open the <b>Student Login Area</b> and tap <b>I'm new here</b>.</li>
+            <li>They type a nickname, a 4-digit PIN and your class code.</li>
+          </ol>
+        </div>
+        <p class="lgn-stop"><b>Students:</b> this side is for teachers. Use the Student Login Area.</p>
+      </div>
+    </div>
+    <p class="lgn-by">by The Science Hook Lab</p>
   </div>
 </section>
 
@@ -3564,10 +3590,10 @@ body.cfproj #s-ng[data-g="casefile"] .cfhead b{font-size:26px}
 <!-- TEACHER -->
 <!-- TEACHER ACCOUNTS -->
 <section class="screen" id="s-tauth" hidden>
-  <div class="card center">
-    <div class="hero"><i data-ic="cap"></i></div>
-    <h1 style="text-align:center;margin:0 0 4px">Teacher sign in</h1>
-    <p class="sub" style="text-align:center">Run class games, see your students' scores, and switch games on or off for your class.</p>
+  <div class="card center lgn-tcard">
+    <div class="lgn-band lgn-bandT"><h1>Teacher Login</h1><p>Teachers only. Sign in with your email and password.</p></div>
+    <a class="lgn-strip lgn-stripS" id="taBack" role="button" tabindex="0"><b>Student?</b> This is the teacher area. <u>Go to the Student Login Area</u> <span aria-hidden="true">&rarr;</span></a>
+    <p class="sub" style="text-align:center">Run class games, see your students' scores, reset student PINs, and switch games on or off for your class.</p>
     <div id="taForm">
       <div class="seg"><button id="taModeIn" class="on" type="button">Sign in</button><button id="taModeUp" type="button">Create account</button></div>
       <div id="taUpOnly" hidden>
@@ -3586,7 +3612,6 @@ body.cfproj #s-ng[data-g="casefile"] .cfhead b{font-size:26px}
       <p class="sub" id="taCheckTxt" style="text-align:center"></p>
       <p style="text-align:center"><button class="btn ghost" id="taCheckBack" type="button">Back to sign in</button></p>
     </div>
-    <p style="margin:14px 0 0;text-align:center"><button class="btn ghost sm" id="taBack" type="button">← Back to students</button></p>
   </div>
 </section>
 
@@ -3633,6 +3658,7 @@ body.cfproj #s-ng[data-g="casefile"] .cfhead b{font-size:26px}
       <input id="tSearch" placeholder="Search nickname…" aria-label="Search">
       <span class="sub" id="tCount" style="margin:0"></span>
     </div>
+    <p class="sub" style="margin:2px 0 8px"><b>Student forgot their PIN?</b> Find their nickname below and tap <b>Reset PIN</b> on their row, or use the Help button. They tap &ldquo;I've played before&rdquo; and choose a new PIN.</p>
     <div class="tscroll"><table class="dt" id="tTable"></table></div>
     <p class="sub" style="margin-top:8px">Speed columns show best average time. Atom shows the best score for levels 1 / 2 / 3. Diner shows best coins for Breakfast / Lunch / Dinner. Sep ★ is total stars across all Separation Station levels.</p>
   </div>
@@ -3702,6 +3728,7 @@ body.cfproj #s-ng[data-g="casefile"] .cfhead b{font-size:26px}
 <div id="countdown" hidden><div id="cdNum"></div></div>
 
 <script src="tt-getting-started.js?v=2"></script>
+<script src="tt-teacher-help.js?v=1"></script>
 <script>
 (function(){
 'use strict';
@@ -5266,12 +5293,17 @@ async function taSetPassword(){
 $('taModeIn').onclick=()=>setTaMode('in');$('taModeUp').onclick=()=>setTaMode('up');
 $('taGo').onclick=taSubmit;$('taForgot').onclick=taForgot;$('rcGo').onclick=taSetPassword;
 $('taCheckBack').onclick=()=>openTAuth();
-$('taBack').onclick=()=>{if(me)goMenu();else{renderLogin();show('s-login');}};
 ['taEmail','taPass','taName','taSchool'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter')taSubmit();}));
 ['taEmail','taPass','taName','taSchool'].forEach(id=>$(id).addEventListener('focus',()=>{if(taMode==='up')ttTeacherPx('SignUpFormStart',null,true);}));
 $('rcPass').addEventListener('keydown',e=>{if(e.key==='Enter')taSetPassword();});
 const tlinkKey=(id,fn)=>{$(id).onclick=fn;$(id).addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fn();}});};
 tlinkKey('loginTeacher',()=>{TA.next='dash';ensureTeacher('dash').then(ok=>{if(ok)taGo();});});
+tlinkKey('taBack',()=>{if(me)goMenu();else{renderLogin();show('s-login');}});
+tlinkKey('loginTeacher2',$('loginTeacher').onclick);
+tlinkKey('loginTeacherNew',()=>{TA.next='dash';openTAuth();setTaMode('up');});
+tlinkKey('loginTeacherForgot',()=>{TA.next='dash';openTAuth('Type your email address, then tap \u201cForgot your password?\u201d to get a reset link.',true);});
+/* teacher-only help button, PIN finder and What's new window (tt-teacher-help.js) */
+try{if(window.TTTeacherHelp)TTTeacherHelp.init({ta:()=>TA,student:()=>me,rpc,authCall,taSave,openDash:()=>openDash(),openRoster:()=>openRoster(),host:location.host});}catch(e){console.error(e);}
 
 /* ---- teacher dashboard: classes, join code, game switches ---- */
 const SW_GAMES=[['speed','Speed Find'],['trivia','Element Trivia'],['explore','Explore the Table'],['lab','Compound Lab'],['atom','Atom Builder'],['balance','Balance It'],['diner','Atom Diner'],['sep','Separation Station'],['laser','Laser Maze'],['blackout','Blackout!'],['evidence','Evidence Lab'],['coaster','Coaster Architect']];
@@ -5401,7 +5433,7 @@ T.expired?h('div',{class:'td-banner'},'Your free trial has ended. You can still 
         h('div',{class:'how'},'Students open ',h('b',null,location.host||'Turn-Table'),', tap ',h('b',null,"I'm new here"),', and type this code. Remind them: a nickname, never their full name.')),
       h('div',{class:'td-acts'},
         act('Copy code',async function(){const ok=await copyText(C.code);this.textContent=ok?'Copied!':'Select the code to copy';setTimeout(()=>{this.textContent='Copy code';},1800);}),
-        act('Rename class',()=>renameClass(C)),act('New code',()=>newCode(C)),act(C.archived?'Restore class':'Archive class',()=>archiveClass(C)))):h('p',{class:'sub'},'Make your first class to get a code for your students.')));
+        act('Rename class',()=>renameClass(C)),act('New code',()=>newCode(C)),act(C.archived?'Restore class':'Archive class',()=>archiveClass(C)),act('Student forgot their PIN?',()=>{try{TTTeacherHelp.pinFinder();}catch(e){openRoster();}}))):h('p',{class:'sub'},'Make your first class to get a code for your students.')));
   if(C){
     const off=new Set(C.games_off||[]);
     const onN=SW_GAMES.filter(g=>!off.has(g[0])).length;
@@ -5415,6 +5447,7 @@ T.expired?h('div',{class:'td-banner'},'Your free trial has ended. You can still 
   const q=new URLSearchParams(location.search);
   if(T.role!=='founder'&&q.has('founder'))els.push(h('p',{style:'margin-top:14px'},act('Claim founder access',claimFounder)));
   body.replaceChildren(...els.filter(Boolean));
+  try{if(window.TTTeacherHelp)TTTeacherHelp.afterDash();}catch(e){}
   try{if(window.TTGettingStarted)TTGettingStarted.mount(gs,{rpc,me:M,classId:C?C.id:null,siteHost:location.host,actions:{
     newClass,
     classGames:()=>{if(needWrite()){renderCG();showT('s-cg');}},
@@ -5610,6 +5643,7 @@ function show(id){
   try{if(id!=='s-jpg')jgStop();if(id!=='s-livet'&&id!=='s-jpg')lgSnd.musicStop();}catch(e){}
   $('userChip').hidden=!me; if(me)$('userName').replaceChildren(I('user'),prof().name);
   try{$('btnInbox').hidden=!(TA.me&&TA.me.teacher&&TA.me.teacher.role==='founder');}catch(e){}
+  try{if(window.TTTeacherHelp)TTTeacherHelp.screen(id);}catch(e){}
   window.scrollTo(0,0);
 }
 function goMenu(){renderMenu();show('s-menu');refreshClassInfo();}

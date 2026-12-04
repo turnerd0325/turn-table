@@ -1,0 +1,416 @@
+/* Turn-Table teacher help: a sticky Help button with quick answers, a "reset a student's PIN" finder,
+   and a "What's new" window shown once to teachers who have not seen the latest updates.
+   TEACHER PAGES ONLY. Nothing in this file runs on a student screen: it stays hidden unless a teacher
+   is signed in and a teacher screen is showing.
+
+   To add an update: put a new entry at the TOP of CHANGELOG (id = "YYYY-MM-DD", add a letter for a second
+   entry on one day: "2026-12-09b"). Teachers see every entry newer than the last one they closed.
+   To add an answer: add a line to FAQ.                                                                     */
+(function (global) {
+  'use strict';
+
+  var SUPPORT = 'dennisturner@thesciencehooklab.com';
+  var C = null;            /* config from init() */
+  var fab = null, panel = null, backdrop = null, modalEl = null, lastFocus = null;
+  var wnChecked = false;
+  var TEACHER_SCREENS = { 's-tdash': 1, 's-teacher': 1, 's-progress': 1, 's-thist': 1, 's-cg': 1, 's-tfb': 1, 's-tfound': 1 };
+
+  /* ------------------------------------------------------------------ content */
+  var CHANGELOG = [
+    {
+      id: '2026-12-04', date: '2026-12-04', title: 'Clearer sign-in and built-in help',
+      improvements: [
+        ['Separate Student and Teacher sign-in', 'The first screen now shows a Student Login Area and a Teacher Login side by side, in different colors, so students and teachers land in the right place.'],
+        ['Reset a student’s PIN in a few taps', 'A new “Student forgot their PIN?” button on your dashboard and in the Help panel. Search a nickname, tap Reset PIN, and the student chooses a new PIN the next time they log in.'],
+        ['Help button on every teacher page', 'The Help button at the bottom right opens quick answers about getting students in, PINs and passwords, games, tests and billing, with a way to reach us if you are still stuck.'],
+        ['This window', 'What’s new opens once when there is something you have not seen. You can open it again any time from the Help panel.']
+      ]
+    },
+    {
+      id: '2026-12-03', date: '2026-12-03', title: 'Case Files and a cleaner look',
+      games: [{
+        name: 'Case Files',
+        where: 'Life Science menu',
+        alignment: 'NGSS Science and Engineering Practice 7, engaging in argument from evidence, with middle school life, physical and earth and space science standards (MS-LS, MS-PS and MS-ESS).',
+        purpose: 'Students practice claim, evidence and reasoning (CER). Each of the 8 cases is a science mystery scene with detailed clues. Some clues are real evidence and two are red herrings, so students have to decide what actually supports their claim and explain why.',
+        how: [
+          'Open Case Files from the Life Science menu. If it is locked for your class, flip its switch under “Games for your class” on your dashboard.',
+          'Students tap the pins in the scene to inspect clues. Every clue goes into their Field Notebook.',
+          'They pick a claim, check the clues that are real evidence, and choose the reasoning that connects them. Wrong answers get a short debrief, so they can try again.',
+          'Solving a case on the first submission earns 3 stars.',
+          'Turn on Projector mode for big text when you want to discuss a case with the whole class.'
+        ]
+      }],
+      improvements: [
+        ['Getting started checklist', 'Teachers on a free trial now see a short checklist at the top of the dashboard: make a class, run a class game, get students playing on their own, and share feedback.'],
+        ['New look', 'The dashboard, teacher pages and student sign-in have a cleaner, easier-to-read design.']
+      ]
+    }
+  ];
+
+  /* group, question, answer. **bold** is supported. action: optional button. */
+  var FAQ = [
+    ['Getting students in', 'How do my students join my class?',
+      'Give them your **class code** (on your dashboard under Your classes). Students open **{host}**, tap **I’m new here**, and type a nickname, a 4-digit PIN and the 6-letter class code. Remind them: a nickname, never their full name.'],
+    ['Getting students in', 'Where do I find or change my class code?',
+      'Dashboard, then **Your classes**. The big code is shown with Copy code, Rename class, **New code** and Archive buttons. A new code only affects students who join after you make it.'],
+    ['Getting students in', 'Can students use their real names?',
+      'No. Students use a made-up nickname. Turn-Table refuses nicknames that look like a first and last name, and it never asks students for an email address.'],
+
+    ['PINs and passwords', 'A student forgot their PIN',
+      'Only you, their teacher, can reset it. Tap the button below, find the nickname, and tap **Reset PIN**. The student then taps **I’ve played before**, types their nickname, and chooses a new 4-digit PIN. Their scores are kept.',
+      { label: 'Reset a student’s PIN', run: 'pin' }],
+    ['PINs and passwords', 'A student is locked out after wrong tries',
+      'After too many wrong PINs a student is locked for about 5 minutes. You can wait it out, or reset their PIN right away from the finder.',
+      { label: 'Reset a student’s PIN', run: 'pin' }],
+    ['PINs and passwords', 'I forgot my own password',
+      'On the Teacher Login screen, type your email, then tap **Forgot your password?** A reset link is emailed to you. Open it, choose a new password (at least 8 characters) and you are signed in. If the email does not arrive, check your spam folder and the address you typed.'],
+
+    ['Games and classes', 'How do I open or lock games for my class?',
+      'On your dashboard, scroll to **Games for your class** and flip the switch beside each game. Open all and Lock all are above the list. Students see the change the next time they open their menu.'],
+    ['Games and classes', 'How do I try a game myself?',
+      'Tap **Play the games** at the top of your dashboard. Play any game as a student would. Nothing you do there is saved to a class.'],
+    ['Games and classes', 'Where do I see my students’ scores?',
+      'Use **Roster & scores** for every student and game, or **Progress & data** for class-level results. The roster can be downloaded as a summary CSV or an every-round CSV.',
+      { label: 'Open Roster & scores', run: 'roster' }],
+    ['Games and classes', 'How do the Pre-Test and Post-Test work?',
+      'On your dashboard, the **Pre-Test and Post-Test** card has a switch for each game: Closed, Pre-Test open or Post-Test open. Each student takes each test once, with the same questions both times and no hints. Compare the two to see growth.'],
+    ['Games and classes', 'How do I run a live class game?',
+      'Tap **Class Games** on your dashboard, set up the game and start it. Students tap **Class Game** on their menu and type the 4-digit code shown on your screen.'],
+
+    ['Account and billing', 'How do I manage billing or cancel?',
+      'Tap **Manage billing** on your dashboard. You can update your card, see receipts or cancel there. Cancelling stays on until the end of the period you have paid for.'],
+    ['Account and billing', 'How does the free trial work?',
+      'The trial is 7 days with a card on file and nothing is charged until it ends. Cancel any time before then and you will not be charged.'],
+
+    ['School devices and privacy', 'The site or student login will not load on a school Chromebook',
+      'A school web filter is usually blocking it. Ask your IT team to allow **turntable.thesciencehooklab.com** and **alhnylmjsvumbjnhsior.supabase.co**. Students do not need any other site.'],
+    ['School devices and privacy', 'What student information does Turn-Table store?',
+      'A nickname, a hashed PIN, the class code and game scores. No real names, emails or ads on student screens, and teachers only see their own classes. You can delete a student and all of their scores from Roster & scores. Full details are on the [privacy page](/privacy/).']
+  ];
+
+  /* ------------------------------------------------------------------ small helpers */
+  function el(tag, attrs) {
+    var n = document.createElement(tag), i, k, v;
+    if (attrs) for (k in attrs) { v = attrs[k]; if (v === false || v == null) continue; if (k === 'class') n.className = v; else if (k.slice(0, 2) === 'on') n[k] = v; else n.setAttribute(k, v === true ? '' : v); }
+    for (i = 2; i < arguments.length; i++) add(n, arguments[i]);
+    return n;
+  }
+  function add(n, c) {
+    if (c == null || c === false) return;
+    if (Array.isArray(c)) { c.forEach(function (x) { add(n, x); }); return; }
+    n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c);
+  }
+  /* **bold**, [text](/path) and {host} only. Everything else is plain text. */
+  function rich(str) {
+    var out = document.createDocumentFragment(), host = (C && C.host) || location.host || 'Turn-Table';
+    str = String(str).replace(/\{host\}/g, host);
+    str.split(/(\*\*[^*]+\*\*|\[[^\]]+\]\(\/[^)]*\))/).forEach(function (p) {
+      var m;
+      if (!p) return;
+      if (p.slice(0, 2) === '**') out.appendChild(el('b', null, p.slice(2, -2)));
+      else if ((m = p.match(/^\[([^\]]+)\]\((\/[^)]*)\)$/))) out.appendChild(el('a', { href: m[2], target: '_blank', rel: 'noopener' }, m[1]));
+      else out.appendChild(document.createTextNode(p));
+    });
+    return out;
+  }
+  function lsGet(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function teacherReady() { var t = C && C.ta && C.ta(); return !!(t && t.me && t.me.teacher && !(C.student && C.student())); }
+
+  /* ------------------------------------------------------------------ styles */
+  function injectCss() {
+    if (document.getElementById('tthCss')) return;
+    var s = document.createElement('style'); s.id = 'tthCss';
+    s.textContent = [
+      '.tth-fab{position:fixed;right:20px;bottom:20px;z-index:40;display:inline-flex;align-items:center;gap:10px;padding:12px 20px 12px 12px;border:0;border-radius:999px;background:#12283b;color:#fff;font:700 17px/1 "Inter",system-ui,sans-serif;letter-spacing:.01em;cursor:pointer;box-shadow:0 10px 26px -8px rgba(18,40,59,.65),0 0 0 3px #f08a2c}',
+      '.tth-fab:hover{background:#1c3a52}.tth-fab:focus-visible{outline:3px solid #f08a2c;outline-offset:4px}',
+      '.tth-fab .q{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#f08a2c;color:#12283b;font-size:20px;font-weight:900}',
+      '@media (max-width:560px){.tth-fab{right:12px;bottom:12px;padding:10px 16px 10px 10px;font-size:16px}}',
+      '.tth-back{position:fixed;inset:0;z-index:70;background:rgba(18,40,59,.55)}',
+      '.tth-panel{position:fixed;top:0;right:0;bottom:0;z-index:71;width:min(460px,100vw);display:flex;flex-direction:column;background:#fff;color:#12283b;box-shadow:-18px 0 44px -18px rgba(18,40,59,.5);font-family:"Inter",system-ui,sans-serif}',
+      '.tth-head{padding:20px 22px 14px;background:#12283b;color:#fff;display:flex;gap:12px;align-items:flex-start;justify-content:space-between}',
+      '.tth-head h2{margin:0;font-size:24px;font-weight:800;color:#fff}.tth-head p{margin:4px 0 0;font-size:14.5px;color:rgba(255,255,255,.82)}',
+      '.tth-x{flex:none;border:0;background:rgba(255,255,255,.14);color:#fff;width:38px;height:38px;border-radius:10px;font-size:22px;line-height:1;cursor:pointer}.tth-x:hover{background:rgba(255,255,255,.26)}',
+      '.tth-scroll{flex:1;overflow:auto;padding:16px 22px 10px}',
+      '.tth-search{width:100%;box-sizing:border-box;padding:12px 14px;font-size:16px;border:2px solid #c9d2dc;border-radius:10px;margin:0 0 12px}.tth-search:focus{border-color:#18806a;outline:none}',
+      '.tth-quick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 16px}',
+      '.tth-qb{padding:11px 10px;border-radius:10px;border:2px solid #12283b;background:#fff;color:#12283b;font:700 14.5px/1.25 "Inter",system-ui,sans-serif;cursor:pointer;text-align:center}.tth-qb:hover{background:#f1f5f9}',
+      '.tth-qb.pri{grid-column:1/-1;background:#f08a2c;border-color:#f08a2c;color:#12283b;font-size:16px;padding:13px}.tth-qb.pri:hover{background:#e47d1f}',
+      '.tth-g{margin:18px 0 6px;font-size:12.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#4d6073}',
+      '.tth-q{border:1px solid #dde3ea;border-radius:12px;margin:0 0 8px;background:#fff}.tth-q[open]{border-color:#18806a;box-shadow:0 0 0 1px #18806a inset}',
+      '.tth-q summary{cursor:pointer;list-style:none;padding:13px 40px 13px 14px;font-weight:700;font-size:15.5px;line-height:1.35;position:relative}',
+      '.tth-q summary::-webkit-details-marker{display:none}.tth-q summary::after{content:"+";position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:22px;font-weight:600;color:#18806a}.tth-q[open] summary::after{content:"\\2212"}',
+      '.tth-a{padding:0 14px 14px;font-size:15px;line-height:1.55;color:#243447}.tth-a a{color:#12634f;font-weight:600}.tth-a .tth-qb{margin-top:10px;display:inline-block;padding:10px 16px}',
+      '.tth-none{padding:18px;border:1px dashed #c9d2dc;border-radius:12px;text-align:center;color:#4d6073;font-size:15px}',
+      '.tth-foot{padding:14px 22px 18px;border-top:1px solid #dde3ea;background:#f6f8fa;font-size:14.5px;line-height:1.45}.tth-foot a{display:inline-block;margin-top:8px;padding:11px 16px;border-radius:10px;background:#18806a;color:#fff;font-weight:700;text-decoration:none}.tth-foot a:hover{background:#146f5c}',
+      '.tth-m{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(18,40,59,.6);font-family:"Inter",system-ui,sans-serif}',
+      '.tth-mc{background:#fff;color:#12283b;width:min(640px,100%);max-height:min(88vh,860px);display:flex;flex-direction:column;border-radius:18px;overflow:hidden;box-shadow:0 30px 70px -20px rgba(0,0,0,.6)}',
+      '.tth-mh{padding:20px 24px 16px;border-bottom:1px solid #dde3ea;display:flex;gap:12px;justify-content:space-between;align-items:flex-start}.tth-mh h2{margin:0;font-size:24px;font-weight:800}.tth-mh p{margin:4px 0 0;color:#4d6073;font-size:14.5px}',
+      '.tth-mh .tth-x{background:#eef1f5;color:#12283b}.tth-mh .tth-x:hover{background:#dde3ea}',
+      '.tth-mb{padding:6px 24px 8px;overflow:auto;flex:1}.tth-mf{padding:14px 24px 18px;border-top:1px solid #dde3ea;display:flex;gap:10px;justify-content:flex-end;background:#f6f8fa}',
+      '.tth-btn{padding:12px 22px;border-radius:10px;border:0;background:#18806a;color:#fff;font:700 16px/1 "Inter",system-ui,sans-serif;cursor:pointer}.tth-btn:hover{background:#146f5c}.tth-btn.ghost{background:#fff;color:#12283b;border:2px solid #c9d2dc}.tth-btn.ghost:hover{background:#f1f5f9}.tth-btn.warn{background:#a84e12}.tth-btn.warn:hover{background:#8f410d}',
+      '.tth-rel{margin:18px 0 0;padding-top:16px;border-top:1px solid #dde3ea}.tth-rel:first-child{margin-top:12px;padding-top:0;border-top:0}',
+      '.tth-date{display:inline-block;padding:3px 10px;border-radius:999px;background:#eaf5f1;color:#12634f;font-size:12.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}',
+      '.tth-rel h3{margin:8px 0 10px;font-size:20px;font-weight:800}.tth-rel h4{margin:16px 0 6px;font-size:13px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#4d6073}',
+      '.tth-game{border:2px solid #18806a;border-radius:14px;padding:16px 18px;background:#f4faf8}.tth-game h5{margin:0 0 2px;font-size:20px;font-weight:800}.tth-game .where{margin:0 0 10px;font-size:13.5px;font-weight:700;color:#12634f}',
+      '.tth-game dt{margin:10px 0 2px;font-size:12.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#4d6073}.tth-game dd{margin:0;font-size:15px;line-height:1.55}.tth-game ol{margin:4px 0 0;padding-left:20px;font-size:15px;line-height:1.55}.tth-game li+li{margin-top:4px}',
+      '.tth-imp{margin:0;padding:0;list-style:none}.tth-imp li{padding:10px 0;border-bottom:1px solid #eef1f5;font-size:15px;line-height:1.5}.tth-imp li:last-child{border-bottom:0}.tth-imp b{display:block;font-size:15.5px}',
+      '.tth-pin-row{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #eef1f5}.tth-pin-row b{font-size:16px}.tth-pin-row small{display:block;color:#4d6073;font-size:13px}',
+      '.tth-tag{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:#fff1e2;color:#a84e12;font-size:11.5px;font-weight:800;text-transform:uppercase}',
+      '.tth-ok{margin:0 0 10px;padding:11px 13px;border-radius:10px;background:#eaf5f1;border:1px solid #c5e2d9;color:#0f3f34;font-size:15px;line-height:1.45}.tth-bad{margin:0 0 10px;padding:11px 13px;border-radius:10px;background:#fdecea;border:1px solid #f3c1bb;color:#8c2a20;font-size:15px}',
+      '.tth-sel{width:100%;box-sizing:border-box;padding:11px 12px;font-size:16px;border:2px solid #c9d2dc;border-radius:10px;margin:0 0 10px;background:#fff}',
+      '@media print{.tth-fab,.tth-back,.tth-panel,.tth-m{display:none!important}}'
+    ].join('\n');
+    document.head.appendChild(s);
+  }
+
+  /* ------------------------------------------------------------------ focus / dialogs */
+  function trap(container) {
+    function key(e) {
+      if (e.key !== 'Tab') return;
+      var f = container.querySelectorAll('button,[href],input,select,summary,[tabindex]:not([tabindex="-1"])');
+      f = Array.prototype.filter.call(f, function (x) { return !x.disabled && x.offsetParent !== null; });
+      if (!f.length) return;
+      var a = f[0], z = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); }
+      else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+    }
+    container.addEventListener('keydown', key);
+  }
+  function restoreFocus() { try { if (lastFocus && document.body.contains(lastFocus)) lastFocus.focus(); } catch (e) {} lastFocus = null; }
+
+  /* ------------------------------------------------------------------ help panel */
+  function buildPanel() {
+    var search = el('input', { class: 'tth-search', type: 'search', placeholder: 'Search help: PIN, password, class code…', 'aria-label': 'Search help' });
+    var list = el('div', { id: 'tthList' });
+    var scroll = el('div', { class: 'tth-scroll' },
+      search,
+      el('div', { class: 'tth-quick' },
+        el('button', { class: 'tth-qb pri', type: 'button', onclick: function () { pinFinder(); } }, 'Student forgot their PIN? Reset it'),
+        el('button', { class: 'tth-qb', type: 'button', onclick: function () { showWhatsNew(CHANGELOG, false); } }, 'What’s new'),
+        el('button', { class: 'tth-qb', type: 'button', onclick: function () { closePanel(); C.openDash(); } }, 'Go to my dashboard')),
+      list);
+    function render() {
+      var q = search.value.trim().toLowerCase(), words = q ? q.split(/\s+/) : [], groups = {}, order = [], shown = 0;
+      FAQ.forEach(function (f) {
+        var hay = (f[0] + ' ' + f[1] + ' ' + f[2]).toLowerCase();
+        if (words.some(function (w) { return hay.indexOf(w) < 0; })) return;
+        if (!groups[f[0]]) { groups[f[0]] = []; order.push(f[0]); }
+        groups[f[0]].push(f); shown++;
+      });
+      list.replaceChildren();
+      order.forEach(function (g) {
+        add(list, el('div', { class: 'tth-g' }, g));
+        groups[g].forEach(function (f) {
+          var act = f[3];
+          add(list, el('details', { class: 'tth-q', open: !!(words.length && shown <= 3) },
+            el('summary', null, f[1]),
+            el('div', { class: 'tth-a' }, rich(f[2]),
+              act ? el('div', null, el('button', { class: 'tth-qb', type: 'button', onclick: function () { runAction(act.run); } }, act.label)) : null)));
+        });
+      });
+      if (!shown) add(list, el('div', { class: 'tth-none' }, 'No answer matches “' + search.value.trim() + '”. Try one word, like “PIN” or “password”, or email us below.'));
+    }
+    search.addEventListener('input', render);
+    render();
+    var mail = 'mailto:' + SUPPORT + '?subject=' + encodeURIComponent('Turn-Table question');
+    var foot = el('div', { class: 'tth-foot' }, el('b', null, 'Still stuck?'), ' Send us your question and we will get back to you.', el('br'), el('a', { href: mail }, 'Email Turn-Table support'));
+    var head = el('div', { class: 'tth-head' },
+      el('div', null, el('h2', { id: 'tthT' }, 'Teacher help'), el('p', null, 'Quick answers. Most questions are answered here.')),
+      el('button', { class: 'tth-x', type: 'button', 'aria-label': 'Close help', onclick: closePanel }, '×'));
+    var p = el('aside', { class: 'tth-panel', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'tthT' }, head, scroll, foot);
+    trap(p);
+    p._search = search;
+    return p;
+  }
+  function runAction(a) {
+    if (a === 'pin') pinFinder();
+    else if (a === 'roster') { closePanel(); C.openRoster(); }
+  }
+  function openPanel() {
+    if (!C || !teacherReady()) return;
+    if (!panel) { backdrop = el('div', { class: 'tth-back', onclick: closePanel }); panel = buildPanel(); }
+    lastFocus = document.activeElement;
+    document.body.appendChild(backdrop); document.body.appendChild(panel);
+    setTimeout(function () { panel._search.focus(); }, 30);
+  }
+  function closePanel() {
+    if (panel && panel.parentNode) panel.parentNode.removeChild(panel);
+    if (backdrop && backdrop.parentNode) backdrop.parentNode.removeChild(backdrop);
+    restoreFocus();
+  }
+
+  /* ------------------------------------------------------------------ generic modal */
+  function openModal(title, sub, body, footer, onClose) {
+    closeModal(true);
+    var x = el('button', { class: 'tth-x', type: 'button', 'aria-label': 'Close', onclick: function () { closeModal(); } }, '×');
+    var card = el('div', { class: 'tth-mc', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'tthMT' },
+      el('div', { class: 'tth-mh' }, el('div', null, el('h2', { id: 'tthMT' }, title), sub ? el('p', null, sub) : null), x),
+      el('div', { class: 'tth-mb' }, body),
+      footer ? el('div', { class: 'tth-mf' }, footer) : null);
+    modalEl = el('div', { class: 'tth-m' }, card);
+    modalEl._onClose = onClose;
+    modalEl.addEventListener('mousedown', function (e) { if (e.target === modalEl) closeModal(); });
+    trap(card);
+    document.body.appendChild(modalEl);
+    return card;
+  }
+  function closeModal(silent) {
+    if (!modalEl) return;
+    var m = modalEl; modalEl = null;
+    if (m.parentNode) m.parentNode.removeChild(m);
+    if (!silent && m._onClose) { try { m._onClose(); } catch (e) {} }
+    if (!silent) { if (panel && panel.parentNode) { try { panel._search.focus(); } catch (e) {} } else restoreFocus(); }
+  }
+
+  /* ------------------------------------------------------------------ reset a student's PIN */
+  function pinFinder() {
+    if (!C || !teacherReady()) return;
+    if (!panel || !panel.parentNode) lastFocus = document.activeElement;
+    var T = C.ta(), classes = (T.me && T.me.classes) || [];
+    var status = el('div'), listEl = el('div'), students = [], busy = false, confirmId = null;
+    var sel = el('select', { class: 'tth-sel', 'aria-label': 'Class' }, el('option', { value: '' }, 'All my classes'),
+      classes.filter(function (c) { return !c.archived; }).map(function (c) { return el('option', { value: c.id }, c.name); }));
+    var q = el('input', { class: 'tth-search', type: 'search', placeholder: 'Type the student’s nickname', 'aria-label': 'Student nickname' });
+    var body = el('div', { style: 'padding-top:12px' },
+      el('p', { style: 'margin:0 0 12px;font-size:15px;line-height:1.5;color:#243447' }, 'Find the student, then tap Reset PIN. They tap ', el('b', null, 'I’ve played before'), ', type their nickname, and choose a new 4-digit PIN. Their scores are kept.'),
+      sel, q, status, listEl);
+    var card = openModal('Reset a student’s PIN', null, body, el('button', { class: 'tth-btn ghost', type: 'button', onclick: function () { closeModal(); } }, 'Done'));
+    function say(msg, bad) { status.replaceChildren(msg ? el('div', { class: bad ? 'tth-bad' : 'tth-ok', role: 'status' }, msg) : ''); }
+    function draw() {
+      var term = q.value.trim().toLowerCase();
+      var rows = students.filter(function (s) { return !term || String(s.name).toLowerCase().indexOf(term) >= 0; });
+      listEl.replaceChildren();
+      if (!students.length) { add(listEl, el('div', { class: 'tth-none' }, 'No students have joined yet. Share your class code and they will appear here.')); return; }
+      if (!rows.length) { add(listEl, el('div', { class: 'tth-none' }, 'No nickname matches “' + q.value.trim() + '”.')); return; }
+      rows.slice(0, 60).forEach(function (s) {
+        var sub = [s['class'] || '', s.has_pin ? '' : 'New PIN pending'].filter(Boolean).join(' · ');
+        var right;
+        if (confirmId === s.id) {
+          right = el('span', { style: 'display:flex;gap:6px' },
+            el('button', { class: 'tth-btn warn', type: 'button', style: 'padding:9px 14px;font-size:14.5px', onclick: function () { doReset(s); } }, 'Confirm reset'),
+            el('button', { class: 'tth-btn ghost', type: 'button', style: 'padding:9px 14px;font-size:14.5px', onclick: function () { confirmId = null; draw(); } }, 'Cancel'));
+        } else {
+          right = el('button', { class: 'tth-btn ghost', type: 'button', style: 'padding:9px 14px;font-size:14.5px', 'aria-label': 'Reset PIN for ' + s.name, onclick: function () { confirmId = s.id; say(''); draw(); } }, 'Reset PIN');
+        }
+        add(listEl, el('div', { class: 'tth-pin-row' }, el('div', null, el('b', null, s.name), s.banned ? el('span', { class: 'tth-tag' }, 'Locked') : null, sub ? el('small', null, sub) : null), right));
+      });
+      if (rows.length > 60) add(listEl, el('div', { class: 'tth-none', style: 'margin-top:10px' }, 'Showing 60 of ' + rows.length + '. Type more of the nickname to narrow it down.'));
+    }
+    async function load() {
+      listEl.replaceChildren(el('div', { class: 'tth-none' }, 'Loading students…'));
+      try {
+        var r = await C.rpc('tt_a_overview', { p_class: sel.value || null }, 15000);
+        if (!r || !r.ok) throw new Error('x');
+        students = (r.students || []).slice().sort(function (a, b) { return String(a.name).localeCompare(String(b.name)); });
+        draw();
+      } catch (e) { listEl.replaceChildren(); say('Could not load your students. Check the connection and try again.', true); }
+    }
+    async function doReset(s) {
+      if (busy) return; busy = true;
+      try {
+        var r = await C.rpc('tt_a_reset_pin', { p_student: s.id }, 15000);
+        if (r && r.ok) { s.has_pin = false; confirmId = null; say('PIN reset for ' + s.name + '. Ask them to tap “I’ve played before” and choose a new PIN.'); draw(); q.focus(); }
+        else say(r && r.error === 'auth' ? 'That is not allowed, or your sign-in ended. Sign in again.' : 'The reset did not work. Try again.', true);
+      } catch (e) { say('Could not reach the server. Try again.', true); }
+      busy = false;
+    }
+    sel.addEventListener('change', function () { confirmId = null; say(''); load(); });
+    q.addEventListener('input', function () { confirmId = null; draw(); });
+    load();
+    setTimeout(function () { q.focus(); }, 40);
+    return card;
+  }
+
+  /* ------------------------------------------------------------------ what's new */
+  function fmtDate(id) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(id); if (!m) return id;
+    return new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' });
+  }
+  function showWhatsNew(entries, mark) {
+    if (!entries.length) return;
+    lastFocus = document.activeElement;
+    var body = el('div');
+    entries.forEach(function (e) {
+      var rel = el('section', { class: 'tth-rel' }, el('span', { class: 'tth-date' }, fmtDate(e.date)), el('h3', null, e.title));
+      if (e.games && e.games.length) {
+        add(rel, el('h4', null, e.games.length > 1 ? 'New games' : 'New game'));
+        e.games.forEach(function (g) {
+          add(rel, el('div', { class: 'tth-game' }, el('h5', null, g.name), g.where ? el('p', { class: 'where' }, 'Find it in: ' + g.where) : null,
+            el('dl', null,
+              el('dt', null, 'Alignment'), el('dd', null, g.alignment),
+              el('dt', null, 'What it is for'), el('dd', null, g.purpose),
+              el('dt', null, 'How to use it'), el('ol', null, g.how.map(function (x) { return el('li', null, x); })))));
+        });
+      }
+      if (e.improvements && e.improvements.length) {
+        add(rel, el('h4', null, 'Improvements'));
+        add(rel, el('ul', { class: 'tth-imp' }, e.improvements.map(function (i) { return el('li', null, el('b', null, i[0]), i[1]); })));
+      }
+      add(body, rel);
+    });
+    var newest = entries[0].id, oldest = entries[entries.length - 1].date;
+    var sub = entries.length > 1 ? 'Since ' + fmtDate(oldest) : fmtDate(entries[0].date);
+    var done = function () { closeModal(); };
+    openModal('What’s new in Turn-Table', sub, body, el('button', { class: 'tth-btn', type: 'button', onclick: done }, 'Got it'), function () { if (mark) markSeen(newest); });
+  }
+  async function markSeen(id) {
+    var T = C.ta(), u = T && T.s && T.s.user, uid = (u && u.id) || '';
+    lsSet('tt_wn_' + uid, id);
+    try {
+      var r = await C.authCall('/user', { method: 'PUT', token: T.s.access_token, body: { data: { tt_whatsnew_seen: id } } });
+      if (r && r.ok && r.j && r.j.id) { T.s.user = r.j; if (C.taSave) C.taSave(); }
+    } catch (e) { /* the local copy still stops it from showing again on this device */ }
+  }
+  async function maybeWhatsNew() {
+    if (wnChecked || !teacherReady()) return;
+    wnChecked = true;
+    var T = C.ta(), u = T.s && T.s.user;
+    try {
+      if (!u && T.s) { var r = await C.authCall('/user', { method: 'GET', token: T.s.access_token }); if (r && r.ok && r.j) { u = T.s.user = r.j; if (C.taSave) C.taSave(); } }
+    } catch (e) {}
+    var meta = (u && u.user_metadata) || {}, uid = (u && u.id) || '';
+    var seen = meta.tt_whatsnew_seen || lsGet('tt_wn_' + uid) || '';
+    var created = ((u && u.created_at) || '').slice(0, 10);
+    if (!seen && !created) return;   /* cannot tell what is new for this teacher: stay quiet */
+    var list = CHANGELOG.filter(function (e) { return seen ? e.id > seen : e.date > created; });
+    if (!list.length) return;
+    setTimeout(function () {
+      var dash = document.getElementById('s-tdash');
+      if (!teacherReady() || modalEl || !dash || dash.hidden) { wnChecked = false; return; }
+      showWhatsNew(list, true);
+    }, 900);
+  }
+
+  /* ------------------------------------------------------------------ public */
+  function screen(id) {
+    if (!C) return;
+    var on = !!TEACHER_SCREENS[id] && teacherReady();
+    if (on) {
+      injectCss();
+      if (!fab) { fab = el('button', { class: 'tth-fab', type: 'button', 'aria-haspopup': 'dialog', 'aria-label': 'Open teacher help', onclick: openPanel }, el('span', { class: 'q', 'aria-hidden': 'true' }, '?'), 'Help'); document.body.appendChild(fab); }
+      fab.hidden = false;
+    } else {
+      if (fab) fab.hidden = true;
+      closeModal(true); closePanel();
+    }
+  }
+  global.TTTeacherHelp = {
+    init: function (cfg) {
+      C = cfg;
+      if (!global.__tthEsc) {
+        global.__tthEsc = 1;
+        document.addEventListener('keydown', function (e) {
+          if (e.key !== 'Escape') return;
+          if (modalEl) { e.preventDefault(); closeModal(); }
+          else if (panel && panel.parentNode) { e.preventDefault(); closePanel(); }
+        });
+      }
+    },
+    screen: screen,
+    afterDash: function () { try { maybeWhatsNew(); } catch (e) { console.error(e); } },
+    pinFinder: pinFinder,
+    open: openPanel
+  };
+})(window);
