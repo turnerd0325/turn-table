@@ -5366,6 +5366,7 @@ function renderCardGate(T){
     h('h2',null,T.card_skipped?`Your free day is over, ${T.name}`:`One more step, ${T.name}`),
     h('p',{class:'lead'},`Start your 7-day free trial of ${product}`),
     h('p',{class:'td-nocharge'},'$0 today. Nothing is charged for 7 days.'),
+    h('p',{class:'td-email'},'Questions before you start? Text me at ',h('a',{href:'sms:+15182456916'},'(518) 245-6916')),
     h('ol',{class:'td-steps'},
       step('Today','Full access to every game, Class Games and Pre/Post-Tests. $0.','now'),
       step(fmt(remind),"I email you a reminder before you're charged."),
@@ -5416,7 +5417,8 @@ function renderDash(){
         T.limits&&!T.limits.unlimited?h('div',{class:'td-use'+(T.limits.students>=T.limits.max_students*.9||T.limits.classes>=T.limits.max_classes?' near':'')},
           `Classes ${T.limits.classes} of ${T.limits.max_classes} · Students ${T.limits.students} of ${T.limits.max_students}`):null)),
     h('nav',{class:'td-nav','aria-label':'Teacher pages'},h('button',{class:'btn good td-play',type:'button',onclick:teacherPlay},I('play'),' Play the games'),navl([I('chart'),' Progress & data'],()=>openProgress()),navl('Class Games',()=>{if(needWrite()){renderCG();showT('s-cg');}}),navl('Roster & scores',openRoster),navl('Student feedback',openTeacherFeedback),T.role!=='founder'&&!T.needs_card&&(T.plan==='paid'||(T.plan==='trial'&&!T.card_skipped))?navl('Manage billing',openBilling):null,T.role==='founder'?navl('Founder panel',openFounder):null,T.role==='founder'?navl('Inbox',()=>window.open('https://app.thesciencehooklab.com/admin/inbox','_blank','noopener')):null,navl('Sign out',taLogout,'out')),
-    h('p',{class:'td-trynote'},h('b',null,'Try every game yourself. '),'Play any game as a student would, including Review, Pre-Test and Post-Test. Nothing you do there is saved to a class.')));
+    h('p',{class:'td-trynote'},h('b',null,'Try every game yourself. '),'Play any game as a student would, including Review, Pre-Test and Post-Test. Nothing you do there is saved to a class.'),
+    h('p',{class:'sub',style:'margin:6px 0 0;font-size:13px'},'Need help setting up your class? Text me at ',h('a',{class:'tlink',href:'sms:+15182456916'},'(518) 245-6916'))));
   els.push(gs);
   els.push(
     T.expired&&T.free_lock?h('div',{class:'td-banner'},h('b',null,'Your free trial has ended. '),'Your students can still play the free version: Speed Find, Cell Shop and Moonwatch (first levels, 3 plays a day). Everything else, Pre-Test and Post-Test, and Class Games come with a membership. ',h('a',{href:'#',onclick:e=>{e.preventDefault();goCheckout({trial:0});}},'Upgrade now')):
