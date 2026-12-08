@@ -643,6 +643,7 @@ footer a{color:var(--muted);cursor:pointer;text-decoration:underline}
 /* --- separation station --- */
 .seplevels{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin:12px 0}
 .seplv{border:3px solid var(--line);background:#fff;border-radius:14px;padding:10px 12px;text-align:left;font:inherit;cursor:pointer}
+.ownopen{grid-column:1/-1;display:flex;gap:10px;align-items:center;background:#fff7e6;border:2px dashed #e0a030;border-radius:12px;padding:8px 12px;cursor:pointer;font-size:14px}.ownopen.on{background:#e9f7ee;border-color:#7cc58a;border-style:solid}.ownopen input{width:20px;height:20px;accent-color:#17715e;flex:none}.ownopen small{color:var(--muted);font-size:13px}
 .seplv:hover:not([disabled]){border-color:var(--accent)} .seplv[disabled]{opacity:.45;cursor:not-allowed}
 .seplv b{display:block;font-size:16px} .seplv .mx{font-size:20px;letter-spacing:2px} .seplv .st{color:var(--gold);font-size:18px;letter-spacing:1px}
 .sepstars{font-weight:800;font-size:18px}
@@ -5066,6 +5067,16 @@ const FREE_GAMES={speed:{lv:1},cell:{lv:3},moon:{lv:3}};
 const freeMode=()=>{const P=me&&profiles[me];return !!(P&&P.cinfo&&P.cinfo.access==='free'&&!isOwner());};
 const freeLvLocked=(g,i)=>freeMode()&&!!FREE_GAMES[g]&&i>=FREE_GAMES[g].lv;
 const gameLocked=g=>!isOwner()&&(classOff().includes(g)||(freeMode()&&!FREE_GAMES[g]));
+/* Owner-only "open every level" switch. Only shows for the owner's own teacher account, never for students or other teachers. */
+const OWNER_EMAILS=['dennisturner@thesciencehooklab.com','turnerd@guilderlandschools.net','denscents@gmail.com'];
+const ownerReal=()=>{try{const e=String((TA.s&&TA.s.user&&TA.s.user.email)||(TA.me&&TA.me.teacher&&TA.me.teacher.email)||'').trim().toLowerCase();return !!(e&&OWNER_EMAILS.includes(e)&&isOwner());}catch(x){return false;}};
+const ownerOpenAll=()=>ownerReal()&&store.get('tt_owner_open')==='1';
+function ownerOpenBar(redraw){
+  if(!ownerReal())return null;
+  const on=ownerOpenAll();
+  const cb=h('input',{type:'checkbox',checked:on,onchange:e=>{store.set('tt_owner_open',e.target.checked?'1':'0');redraw();}});
+  return h('label',{class:'ownopen'+(on?' on':'')},cb,h('span',null,h('b',null,'Owner: open every level'),h('small',null,on?' ON. Every level is open for you. Stars and scores still save normally.':' OFF. Levels unlock one at a time like students see them.')));
+}
 async function freePlay(g){
   if(!freeMode())return true;const P=prof();if(!P||!P.cloud)return true;
   let r=null;try{r=await rpc('tt_free_play',{p_id:P.cloud.id,p_token:P.cloud.token,p_game:g},6000);}catch(e){return true;}
@@ -7589,8 +7600,9 @@ function renderSepSetup(){
   const P=prof();let prevSolved=true;
   $('sepTotal').textContent=`${sepStars(P)} / ${SEP_LEVELS.length*3} stars`;
   const PACKS={0:'Classic Tools',12:'New Tools: Sieve and Decanter',17:'New Tools: Floating and Layers',22:'New Tool: Distiller and Mastery'};
-  $('sepLevels').replaceChildren(...SEP_LEVELS.flatMap((L,i)=>{
-    const r=P.sep[i+1],st=r?r.best:0,open=SEP_UNLOCK_ALL||prevSolved;prevSolved=st>0;
+  const ob=ownerOpenBar(renderSepSetup);
+  $('sepLevels').replaceChildren(...(ob?[ob]:[]),...SEP_LEVELS.flatMap((L,i)=>{
+    const r=P.sep[i+1],st=r?r.best:0,open=SEP_UNLOCK_ALL||ownerOpenAll()||prevSolved;prevSolved=st>0;
     const b=h('button',{class:'seplv',disabled:!open,onclick:()=>startSep(i)},h('small',{class:'sub'},'Level '+(i+1)),
       h('b',null,open?L.name:'Locked'),h('div',{class:'mx'},...L.mix.map(k=>SIC(k))),h('div',{class:'st'},starStr(st)));
     return PACKS[i]?[h('div',{class:'seppack'},PACKS[i]),b]:[b];
@@ -8158,8 +8170,9 @@ const NEWGAMES_UNLOCK_ALL=false;   /* true = every level of the four newer games
 function renderLevelPicker(box,totalBox,g,levels,packs,start,mini){
   const P=prof();let prev=true;
   totalBox.textContent=`${gameStars(P,g,levels.length)} / ${levels.length*3} stars`;
-  box.replaceChildren(...levels.flatMap((L,i)=>{
-    const st=lvStars(P,g,i+1),fl=freeLvLocked(g,i),open=(NEWGAMES_UNLOCK_ALL||prev)&&!fl;prev=st>0;
+  const ob=ownerOpenBar(()=>renderLevelPicker(box,totalBox,g,levels,packs,start,mini));
+  box.replaceChildren(...(ob?[ob]:[]),...levels.flatMap((L,i)=>{
+    const st=lvStars(P,g,i+1),fl=freeLvLocked(g,i),open=(NEWGAMES_UNLOCK_ALL||ownerOpenAll()||prev)&&!fl;prev=st>0;
     const b=h('button',{class:'seplv'+(fl?' freelock':''),disabled:!open,onclick:()=>start(i)},h('small',{class:'sub'},'Level '+(i+1)),
       h('b',null,open?L.name:fl?'Full version':'Locked'),h('div',{class:'mx lvmini'},open?mini(L):h('span',{class:'lvlock'},I('lock'))),h('div',{class:'st'},starStr(st)));
     return packs[i]?[h('div',{class:'seppack'},packs[i]),b]:[b];}));
