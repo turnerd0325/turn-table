@@ -5068,8 +5068,8 @@ const freeMode=()=>{const P=me&&profiles[me];return !!(P&&P.cinfo&&P.cinfo.acces
 const freeLvLocked=(g,i)=>freeMode()&&!!FREE_GAMES[g]&&i>=FREE_GAMES[g].lv;
 const gameLocked=g=>!isOwner()&&(classOff().includes(g)||(freeMode()&&!FREE_GAMES[g]));
 /* Owner-only "open every level" switch. Only shows for the owner's own teacher account, never for students or other teachers. */
-const OWNER_EMAILS=['dennisturner@thesciencehooklab.com','turnerd@guilderlandschools.net','denscents@gmail.com'];
-const ownerReal=()=>{try{const e=String((TA.s&&TA.s.user&&TA.s.user.email)||(TA.me&&TA.me.teacher&&TA.me.teacher.email)||'').trim().toLowerCase();return !!(e&&OWNER_EMAILS.includes(e)&&isOwner());}catch(x){return false;}};
+const OWNER_EMAILS=['turnerd.0325@gmail.com','dennisturner@thesciencehooklab.com','turnerd@guilderlandschools.net','denscents@gmail.com'];
+const ownerReal=()=>{try{const e=String((TA.s&&TA.s.user&&TA.s.user.email)||(TA.me&&TA.me.teacher&&TA.me.teacher.email)||'').trim().toLowerCase();const T=TA.me&&TA.me.teacher;return !!(((e&&OWNER_EMAILS.includes(e))||(T&&T.role==='founder'))&&isOwner());}catch(x){return false;}};
 const ownerOpenAll=()=>ownerReal()&&store.get('tt_owner_open')==='1';
 function ownerOpenBar(redraw){
   if(!ownerReal())return null;
