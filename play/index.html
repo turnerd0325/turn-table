@@ -309,6 +309,11 @@ table.dt{width:100%;border-collapse:collapse;font-size:14px}
 table.dt th,table.dt td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
 table.dt th{background:#f2f5fb;position:sticky;top:0}
 .tscroll{overflow:auto;max-height:60vh}
+/* Roster & scores: the name column stays put while the games scroll sideways */
+#tTable th{z-index:2}
+#tTable th:first-child,#tTable td:first-child{position:sticky;left:0;box-shadow:inset -2px 0 0 var(--line);min-width:110px;max-width:42vw;overflow-wrap:anywhere}
+#tTable td:first-child{z-index:1;background:#fff}
+#tTable th:first-child{z-index:3}
 
 #modal,#countdown{position:fixed;inset:0;background:rgba(20,33,61,.6);display:flex;align-items:center;justify-content:center;z-index:50}
 #modal .card{width:min(420px,92vw)}
@@ -3655,12 +3660,13 @@ body.cfproj #s-ng[data-g="casefile"] .cfhead b{font-size:26px}
     </div>
     <div class="tbar">
       <select id="tClass" aria-label="Class"></select>
+      <select id="tGame" aria-label="Game"></select>
       <input id="tSearch" placeholder="Search nickname…" aria-label="Search">
       <span class="sub" id="tCount" style="margin:0"></span>
     </div>
     <p class="sub" style="margin:2px 0 8px"><b>Student forgot their PIN?</b> Find their nickname below and tap <b>Reset PIN</b> on their row, or use the Help button. They tap &ldquo;I've played before&rdquo; and choose a new PIN.</p>
     <div class="tscroll"><table class="dt" id="tTable"></table></div>
-    <p class="sub" style="margin-top:8px">Speed columns show best average time. Atom shows the best score for levels 1 / 2 / 3. Diner shows best coins for Breakfast / Lunch / Dinner. Sep ★ is total stars across all Separation Station levels.</p>
+    <p class="sub" style="margin-top:8px" id="tNote">Speed columns show best average time. Atom shows the best score for levels 1 / 2 / 3. Diner shows best coins for Breakfast / Lunch / Dinner. Sep ★ is total stars across all Separation Station levels.</p>
   </div>
 </section>
 
@@ -11792,6 +11798,28 @@ const sc=(S,k)=>S&&S.stats&&S.stats.scores&&S.stats.scores[k];
 const bestOf=(S,keys,fmt)=>{const v=keys.map(k=>sc(S,k)).filter(Boolean);return v.length?fmt(v):'—';};
 const totalRounds=S=>Object.values((S.stats&&S.stats.scores)||{}).reduce((a,r)=>a+Number(r.plays||0),0);
 
+/* ---- Roster & scores: one game at a time ---- */
+const T_GAMES=()=>['speed','trivia','lab','atom','balance','diner','sep',...NEWG.map(g=>g.key)];
+function tGameCols(game,list){
+  const starN=game==='sep'?SEP_LEVELS.length:NEWGK[game]?NEWGK[game].n:0;
+  const col=(level,head,fmt)=>({head,get:S=>{const r=sc(S,game+':'+level);return r?fmt(Number(r.best)):'—';}});
+  const stars=v=>'★'.repeat(v)+'☆'.repeat(Math.max(0,3-v));
+  let cols;
+  if(starN){
+    cols=Array.from({length:starN},(_,i)=>col(i+1,levelLabel(game,i+1),stars));
+    cols.push({head:'Total ★',get:S=>{const t=game==='sep'?sepTotalOf(S):newTotOf(S,NEWGK[game]);return t?t+'/'+starN*3:'—';}});
+  }else if(game==='speed'){
+    // every level and question style anyone has played, plus the three basic levels
+    const seen=new Set(['1','2','3']);
+    list.forEach(S=>Object.keys((S.stats&&S.stats.scores)||{}).forEach(k=>{if(k.startsWith('speed:')&&k.length>6)seen.add(k.slice(6));}));
+    cols=[...seen].sort().map(l=>col(l,levelLabel('speed',l),fmtT));
+  }else if(game==='atom'){cols=['1','2','3'].map(l=>col(l,levelLabel('atom',l),v=>v+'/30'));}
+  else if(game==='diner'){cols=['1','2','3'].map(l=>col(l,levelLabel('diner',l),v=>v+' coins'));}
+  else{cols=[col('','Best score',v=>v+(game==='trivia'?'/40':'/30'))];}
+  return cols;
+}
+const tPlays=(S,game)=>Object.entries((S.stats&&S.stats.scores)||{}).reduce((a,[k,r])=>a+(k.startsWith(game+':')?Number(r.plays||0):0),0);
+
 async function openRoster(){
   if(!(await ensureTeacher('roster')))return;
   showT('s-teacher');
@@ -11803,6 +11831,9 @@ async function loadTeacher(first){
   const cur=first?(TA.cls||'*'):($('tClass').value||'*');
   $('tClass').replaceChildren(h('option',{value:'*'},'All my classes'),...K.map(c=>h('option',{value:c.id},c.name+(c.archived?' (archived)':''))));
   $('tClass').value=(cur==='*'||K.some(c=>c.id===cur))?cur:'*';
+  const game=first?'*':($('tGame').value||'*');
+  $('tGame').replaceChildren(h('option',{value:'*'},'All games'),...T_GAMES().map(k=>h('option',{value:k},GAME_NAMES[k]||k)));
+  $('tGame').value=game;
   try{
     const sel=$('tClass').value;
     const r=await rpc('tt_a_overview',{p_class:sel==='*'?null:sel},15000);
@@ -11816,25 +11847,34 @@ function renderTeacher(){
   const list=TDATA.filter(s=>!q||s.name.toLowerCase().includes(q));
   $('tCount').textContent=`${list.length} of ${TDATA.length} students`;
   const tb=$('tTable');
-  tb.replaceChildren(h('tr',null,['Student','Class','Speed L1','Speed L2','Speed L3','Trivia','Lab','Atom','Balance','Diner','Sep ★',...NEWG.map(g=>g.name.replace('!','')+' ★'),'Rounds','Last played','Actions'].map(x=>h('th',null,x))),
+  const game=$('tGame').value||'*',one=game!=='*';
+  const cols=one?tGameCols(game,list):null;
+  const heads=one?['Student','Class',...cols.map(c=>c.head),'Rounds','Actions']
+    :['Student','Class','Speed L1','Speed L2','Speed L3','Trivia','Lab','Atom','Balance','Diner','Sep ★',...NEWG.map(g=>g.name.replace('!','')+' ★'),'Rounds','Last played','Actions'];
+  if(one)$('tCount').textContent+=` · ${list.filter(S=>tPlays(S,game)).length} played ${GAME_NAMES[game]||game}`;
+  $('tNote').textContent=one?`Showing ${GAME_NAMES[game]||game} only: each student's best on every level. Choose “All games” to see everything again.`
+    :'Pick a game above to see just that game, level by level. Speed columns show best average time. Atom shows the best score for levels 1 / 2 / 3. Diner shows best coins for Breakfast / Lunch / Dinner. Sep ★ is total stars across all Separation Station levels.';
+  tb.replaceChildren(h('tr',null,heads.map(x=>h('th',null,x))),
     ...list.map(S=>{
+      const who=h('td',null,h('b',null,S.name),S.has_pin?null:h('small',{class:'sub'},' (new PIN)'),S.banned?h('span',{class:'locktag',title:S.banned_reason||''},'LOCKED'):null);
+      const acts=h('td',{class:'acts'},
+        h('button',{class:'btn sm ghost',onclick:()=>showHistory(S)},'History'),' ',
+        h('button',{class:'btn sm ghost',onclick:()=>teacherClass(S)},'Class'),' ',
+        h('button',{class:'btn sm ghost',onclick:()=>teacherPin(S)},'Reset PIN'),' ',
+        h('button',{class:S.banned?'btn sm good':'btn sm ghost',onclick:()=>teacherLockById(S.id,S.name,!S.banned,false)},S.banned?'Unlock':'Lock'),' ',
+        h('button',{class:'btn sm warn2',onclick:()=>teacherDelete(S)},'Delete'));
+      if(one)return h('tr',null,who,h('td',null,S.class||'—'),...cols.map(c=>h('td',null,c.get(S))),h('td',null,tPlays(S,game)),acts);
       const sp=l=>bestOf(S,['speed:'+l],v=>fmtT(Number(v[0].best)));
       const num=k=>bestOf(S,[k],v=>String(Number(v[0].best)));
       const atom=['1','2','3'].map(l=>sc(S,'atom:'+l)?String(Number(sc(S,'atom:'+l).best)):'–').join(' / ');
-      return h('tr',null,h('td',null,h('b',null,S.name),S.has_pin?null:h('small',{class:'sub'},' (new PIN)'),S.banned?h('span',{class:'locktag',title:S.banned_reason||''},'LOCKED'):null),h('td',null,S.class||'—'),
+      return h('tr',null,who,h('td',null,S.class||'—'),
         h('td',null,sp(1)),h('td',null,sp(2)),h('td',null,sp(3)),h('td',null,num('trivia:')),h('td',null,num('lab:')),
         h('td',null,atom==='– / – / –'?'—':atom),h('td',null,num('balance:')),
         h('td',null,dinerOf(S)==='– / – / –'?'—':dinerOf(S)),h('td',null,sepTotalOf(S)?sepTotalOf(S)+'/'+SEP_LEVELS.length*3:'—'),
         ...NEWG.map(g=>h('td',null,newTotOf(S,g)?newTotOf(S,g)+'/'+g.n*3:'—')),
-        h('td',null,totalRounds(S)),h('td',null,when(S.last_seen)),
-        h('td',{class:'acts'},
-          h('button',{class:'btn sm ghost',onclick:()=>showHistory(S)},'History'),' ',
-          h('button',{class:'btn sm ghost',onclick:()=>teacherClass(S)},'Class'),' ',
-          h('button',{class:'btn sm ghost',onclick:()=>teacherPin(S)},'Reset PIN'),' ',
-          h('button',{class:S.banned?'btn sm good':'btn sm ghost',onclick:()=>teacherLockById(S.id,S.name,!S.banned,false)},S.banned?'Unlock':'Lock'),' ',
-          h('button',{class:'btn sm warn2',onclick:()=>teacherDelete(S)},'Delete')));
+        h('td',null,totalRounds(S)),h('td',null,when(S.last_seen)),acts);
     }));
-  if(!list.length)tb.append(h('tr',null,h('td',{colspan:14+NEWG.length},TDATA.length?'No students match.':'No students have made an account yet.')));
+  if(!list.length)tb.append(h('tr',null,h('td',{colspan:heads.length},TDATA.length?'No students match.':'No students have made an account yet.')));
 }
 async function tcall(fn,args){
   try{const r=await rpc(fn.replace('tt_t_','tt_a_'),args||{},15000);if(r&&r.ok)return r;
@@ -11885,7 +11925,7 @@ $('tExportAll').onclick=async()=>{
 };
 $('tRefresh').onclick=()=>loadTeacher();
 $('tProgress').onclick=()=>openProgress();
-$('tClass').onchange=()=>loadTeacher();$('tSearch').oninput=renderTeacher;
+$('tClass').onchange=()=>loadTeacher();$('tSearch').oninput=renderTeacher;$('tGame').onchange=()=>{renderTeacher();$('tTable').parentNode.scrollLeft=0;};
 $('thBack').onclick=()=>{show('s-teacher');$('userChip').hidden=true;};
 /* ---------- PROGRESS CHARTS (teacher) ---------- */
 const PG={rows:null,cls:null,game:null,level:'*',who:'*'};
