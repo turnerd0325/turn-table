@@ -308,3 +308,14 @@ LQ_BANK.earth.push(
   ['What powers the wind that carries clouds over land?','Uneven heating by the Sun','Gravity alone','The Moon','Ocean salt']
 );
 
+/* ---- Earth Engine: Live Quiz (Earth & Space) ---- */
+LQ_BANK.earth.push(
+  ['Which rock forms when magma cools slowly underground?','Granite','Basalt','Obsidian','Sandstone'],
+  ['Why does obsidian have no crystals?','Lava cooled too fast for crystals to grow','It was squeezed by pressure','It formed from sand','It melted twice'],
+  ['Heat and pressure deep underground change shale into...','Slate','Basalt','Sandstone','Magma'],
+  ['Which energy source drives weathering and erosion?','The Sun','Earth’s internal heat','The Moon','Magnetism'],
+  ['Which energy source drives melting and plate motion?','Earth’s internal heat','The Sun','Wind','Ocean tides'],
+  ['Layers of sand pressed and cemented together become...','Sandstone','Granite','Gneiss','Obsidian'],
+  ['Which process is fastest?','A volcanic eruption','Uplift of a mountain range','Compaction of sediment','Metamorphism']
+);
+

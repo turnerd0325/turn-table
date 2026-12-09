@@ -955,7 +955,7 @@ body.cfproj #s-ng[data-g="casefile"] .cfhead b{font-size:26px}
 @media (prefers-reduced-motion:reduce){.cfstep{animation:none;opacity:1}}
 
 /* ---- src/ng/water.js ---- Water's Journey (key: water) */
-[data-g=water] .ngrid{grid-template-columns:minmax(0,1fr) 330px}
+[data-g=water] .ngrid,[data-g=rocks] .ngrid{grid-template-columns:minmax(0,1fr) 330px}
 .wjwrap{display:flex;flex-direction:column;gap:8px}
 .wjwrap .wjsvg{width:auto;height:49vh;max-height:none;max-width:100%;margin:0 auto;box-shadow:0 8px 22px rgba(8,16,44,.22);background:#bfe3fa}
 .wjcard svg{width:26px;height:26px;flex:none}.wjsc svg{width:22px;height:22px}.wjdb svg{width:16px;height:16px}.wjkey svg{width:14px;height:14px}.wjmi svg{width:30px;height:32px}
@@ -1009,8 +1009,21 @@ body.cfproj #s-ng[data-g="casefile"] .cfhead b{font-size:26px}
 .wjcard b{display:block;font-size:13.5px;line-height:1.1}
 .wjcard small{display:block;font-size:10.5px;line-height:1.15;color:#5a6785;font-weight:600}
 .wjbtns{display:flex;gap:8px}
-[data-g=water] .ngside{display:flex;flex-direction:column;gap:6px}
-[data-g=water] .ngside .osl{margin:2px 0 0}
-[data-g=water] .ngside .ppmsg{font-size:13.5px}
+[data-g=water] .ngside,[data-g=rocks] .ngside{display:flex;flex-direction:column;gap:6px}
+[data-g=water] .ngside .osl,[data-g=rocks] .ngside .osl{margin:2px 0 0}
+[data-g=water] .ngside .ppmsg,[data-g=rocks] .ngside .ppmsg{font-size:13.5px}
 .wjmini{display:inline-flex;align-items:center;gap:2px;font-weight:900;color:#5a6785}
-@media (max-width:900px){[data-g=water] .ngrid{grid-template-columns:1fr}.wjwrap .wjsvg{width:100%;height:auto}.wjstrip{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media (max-width:900px){[data-g=water] .ngrid,[data-g=rocks] .ngrid{grid-template-columns:1fr}.wjwrap .wjsvg{width:100%;height:auto}.wjstrip{grid-template-columns:repeat(5,minmax(0,1fr))}}
+
+/* ---- src/ng/rocks.js ---- Earth Engine (key: rocks); shares the wj* strip and deck styles */
+.rkglow{animation:rkglow 2.6s ease-in-out infinite}
+@keyframes rkglow{50%{opacity:.82}}
+.rksmoke{animation:rksmoke 4s ease-in-out infinite}
+@keyframes rksmoke{50%{transform:translate(4px,-4px);opacity:.25}}
+.rksvg text{font-family:Fredoka,system-ui,sans-serif}
+.rkt{font-style:normal;font-size:10px;font-weight:900;color:#7a5cc8;background:#f1ecff;border-radius:6px;padding:0 4px;margin-left:4px;white-space:nowrap}
+.rkord .wjmrow small{color:#5a6785;font-weight:700;font-size:12px}
+.rkmyst ul{margin:2px 0 0;padding-left:18px;font-size:13px;font-weight:700;color:#3a4660;line-height:1.3}
+.rkmyst li::marker{color:#e09a10}
+[data-g=rocks] .wjcard small{font-size:10px}
+.wjdeck.compact .wjcard small{display:none}.wjdeck.compact .wjcard{padding:3px 6px}.wjdeck.compact .wjcard svg{width:22px;height:22px}
