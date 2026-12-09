@@ -319,3 +319,19 @@ LQ_BANK.earth.push(
   ['Which process is fastest?','A volcanic eruption','Uplift of a mountain range','Compaction of sediment','Metamorphism']
 );
 
+/* ---- Sun Factory and Siege Lab: Live Quiz ---- */
+LQ_BANK.life.push(
+  ['What do plants take in to make sugar by photosynthesis?','Carbon dioxide and water, using light energy','Oxygen and sugar','Soil and minerals','Nitrogen and heat'],
+  ['What do plants do at night?','Respire, using oxygen and giving off CO₂','Photosynthesize faster','Stop using any gases','Make oxygen from CO₂'],
+  ['Where does most of a tree’s mass come from?','Carbon dioxide from the air','The soil','Sunlight','Rainwater minerals'],
+  ['In cellular respiration, sugar and oxygen become...','Carbon dioxide, water and energy','Light and water','Oxygen and sugar','Soil and nitrogen'],
+  ['In a sealed jar, the total number of carbon atoms...','Stays the same','Goes up when plants grow','Goes down at night','Goes to zero over time']
+);
+LQ_BANK.phys.push(
+  ['A catapult launches a ball forward. What happens to the catapult?','It is pushed backward','It stays perfectly still','It is pushed forward','It gets heavier'],
+  ['Two balls move at the same speed. Which has more kinetic energy?','The one with more mass','The one with less mass','They have the same','Neither has any'],
+  ['When a ball hits a wall, the force on the wall is...','Equal and opposite to the force on the ball','Larger than the force on the ball','Smaller than the force on the ball','Zero'],
+  ['Why do airbags and padding reduce the force of a hit?','They make the stop take longer','They destroy energy','They make objects lighter','They stop gravity'],
+  ['Which launch angle sends a projectile the farthest (no air resistance)?','45°','20°','70°','90°']
+);
+

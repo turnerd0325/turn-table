@@ -1071,3 +1071,32 @@ body.cfproj #s-ng[data-g="casefile"] .cfhead b{font-size:26px}
 [data-g=sunfac] .ppmsg{font-size:13px;display:flex;flex-direction:column;gap:3px}
 @media (max-width:900px){[data-g=sunfac] .ngrid,.sfmain{grid-template-columns:1fr}}
 .sfsh svg{width:52px;height:24px}
+
+/* ---- src/ng/siege.js ---- Siege Lab (key: siege) */
+[data-g=siege] .ngrid{grid-template-columns:minmax(0,1fr) 330px}
+.sgmain{display:flex;flex-direction:column;gap:6px}
+.sgmain .sgsvg{width:auto;max-width:100%;height:44vh;max-height:none;margin:0 auto;box-shadow:0 8px 22px rgba(8,16,44,.22);touch-action:none;user-select:none}
+.sgsvg text{font-family:Fredoka,system-ui,sans-serif}
+.sghandle{cursor:grab}.sghandle.locked{cursor:default;opacity:.7}
+.sgflag{pointer-events:none}
+.sgzone{animation:sgzone 1.6s ease-in-out infinite}@keyframes sgzone{50%{opacity:.6}}
+.sgwall.fall .sgbrick{transform-box:fill-box;transform-origin:center;animation:sgfall .9s ease-in forwards}
+@keyframes sgfall{to{transform:translate(var(--dx),calc(var(--dy) + 60px)) rotate(var(--r));opacity:.85}}
+.sgbounce{animation:sgbounce .6s ease-out forwards}@keyframes sgbounce{to{transform:translate(-26px,24px)}}
+.sgforce{animation:sgforce 1.2s ease-out}@keyframes sgforce{from{opacity:0}20%{opacity:1}}
+.sgbars{display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;font-size:11.5px;background:#fff;border:2px solid #d5deee;border-radius:12px;padding:6px 10px}
+.sgbar{display:grid;grid-template-columns:150px 1fr 52px;align-items:center;gap:6px;font-size:12px;font-weight:800;color:#3a4660}
+.sgbt{height:12px;background:#eef2fa;border-radius:6px;overflow:hidden}.sgbt i{display:block;height:100%;border-radius:6px;transition:width .1s}
+.sgnums{font-size:12px;font-weight:800;color:#5a6785;align-self:center}
+.sgmsg{font-size:12.5px;margin-top:6px;display:flex;flex-direction:column;gap:2px}
+[data-g=siege] .ngside{display:flex;flex-direction:column;gap:6px}[data-g=siege] .ngside .osl{margin:2px 0 0}
+.sggoal{flex-direction:row;align-items:center;gap:8px;flex-wrap:wrap}.sggoal b{font-size:13.5px;flex:1}
+.sgshots{display:inline-flex;gap:3px}.sgshots i{width:12px;height:12px;border-radius:50%;background:#3a3f4a;box-shadow:inset -2px -2px 0 rgba(0,0,0,.3)}.sgshots i.used{background:#d5deee;box-shadow:none}
+.sgprojs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.sgpc{font:inherit;border:2px solid #cdd8ec;background:#fff;border-radius:10px;padding:3px;cursor:pointer;display:flex;flex-direction:column;align-items:center;color:var(--ink);line-height:1.1}
+.sgpc b{font-size:12.5px}.sgpc small{font-size:10.5px;color:#5a6785;font-weight:800}.sgpc.on{border-color:var(--accent);background:#e8efff}.sgpc svg{width:26px;height:26px}
+[data-g=siege] .sfstep .btn{padding:2px 7px;font-size:12.5px}
+.sgpred{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;font-weight:700}
+[data-g=siege] .ngch .ngc{font-size:12.5px;padding:4px 8px}
+[data-g=siege] .sfq .ngc{font-size:12px}
+@media (max-width:900px){[data-g=siege] .ngrid{grid-template-columns:1fr}.sgmain .sgsvg{width:100%;height:auto}.sgbars{grid-template-columns:1fr}}
