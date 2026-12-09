@@ -1027,3 +1027,47 @@ body.cfproj #s-ng[data-g="casefile"] .cfhead b{font-size:26px}
 .rkmyst li::marker{color:#e09a10}
 [data-g=rocks] .wjcard small{font-size:10px}
 .wjdeck.compact .wjcard small{display:none}.wjdeck.compact .wjcard{padding:3px 6px}.wjdeck.compact .wjcard svg{width:22px;height:22px}
+
+/* ---- src/ng/sunfac.js ---- Sun Factory (key: sunfac) */
+[data-g=sunfac] .ngrid{grid-template-columns:minmax(0,1fr) 320px}
+.sfmain{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:start}
+.sfjar{max-height:56vh;box-shadow:0 8px 22px rgba(8,16,44,.22)}
+.sfjar text{font-family:Fredoka,system-ui,sans-serif}
+.sfright{display:flex;flex-direction:column;gap:8px}
+.sfchart{background:#fff;border:2px solid #d5deee;border-radius:12px;padding:6px 8px}
+.sfcht{display:flex;gap:8px;align-items:baseline}.sfcht small{color:#5a6785;font-weight:700}
+.sfwait{height:150px;display:grid;place-items:center;color:#8a97b4;font-weight:700;background:#f6f8fd;border-radius:10px;text-align:center;padding:10px}
+.sfledger{background:#fff;border:2px solid #d5deee;border-radius:12px;padding:6px 8px}
+.sfledt{display:flex;gap:8px;align-items:baseline}.sfledt small{color:#5a6785;font-weight:700}
+.sfbar{display:flex;height:26px;border-radius:9px;overflow:hidden;margin-top:4px;background:#eef2fa}
+.sfbar span{display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;color:#fff;white-space:nowrap;overflow:hidden;transition:width .25s}
+.sfbar .air{background:#8a96a8}.sfbar .pl{background:#3fa63f}
+.sfeq{display:flex;flex-direction:column;gap:5px}
+.sfe{border:2px solid #d5deee;border-radius:10px;padding:5px 8px;font-size:13.5px;font-weight:700;color:#5a6785;background:#fff;transition:all .2s}
+.sfe b{color:#14824a;margin-right:4px}.sfe.r b{color:#c2410c}
+.sfe.on{border-color:#3fa63f;background:#e9f9ef;color:#12283b;box-shadow:0 0 0 3px #c8efd6}
+.sfe.r.on{border-color:#e07a3a;background:#fff3ea;box-shadow:0 0 0 3px #ffd9c2}
+.sfb{animation:sfrise 1s ease-in infinite}.sfb.o2{fill:#2f9be0;opacity:.85}.sfb.co2{fill:#8a96a8;opacity:.8}
+@keyframes sfrise{from{transform:translateY(0);opacity:.9}to{transform:translateY(-60px);opacity:0}}
+.sfbeam{animation:sfbeam 3s ease-in-out infinite}@keyframes sfbeam{50%{opacity:.4}}
+.sfsnail{animation:sfcrawl 3s ease-in-out infinite alternate}.sfsnail.dead{animation:none;opacity:.6}
+@keyframes sfcrawl{to{transform:translateX(-6px)}}
+[data-g=sunfac] .ngside{display:flex;flex-direction:column;gap:6px}
+[data-g=sunfac] .ngside .osl{margin:2px 0 0}
+.sfgoal{flex-direction:row;align-items:flex-start;gap:8px}.sfgoal ul{margin:0;padding-left:16px;font-size:13px;font-weight:700;color:#3a4660}
+.sfctls{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.sfctl{background:#fff;border:2px solid #cdd8ec;border-radius:10px;padding:4px 6px;display:flex;flex-direction:column;gap:2px}
+.sfctl.fixed{background:#f1f4fa;border-style:dashed}
+.sfcl{font-size:11.5px;font-weight:800;color:#5a6785;display:flex;align-items:center;gap:4px}.sfcl svg{width:14px;height:14px}
+.sfstep{display:flex;align-items:center;gap:4px}.sfstep .btn{padding:2px 9px;min-width:0}
+.sfval{font-size:17px;min-width:20px;text-align:center}
+.sfhr{grid-column:span 2}.sfhr input{width:100%}
+.sfday{display:grid;grid-template-columns:repeat(12,1fr);gap:2px}.sfday i{height:6px;border-radius:3px;background:#2c3a6a}.sfday i.on{background:#ffd24a}
+.sfshapes{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.sfsh{font:inherit;border:2px solid #cdd8ec;background:#fff;border-radius:10px;padding:3px;cursor:pointer;display:flex;flex-direction:column;align-items:center;color:var(--ink)}
+.sfsh small{font-size:10.5px;font-weight:800;line-height:1.1;text-align:center}
+.sfsh.on{border-color:var(--accent);background:#e8efff}.sfsh.ok{border-color:var(--good);background:#e9f9ef}.sfsh.no{border-color:var(--bad);background:#fff0f0}
+.sfq>b{font-size:13.5px;display:block;margin-bottom:3px}.sfq .ngc{font-size:12.5px;padding:5px 8px}
+[data-g=sunfac] .ppmsg{font-size:13px;display:flex;flex-direction:column;gap:3px}
+@media (max-width:900px){[data-g=sunfac] .ngrid,.sfmain{grid-template-columns:1fr}}
+.sfsh svg{width:52px;height:24px}

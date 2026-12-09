@@ -22,7 +22,7 @@ INDEX = ROOT / 'play' / 'index.html'
 
 JS_ORDER = ['shell.js', 'cell.js', 'ripple.js', 'pup.js', 'drift.js',
             'moon.js', 'strata.js', 'pangaea.js', 'weather.js',
-            'courier.js', 'frozen.js', 'fields.js', 'waves.js', 'casefile.js', 'water.js', 'rocks.js',
+            'courier.js', 'frozen.js', 'fields.js', 'waves.js', 'casefile.js', 'water.js', 'rocks.js', 'sunfac.js',
             'content.js', 'wire.js', 'test.js']
 
 BLOCKS = [

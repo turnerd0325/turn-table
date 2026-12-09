@@ -53,9 +53,9 @@ Object.assign(ART.P,{
 });
 const PT_ICON={speed:'clock',trivia:'question',explore:'ptable',lab:'flask',atom:'atom',balance:'scale',diner:'plate',sep:'funnel',evidence:'lens',
   laser:'laser',blackout:'bolt',coaster:'coaster',courier:'rocket',frozen:'snow',fields:'magnet',waves:'wave',
-  cell:'cell',ripple:'web',pup:'paw',drift:'beetle',moon:'moon',strata:'layers',pangaea:'globe',weather:'rain',casefile:'case',water:'drop',rocks:'rock'};
+  cell:'cell',ripple:'web',pup:'paw',drift:'beetle',moon:'moon',strata:'layers',pangaea:'globe',weather:'rain',casefile:'case',water:'drop',rocks:'rock',sunfac:'leaf'};
 const PT_ORDER=['speed','trivia','explore','lab','atom','balance','diner','sep','evidence',
-  'laser','blackout','coaster','courier','frozen','fields','waves','cell','ripple','pup','drift','moon','strata','pangaea','weather','casefile','water','rocks'];
+  'laser','blackout','coaster','courier','frozen','fields','waves','cell','ripple','pup','drift','moon','strata','pangaea','weather','casefile','water','rocks','sunfac'];
 /* four vertical subject chunks side by side: [subject, columns wide, start column] */
 const PT_CHUNKS=[['chem',3,1],['phys',3,5],['life',2,9],['earth',2,12]];
 const PT_PREV_COL='15/18';
