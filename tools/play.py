@@ -38,7 +38,7 @@ import argparse, functools, http.server, json, pathlib, sys, threading
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 NG_KEYS = ['cell', 'ripple', 'pup', 'drift', 'moon', 'strata', 'pangaea', 'weather',
-           'courier', 'frozen', 'fields', 'waves']
+           'courier', 'frozen', 'fields', 'waves', 'casefile', 'water', 'rocks', 'sunfac', 'siege', 'gravity']
 
 # game key -> JS that opens it at level n (n is 1-based, as students see it)
 START = {

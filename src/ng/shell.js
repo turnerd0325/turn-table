@@ -8,7 +8,7 @@ const SUBJECTS=[
   {id:'life',sym:'Ls',num:1,name:'Life Science',c1:'#14824a',c2:'#3fc07c',desc:'Cells, food webs, genes and evolution.',more:true},
   {id:'phys',sym:'Ph',num:2,name:'Physics',c1:'#2153d6',c2:'#4f95ff',desc:'Forces, motion, energy, heat, waves and circuits.'},
   {id:'chem',sym:'Ch',num:3,name:'Chemistry',c1:'#6a3fd6',c2:'#a77bff',desc:'Elements, atoms, compounds, reactions and mixtures.'},
-  {id:'earth',sym:'Es',num:4,name:'Earth & Space',c1:'#c46a12',c2:'#f0a64a',desc:'The Moon, rock layers, moving plates and weather.',more:true}
+  {id:'earth',sym:'Es',num:4,name:'Earth & Space',c1:'#c46a12',c2:'#f0a64a',desc:'The Moon, rock layers, moving plates, weather and the water cycle.',more:true}
 ];
 const SUBJ_GAMES={chem:['speed','trivia','explore','lab','atom','balance','diner','sep','evidence'],
   phys:['laser','blackout','coaster','courier','frozen','fields','waves'],

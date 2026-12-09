@@ -953,3 +953,64 @@ body.cfproj #s-ng[data-g="casefile"] .cfhead b{font-size:26px}
 
 .cfstep{opacity:0;animation:cffade .8s forwards}
 @media (prefers-reduced-motion:reduce){.cfstep{animation:none;opacity:1}}
+
+/* ---- src/ng/water.js ---- Water's Journey (key: water) */
+[data-g=water] .ngrid{grid-template-columns:minmax(0,1fr) 330px}
+.wjwrap{display:flex;flex-direction:column;gap:8px}
+.wjwrap .wjsvg{width:auto;height:49vh;max-height:none;max-width:100%;margin:0 auto;box-shadow:0 8px 22px rgba(8,16,44,.22);background:#bfe3fa}
+.wjcard svg{width:26px;height:26px;flex:none}.wjsc svg{width:22px;height:22px}.wjdb svg{width:16px;height:16px}.wjkey svg{width:14px;height:14px}.wjmi svg{width:30px;height:32px}
+.wjsvg text{font-family:Fredoka,system-ui,sans-serif}
+.wjbob{animation:wjbob 2.4s ease-in-out infinite}
+@keyframes wjbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.wjwisp{animation:wjwisp 1.8s ease-in-out infinite}
+@keyframes wjwisp{0%,100%{opacity:.3;transform:translateY(2px)}50%{opacity:1;transform:translateY(-2px)}}
+.wjring{transform-origin:center;transform-box:fill-box;animation:wjspin 9s linear infinite}
+@keyframes wjspin{to{transform:rotate(360deg)}}
+.wjflow{animation:wjflowa 1.6s linear infinite}
+@keyframes wjflowa{to{stroke-dashoffset:-32}}
+.wjwave{animation:wjwavea 3s ease-in-out infinite alternate}
+@keyframes wjwavea{to{transform:translateX(8px)}}
+.wjsunglow{transform-origin:44px 40px;animation:wjglow 3.5s ease-in-out infinite}
+@keyframes wjglow{50%{transform:scale(1.08);opacity:.85}}
+.wjbeam2{animation:wjflowa .5s linear infinite}
+.wjcool{transform-origin:center;transform-box:fill-box;animation:wjcoola .8s ease-out infinite}
+@keyframes wjcoola{from{transform:scale(.6);opacity:1}to{transform:scale(1.15);opacity:.2}}
+.wjstripbox{background:#f4f7fd;border:2px solid #d5deee;border-radius:14px;padding:6px 8px}
+.wjstripl{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:4px}
+.wjstripl b{font-size:15px}.wjstripl small{color:#5a6785;font-weight:700}
+.wjkey{margin-left:auto;display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:800;color:#5a6785}
+.wjkey svg{margin-left:6px}
+.wjstrip{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px}
+.wjslot{position:relative;background:#fff;border:2px solid #cdd8ec;border-radius:11px;padding:12px 3px 4px;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:86px;transition:border-color .2s,box-shadow .2s}
+.wjslot.empty{background:transparent;border-style:dashed;border-color:#d5deee}
+.wjslot.now{border-color:#f4b13a;box-shadow:0 0 0 3px #ffe7a8}
+.wjslot.fail{border-color:#e03a3a;background:#fff0f0;animation:wjshake .4s}
+.wjslot.badd .wjdrv{outline:2.5px solid #e03a3a;border-radius:8px}
+@keyframes wjshake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.wjn{position:absolute;top:-1px;left:4px;font-size:10.5px;font-weight:900;color:#8a97b4}
+.wjsc{font:inherit;border:0;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;padding:0;color:var(--ink);position:relative;width:100%}
+.wjsc b{font-size:11px;line-height:1.05;text-align:center}
+.wjsc .wjx{position:absolute;top:-10px;right:0;font-style:normal;font-weight:900;color:#c0392b;opacity:0;font-size:13px}
+.wjsc:hover .wjx,.wjsc:focus-visible .wjx{opacity:1}
+.wjdrv{display:flex;gap:1px;background:#eef2fa;border-radius:8px;padding:1px}
+.wjdb{border:0;background:none;border-radius:6px;padding:2px 1px;cursor:pointer;opacity:.38;line-height:0;filter:grayscale(.7)}
+.wjdb:hover{opacity:.8}
+.wjdb.on{opacity:1;filter:none;background:#fff;box-shadow:0 0 0 2px var(--dc)}
+.wjmis{background:linear-gradient(135deg,#eaf5ff,#fff);border:2px solid #b9d8f5;border-radius:12px;padding:6px 10px;display:flex;flex-direction:column;gap:2px}
+.wjmrow{display:flex;align-items:center;gap:8px;font-size:14.5px}
+.wjmk{font-size:10px;font-weight:900;background:#5a6785;color:#fff;border-radius:6px;padding:2px 6px;min-width:42px;text-align:center}
+.wjmk.g{background:#e09a10}
+.wjmi{line-height:0}
+.wjmust{font-size:13px;font-weight:700;color:#1a6a3a}
+.wjdeck{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.wjcard{font:inherit;display:flex;align-items:center;gap:6px;text-align:left;border:2px solid #cdd8ec;background:#fff;border-radius:10px;padding:4px 6px;cursor:pointer;color:var(--ink);transition:transform .12s,border-color .12s}
+.wjcard:hover:not(:disabled){transform:translateY(-2px);border-color:#4f95ff;box-shadow:0 4px 10px rgba(30,70,160,.15)}
+.wjcard:disabled{opacity:.5;cursor:default}
+.wjcard b{display:block;font-size:13.5px;line-height:1.1}
+.wjcard small{display:block;font-size:10.5px;line-height:1.15;color:#5a6785;font-weight:600}
+.wjbtns{display:flex;gap:8px}
+[data-g=water] .ngside{display:flex;flex-direction:column;gap:6px}
+[data-g=water] .ngside .osl{margin:2px 0 0}
+[data-g=water] .ngside .ppmsg{font-size:13.5px}
+.wjmini{display:inline-flex;align-items:center;gap:2px;font-weight:900;color:#5a6785}
+@media (max-width:900px){[data-g=water] .ngrid{grid-template-columns:1fr}.wjwrap .wjsvg{width:100%;height:auto}.wjstrip{grid-template-columns:repeat(5,minmax(0,1fr))}}

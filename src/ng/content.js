@@ -296,3 +296,15 @@ JP_FINALS.push(
  ['MS-ESS1-1','Seasons','Earth is closest to the Sun in January. Explain why New York still has winter then.','Seasons are caused by the tilt of Earth’s axis. In January the Northern Hemisphere tilts away from the Sun.'],
  ['MS-ESS2-3','Plate Tectonics','Give two kinds of evidence that the continents were once joined.','Matching fossils (like Mesosaurus) and matching rock layers or mountain belts on continents now far apart; coastlines that fit; glacier scratches.']
 );
+
+/* ---- Water's Journey: Live Quiz (Earth & Space) ---- */
+LQ_BANK.earth.push(
+  ['Which two things drive the water cycle?','The Sun’s energy and gravity','Wind and the Moon','Plants and animals','Clouds and rocks'],
+  ['What happens when water vapor cools?','It condenses into droplets','It evaporates','It sublimates','It soaks into the ground'],
+  ['Ice turning straight into water vapor is called...','Sublimation','Condensation','Melting','Transpiration'],
+  ['Plants giving off water vapor through their leaves is called...','Transpiration','Infiltration','Precipitation','Runoff'],
+  ['What pulls rain down and makes rivers flow to the sea?','Gravity','The Sun','Wind','Evaporation'],
+  ['Water that soaks deep into the ground and fills spaces in rock is...','Groundwater','Runoff','Water vapor','A glacier'],
+  ['What powers the wind that carries clouds over land?','Uneven heating by the Sun','Gravity alone','The Moon','Ocean salt']
+);
+
