@@ -1100,3 +1100,29 @@ body.cfproj #s-ng[data-g="casefile"] .cfhead b{font-size:26px}
 [data-g=siege] .ngch .ngc{font-size:12.5px;padding:4px 8px}
 [data-g=siege] .sfq .ngc{font-size:12px}
 @media (max-width:900px){[data-g=siege] .ngrid{grid-template-columns:1fr}.sgmain .sgsvg{width:100%;height:auto}.sgbars{grid-template-columns:1fr}}
+
+/* ---- src/ng/gravity.js ---- Gravity & Scale (key: gravity) */
+[data-g=gravity] .ngrid{grid-template-columns:minmax(0,1fr) 320px}
+#s-ng[data-g=gravity] .gvsvg{width:auto;max-width:100%;height:52vh;max-height:none;margin:0 auto;box-shadow:0 8px 22px rgba(8,16,44,.3);user-select:none;touch-action:none}
+.gvsvg text{font-family:Fredoka,system-ui,sans-serif}
+.gvtw{animation:gvtw 2.4s ease-in-out infinite}@keyframes gvtw{50%{opacity:.15}}
+.gvring{transform-box:fill-box;transform-origin:center;animation:gvring 1.8s ease-in-out infinite}@keyframes gvring{50%{transform:scale(1.08)}}
+.gvglow{animation:gvglow 3s ease-in-out infinite}@keyframes gvglow{50%{opacity:.7}}
+.gvsp{cursor:pointer}.gvsp.empty circle{transition:all .15s}.gvsp.empty:hover circle,.gvsp.sel circle{fill-opacity:.4;stroke:#fff;stroke-width:3}
+.gvsp.sel circle{animation:gvsel 1s ease-in-out infinite}@keyframes gvsel{50%{stroke:#f4b13a}}
+.gvtok{cursor:grab}.gvtok:focus{outline:none}.gvtok:focus circle{stroke:#f4b13a;stroke-width:4}
+.gvtok.ok circle{stroke:#3fd18a;stroke-width:4}.gvtok.no circle{stroke:#ff6a6a;stroke-width:4}
+.gvsz{cursor:pointer}
+[data-g=gravity] .ngside{display:flex;flex-direction:column;gap:6px}[data-g=gravity] .ngside .osl{margin:2px 0 0}
+.gvinv{display:flex;flex-direction:column;gap:5px}
+.gvpl{font:inherit;display:flex;align-items:center;gap:8px;border:2px solid #cdd8ec;background:#fff;border-radius:10px;padding:3px 8px;cursor:pointer;color:var(--ink);text-align:left}
+.gvpl span{flex:1}.gvpl b{display:block;font-size:14px}.gvpl small{font-size:11px;color:#5a6785;font-weight:700}.gvpl em{font-style:normal;font-weight:900;color:#5a6785}
+.gvpl:disabled{opacity:.45;cursor:default}.gvpl:not(:disabled):hover{border-color:#4f95ff}
+.gvspd{flex-direction:row;align-items:center;gap:8px}.gvspd input{flex:1}
+.gvtab{width:100%;border-collapse:collapse;font-size:13px;background:#fff;border-radius:10px;overflow:hidden;border:2px solid #d5deee}
+.gvtab th{background:#eef2fa;font-size:11.5px;text-align:left;padding:4px 6px}.gvtab td{padding:3px 6px;border-top:1px solid #e3e9f5;font-weight:700}
+.gvtab td i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:middle}
+.gvmsg{font-size:13px;display:flex;flex-direction:column;gap:2px}
+.gvcalc .gvsvg{height:auto!important;width:100%!important}
+@media (max-width:900px){[data-g=gravity] .ngrid{grid-template-columns:1fr}#s-ng[data-g=gravity] .gvsvg{width:100%;height:auto}}
+.gvnote{font-size:12.5px;font-weight:700;color:#3a4660;background:#fff8e1;border:2px solid #f2cf66;border-radius:10px;padding:5px 8px}

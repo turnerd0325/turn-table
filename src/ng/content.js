@@ -335,3 +335,11 @@ LQ_BANK.phys.push(
   ['Which launch angle sends a projectile the farthest (no air resistance)?','45°','20°','70°','90°']
 );
 
+/* ---- Gravity & Scale: Live Quiz ---- */
+LQ_BANK.phys.push(
+  ['Gravity between two objects gets stronger when...','They have more mass or are closer together','They are farther apart','They move faster','They are colder'],
+  ['A satellite in orbit is...','Falling around Earth while moving sideways very fast','Floating with no gravity','Held up by the air','Pushed by the Sun'],
+  ['Which needs a faster orbit speed?','An orbit closer to the planet','An orbit farther away','Every orbit needs the same speed','An orbit around a lighter star'],
+  ['1 AU (astronomical unit) is...','Earth’s distance from the Sun','The width of Earth','The distance to the Moon','One light-year']
+);
+
