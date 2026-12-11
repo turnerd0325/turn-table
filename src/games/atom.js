@@ -226,6 +226,7 @@ function atRound(){
 }
 function atRender(){
   const {p,n,sh}=AT,e=AT.e=atSum(sh),el=p>=1&&p<=20?EL[p-1]:null,ch=p-e;
+  {const step=!(p||n||e)?'#atBins':'#atCheck';if(step!==AT.ptr&&!AT.rush&&!(typeof TST!=='undefined'&&TST)){AT.ptr=step;if(step==='#atBins'||(p&&e))setTimeout(()=>Guide.point(step),60);else AT.ptr=null;}}
   ['p','n','e'].forEach(k=>$('atv_'+k).textContent=AT[k]);
   /* live element card */
   const lc=$('atLiveCard');

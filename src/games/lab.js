@@ -348,12 +348,15 @@ function lbCard(){
   $('lbTray').replaceChildren(...keys.filter(s=>c[s]).map(s=>h('span',{class:'lbchip',style:`--c:${mkCol(s)[0]}`},h('i'),`${s} × ${c[s]}`)));
   const loose=[...LB.atoms.keys()].filter(i=>lbDeg(i)===0).length,stubs=LB.disp.stubs.length,G=LB.groups||[];
   let st='',cls='';
-  if(!n)st='No atoms yet.';
+  if(!n)st='Step 1: click an element in the table above.';
   else if(n>1&&loose){st=`${loose} loose atom${loose>1?'s':''}: drag ${loose>1?'them':'it'} onto another atom to bond.`;cls='warn';}
   else if(G.length&&G.every(g=>g.formed)){cls='ok';st=G.length===1?'Complete molecule! Every bonding hand is used.':G.length+' complete molecules.';}
   else if(stubs){st=`${stubs} open bonding hand${stubs>1?'s':''}.`;}
   else st='';
   const el=$('lbStatus');el.textContent=st;el.className='lbstatus '+cls;
+  /* animated pointer when the next step moves to a different part of the screen */
+  const step=!n?'#lbTable':(n>1&&loose)?'#lbChamber':cls==='ok'?'#lbCombine':null;
+  if(step&&step!==LB.ptr&&!LB.done&&!(typeof TST!=='undefined'&&TST)){LB.ptr=step;setTimeout(()=>Guide.point(step),60);}
   $('lbWorth').textContent=LB.done?0:Math.max(1,3-LB.hints-LB.wrong);
 }
 /* ---- buttons ---- */

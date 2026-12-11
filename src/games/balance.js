@@ -115,6 +115,7 @@ function bcPile(sd){const rx=BL.rx,items=[];
   $('bcPile'+sd).innerHTML=out;}
 function bcRender(){
   const t=bcCounts(),bal=bcBalanced(),rx=BL.rx;
+  {const step=BL.coefs.every(c=>c===1)?'#bcEq':null;if(step&&step!==BL.ptr&&!BL.test){BL.ptr=step;setTimeout(()=>Guide.point(step),60);}}
   rx.terms.forEach((f,k)=>{$('bcCoef'+k).textContent=BL.coefs[k];$('bcBig'+k).textContent=BL.coefs[k]>1?BL.coefs[k]:'';});
   bcPile('L');bcPile('R');BL.prev=BL.coefs.slice();
   let mL=0,mR=0;rx.terms.forEach((f,k)=>{const m=bcMass(f)*BL.coefs[k];if(k<rx.nL)mL+=m;else mR+=m;});
