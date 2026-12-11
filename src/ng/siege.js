@@ -79,7 +79,7 @@ const SG_LEVELS=[
    intro:'Drag the **aim handle** (or use the arrows). The angle changes the flight, not the energy.',
    clue:'45° sends a projectile the farthest. Angles above and below 45° both go shorter.',fact:'Without air resistance, 30° and 60° land in the same spot. Both are 15° away from 45°.'},
   {name:'Pumpkin or iron?',goal:'fall',wall:{d:20,h:7,face:'wood'},fix:{cw:2,pull:3,ang:35},predict:['wall'],
-   q:{t:'Why does the projectile’s mass matter here?',o:[['transfer','A heavier projectile takes more of the stored energy from the arm, so it hits with more kinetic energy.'],['gravity','Heavier things fall faster, so they hit harder.'],['same','Mass doesn’t matter; every projectile gets the same energy.'],['speed','The lighter one is faster, so it always hits harder.']],a:'transfer',
+   q:{t:'Why does the projectile’s mass matter here?',o:[['transfer','A heavier projectile takes more energy from the arm, so it hits with more kinetic energy.'],['gravity','Heavier things fall faster toward the ground, so they hit the wall a lot harder.'],['same','Mass doesn’t matter; every projectile gets the same energy.'],['speed','The lighter one is faster, so it always hits harder.']],a:'transfer',
      mis:{gravity:'All objects fall with the same acceleration (ignoring air). Look at the energy bars: how much energy did each projectile get?',same:'Watch the "left in arm" bar. A light projectile can’t take much energy from the heavy arm.',speed:'Speed matters, but kinetic energy is ½mv². The light one is faster but carries less energy.'}},
    story:'Same catapult settings. Which projectile knocks down the wooden wall at 20 m?',
    clue:'Watch the energy bars on each shot: how much stored energy ends up in the projectile, and how much stays in the arm?',fact:'Real trebuchet builders matched the projectile to the arm. Too light a stone wastes most of the counterweight’s energy.'},
@@ -90,18 +90,18 @@ const SG_LEVELS=[
    story:'A thick wall at 34 m. Everything is yours to set. Bring it down.',
    clue:'Pick the projectile that takes the most energy, store plenty of energy, then find an angle that actually reaches the wall.',fact:'Castle walls were often 3–6 meters thick. Sieges could last months.'},
   {name:'Cliff edge',goal:'safe',zone:[24,32],cliff:.2,fix:{ang:45},predict:['land','recoil'],
-   q:{t:'Why does the catapult roll at all?',o:[['third','The arm pushes the projectile forward, so the projectile pushes the catapult backward just as hard.'],['wind','The wind from the shot blows it back.'],['heavy','The counterweight is too heavy for the wheels.'],['none','It shouldn’t roll; only the projectile moves.']],a:'third',
+   q:{t:'Why does the catapult roll at all?',o:[['third','The arm pushes the projectile forward, so the projectile pushes the catapult back.'],['wind','The rush of wind from the swinging arm blows the catapult backward.'],['heavy','The counterweight is too heavy for the wheels, so they slip back.'],['none','It shouldn’t roll; only the projectile moves.']],a:'third',
      mis:{wind:'It’s not wind. Every push comes in a pair: the catapult pushes the projectile, and the projectile pushes back on the catapult.',heavy:'The counterweight falls straight down. The backward roll comes from pushing the projectile forward.',none:'Forces always come in equal and opposite pairs (Newton’s 3rd law). Something pushed the catapult backward.'}},
    story:'The catapult is on wheels, 0.2 m from a cliff edge behind it! Hit the 24–32 m zone without rolling off.',
    intro:'Predict the landing spot **and** which way the catapult rolls.',
    clue:'A heavy, fast projectile pushes back hardest. Which projectile can reach the zone with the gentlest push-back?',fact:'Cannons on ships were tied with thick ropes called breeching ropes to stop the recoil from smashing them across the deck.'},
   {name:'Equal and opposite',goal:'fall',wall:{d:22,h:7},fix:{proj:'iron',cw:3,pull:2},predict:['wall','recoil'],
-   q:{t:'When the iron ball hits the wall, how do the two forces compare?',o:[['equal','The ball pushes the wall exactly as hard as the wall pushes the ball, in opposite directions.'],['ball','The ball pushes harder, because it’s moving.'],['wall','The wall pushes harder, because it’s bigger.'],['one','Only the ball pushes; walls can’t push.']],a:'equal',
+   q:{t:'When the iron ball hits the wall, how do the two forces compare?',o:[['equal','They are equal: each pushes the other just as hard, in opposite directions.'],['ball','The ball pushes harder, because it is moving and the wall is standing still.'],['wall','The wall pushes harder, because it is bigger and has much more mass.'],['one','Only the ball pushes; walls can’t push.']],a:'equal',
      mis:{ball:'Moving or not, the two forces in a pair are always equal in size (Newton’s 3rd law).',wall:'Size doesn’t matter. The forces are equal; the wall just has more mass, so it moves less.',one:'Walls push back. That’s why the ball bounces off.'}},
    story:'Iron ball, wall at 22 m. Find the angle, then explain the collision.',
    clue:'The same force acts on both objects. The ball bounces because the wall pushes it back.',fact:'When you punch a wall, the wall pushes your fist back with exactly the same force. That’s why it hurts!'},
   {name:'Hold the line',mode:'defend',goal:'stand',wall:{d:30,h:10},enemy:{proj:'iron',cw:3,pull:3,ang:35},predict:['wall'],
-   q:{t:'Why does a soft facing protect the wall?',o:[['time','The ball takes longer to stop, so the force on the wall is smaller.'],['energy','Soft things destroy the ball’s energy.'],['bounce','The ball bounces higher and misses.'],['slower','Soft walls make the ball fly slower before it hits.']],a:'time',
+   q:{t:'Why does a soft facing protect the wall?',o:[['time','The ball takes longer to stop, so the force on the wall is smaller.'],['energy','Soft materials destroy the ball’s energy, so none of it reaches the wall.'],['bounce','The ball bounces up off the soft hay and flies over the wall.'],['slower','Soft walls make the ball fly slower before it hits.']],a:'time',
      mis:{energy:'Energy isn’t destroyed. It’s spread out over a longer stop, so the force at any moment is smaller.',bounce:'It still hits. What changes is how long the stop takes.',slower:'The ball arrives at the same speed. The facing changes how quickly it stops.'}},
    story:'Now you’re defending! The enemy fires an iron ball at full power. Choose a wall facing that keeps it standing.',
    intro:'**Defense:** you can’t touch the enemy catapult. Pick the wall facing, predict what happens, then let them fire.',
@@ -286,7 +286,10 @@ ngDef({key:'siege',name:'Siege Lab',ic:'catapult',std:'MS-PS2-1 · PS2-2 · PS3-
   render(G,main,side){
     const S=G.st;ngRC(main,sgMain(G),S.msg?h('div',{class:'ppmsg sgmsg '+S.msg[0]},...S.msg[1].map(([ok,m])=>h('div',null,ok?'✓ ':'✗ ',...ngRich(m)))):null);
     ngRC(side,...sgSide(G));
-    if(!S.msg&&!S.busy&&!G.done)ngSay(G.L.mode==='defend'?'Pick a wall facing, predict what happens, then let the enemy fire.':G.L.predict.includes('land')&&S.pland==null?'Set up your shot, then drag the blue flag to where you think it will land.':'Make your predictions, then fire!');
+    if(!S.msg&&!S.busy&&!G.done){const L=G.L,c=S.c;if(L.mode==='defend')ngSay(!c.face?'**Step 1:** Pick a facing for your wall.':'**Step 2:** Predict what happens, then press **Let them fire!**',null,!c.face?'.sgfaces':'#ngSide .btn.good');
+      else if(L.predict.includes('land')&&S.pland==null)ngSay('**Step 1:** Set up your shot on the right. **Step 2:** Drag the blue flag on the field to where you think it will land.',null,'#ngMain .sgsvg');
+      else if((L.predict.includes('wall')&&!S.pwall)||(L.predict.includes('recoil')&&!S.prec)||(L.q&&!S.ans))ngSay('**Step 2:** Answer every prediction on the right before you fire.',null,'#ngSide .osl');
+      else ngSay('**Step 3:** Press **Fire!**',null,'#ngSide .btn.good');}
   },
   hints(G){const L=G.L,s=L.sol;
     return [L.clue,'Stored energy = counterweight × pull-back. Heavier projectiles take more of that energy from the arm but fly slower. 45° goes farthest. The catapult always rolls back when it fires.',

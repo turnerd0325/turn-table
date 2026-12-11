@@ -71,7 +71,7 @@ for _k in NG_KEYS:
 
 TESTABLE = {'speed', 'trivia', 'lab', 'atom', 'balance', 'blackout', 'laser', 'coaster', 'evidence', 'sep', 'diner', *NG_KEYS}
 
-VIEWPORTS = {'1366': (1366, 768), '390': (390, 844)}
+VIEWPORTS = {'1366': (1366, 768), '390': (390, 844), 'cb': (1366, 650), 'cb2': (1280, 650)}
 
 FAKE_ID = 'student1'
 

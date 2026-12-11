@@ -324,7 +324,7 @@ function wjSide(G){
       h('div',{class:'wjmrow'},h('span',{class:'wjmk g'},'GOAL'),h('span',{class:'wjmi'},svgEl(`<svg viewBox="-20 -24 40 44" width="30" height="32" aria-hidden="true">${wjDrop(B.f)}</svg>`)),h('b',null,wjCap(B.n))),
       L.must?h('div',{class:'wjmust'},'Must use: ',...L.must.map(m=>h('b',null,WJ_C[m].n))):null),
     h('div',{class:'osl'},h('span',{class:'stepchip'},'1'),'Add cards in order',h('small',null,'Tap a card to add it')),
-    h('div',{class:'wjdeck'},...L.deck.map(c=>{const C=WJ_C[c];
+    h('div',{class:'wjdeck'+(L.deck.length>6?' compact':'')},...L.deck.map(c=>{const C=WJ_C[c];
       return h('button',{type:'button',class:'wjcard',disabled:lock||full,title:C.s,onclick:()=>{S.route.push({c,d:null});wjReset(S,L);ngRender();}},
         wjIco(C.ic,26),h('span',null,h('b',null,C.n),h('small',null,C.s)));})),
     h('div',{class:'osl'},h('span',{class:'stepchip'},'2'),'Tag what powers each move',h('small',null,'Under each card in your trip')),
@@ -354,8 +354,9 @@ ngDef({key:'water',name:'Water’s Journey',ic:'drop',std:'MS-ESS2-4',subj:'eart
     if(main.children[0]!==S.wrap||main.children.length!==1)ngRC(main,S.wrap);
     wjStrip(G);ngRC(side,...wjSide(G));
     if(!S.msg&&!S.busy&&!G.done){
-      const t=!S.route.length?'Where is the drop now? Which card can move it first? Tap it.':S.route.some(r=>!r.d)?'Tag each card: is it powered by the Sun, gravity or cooling?':'Ready? Press **Run the trip** and watch your drop go.';
-      ngSay(t);}
+      if(!S.route.length)ngSay('**Step 1:** Find the drop on the map. Then tap the card that can move it first. Keep adding cards in order.',null,'.wjdeck');
+      else if(S.route.some(r=>!r.d))ngSay('**Step 2:** Under each card in **Your trip**, tap what powers it: Sun, gravity or cooling.',null,'.wjslot:not(.empty) .wjdrv');
+      else ngSay('**Step 3:** Ready? Press **Run the trip** and watch your drop go.',null,'#ngSide .btn.good');}
   },
   hints(G){const L=G.L;
     return [L.clue,'Sun-powered: evaporate, transpire, sublimate, melt and wind. Gravity-powered: rain, snow, flow downhill and soak in. Condensing happens when rising air **cools**.',

@@ -114,7 +114,7 @@ ngDef({key:'fields',name:'Field Golf',ic:'magnet',std:'MS-PS2-3 · PS2-5',subj:'
       S.msg?h('div',{class:'ppmsg '+S.msg[0]},S.msg[1]):null,
       ngBtn([I('play'),' Launch!'],fgLaunch,'good',{style:'width:100%;font-size:19px',disabled:!S.pred||S.running||G.done||(!any&&!L.slots.some(s=>s[4]!=null))}),
       S.launched||G.hint>=1?h('label',{class:'fgtog'},h('input',{type:'checkbox',checked:S.field?true:false,onchange:e=>{S.field=e.target.checked;ngRender();}}),' Show the field (which way a + charge would be pushed)'):null);
-    if(!S.running&&!S.msg)ngSay(!any?'Tap a dashed spot to place a charge.':!S.pred?'Now predict which way the ball will bend.':'Prediction made. Press **Launch**!');
+    if(!S.running&&!S.msg)ngSay(!any?'**Step 1:** On the field, tap a dashed spot to place a charge.':!S.pred?'**Step 2:** Predict which way the ball will bend. Tap your answer.':'**Step 3:** Prediction made. Press **Launch**!',null,!any?'#ngMain svg':!S.pred?'#ngSide .ngch':'#ngSide .btn.good');
   },
   hints(G){const L=G.L,sol=fgSolve(L)[0];
     return [L.clue,'Like charges push apart. Opposite charges pull together. Closer and bigger charges push or pull harder. Magnets pull steel with either pole.',

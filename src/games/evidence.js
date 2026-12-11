@@ -473,7 +473,7 @@ async function evRunTest(t){
   tag.firstChild.innerHTML=evIcon(t,24);tag.hidden=false;Art.pop(tag,1.08);
   evRender();EVS.fresh=null;
 }
-function evSay(t,kind){const c=$('evCoach');c.className='coach'+(kind?' '+kind:'');c.replaceChildren(h('span',{class:'ci'},I('bulb')),h('span',null,...[].concat(t)));}
+function evSay(t,kind,at){Guide.coach($('evCoach'),[].concat(t).map(x=>typeof x==='string'?document.createTextNode(x):x),kind==='good'?'go':kind,at,$('s-evidence'));}
 
 /* ---------- side panel ---------- */
 function evSide(){
@@ -542,12 +542,12 @@ function evCoach(){
     return evSay(['Case closed! ',EVS.ci<L.cases.length-1?'Press Next sample.':'All cases solved!']);}
   if(EVS.busy)return evSay('Testing… watch the bench.');
   if(L.kind==='powder'){const alive=evAlive(EVS.done),last=EVS.done[EVS.done.length-1];
-    if(!EVS.done.length)return evSay(['Drag a ',h('b',null,'tool'),' from the tray onto the beaker. Pick the test where the suspects act ',h('b',null,'differently'),'.']);
-    if(alive.length===1)return evSay(['Only ',h('b',null,EV_SUBS[alive[0]].n),' still matches every result. Press ',h('b',null,'This one!'),' on the field guide.'],'good');
+    if(!EVS.done.length)return evSay(['Step 1: Drag a ',h('b',null,'tool'),' from the tray onto the beaker. Pick a test where the suspects act ',h('b',null,'differently'),'.'],null,'#evTray');
+    if(alive.length===1)return evSay(['Only ',h('b',null,EV_SUBS[alive[0]].n),' still matches every result. Press ',h('b',null,'This one!'),' on the field guide.'],'good','#evSide');
     if(last&&!(EVS.out[last]||[]).length)return evSay(['That test ruled out ',h('b',null,'nobody'),'. Every suspect left does the same thing. Look for a column where they differ.'],'alert');
     return evSay([h('b',null,alive.length+' suspects'),' still match. Run another test to rule more out.']);}
   const proof=evProof(cs.sc,EVS.done,cs.tests);
-  if(!EVS.done.length)return evSay(['Drag an ',h('b',null,'evidence tool'),' onto the scene. ',h('b',null,'Strong'),' tools give proof; ',h('b',null,'weak'),' ones are only clues.']);
+  if(!EVS.done.length)return evSay(['Step 1: Drag an ',h('b',null,'evidence tool'),' from the tray onto the scene. ',h('b',null,'Strong'),' tools give proof; ',h('b',null,'weak'),' ones are only clues.'],null,'#evTray');
   evSay(proof?['You have ',h('b',null,'strong proof'),'. Stamp your call!']:['Weak clues and "no sign" are not enough yet. Look for ',h('b',null,'strong proof'),'.']);
 }
 function evStampShow(text,good){const s=$('evStamp');s.className='evstamp'+(good?'':' bad');s.textContent=text;s.hidden=false;
@@ -592,6 +592,7 @@ function evHintUI(){
 
 /* ---------- start ---------- */
 function evStart(i){
+  if(!(typeof TST!=='undefined'&&TST))(EV_LEVELS[i].cases||[]).forEach(c=>{if(c.cands)c.cands.sort(()=>Math.random()-.5);}); /* no answer-position pattern */
   EVS={i,ci:0,done:[],out:{},used:0,wrong:[],hint:0,caseOK:false,busy:false,pending:null,fresh:null,introOff:false,tok:Math.random(),rec:EVS&&EVS.i===i?EVS.rec:0};
   show('s-evidence');$('evResult').hidden=true;
   if(!EV_DRAG)EV_DRAG=Art.drag({root:$('s-evidence'),items:'.evtool',targets:'#evStage',

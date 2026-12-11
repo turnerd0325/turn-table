@@ -208,7 +208,7 @@ function lzSvg(){
 }
 function lzCell(cx,cy){const r=$('lzBoard').getBoundingClientRect(),L=lzCur().L;
   const x=Math.floor((cx-r.left)/r.width*L.W),y=Math.floor((cy-r.top)/r.height*L.H);return(x>=0&&y>=0&&x<L.W&&y<L.H)?[x,y]:null;}
-function lzSay(t,kind){const c=$('lzCoach');c.className='coach'+(kind?' '+kind:'');c.replaceChildren(h('span',{class:'ci'},I('bulb')),t);}
+function lzSay(t,kind,at){Guide.coach($('lzCoach'),typeof t==='string'?[t]:t,kind,at,$('s-laser'));}
 function lzRender(){
   const d=lzCur(),L=d.L;
   $('lzLvl').textContent=LZ.i+1;$('lzLvlN').textContent=LZ_N;$('lzUsed').textContent=lzUsed();$('lzPar').textContent=d.par;
@@ -241,7 +241,7 @@ function lzCoach(){
   const d=lzCur(),L=d.L,tr=LZ.tr,nl=L.targets.filter(t=>tr.lit[lzKey(t.x,t.y)]).length,hitA=L.alarms.some(a=>tr.hit[lzKey(a.x,a.y)]);
   if(tr.ok&&lzUsed()>0)return lzSay('Every crystal is lit and no alarm went off. Nice!','go');
   if(hitA)return lzSay('The beam is hitting an alarm! Turn it away with a mirror, or block it with something black.','alert');
-  if(!lzUsed())return lzSay(LZ.tool?'Now click a square in the maze (or drag the piece there).':'Pick a piece from step 1, then click a square. Follow the red beam!');
+  if(!lzUsed())return LZ.tool?lzSay('Step 2: Click a square on the red beam in the maze (or drag the piece there).',null,'#lzBoard'):lzSay('Step 1: Pick a piece from the toolbox. Then click a square on the red beam.',null,'#lzTools');
   if(nl)return lzSay(`${nl} of ${L.targets.length} crystals are lit. Keep going!`);
   const lastCells=tr.segs.length;if(!tr.segs.some(q=>Math.hypot(q[2]-q[0],q[3]-q[1])>0))return lzSay('Follow the beam. Where does it need to turn?');
   lzSay(LZ.tool?'Click a square on the beam to place your piece. Click a placed mirror to flip it.':'Click a mirror to flip it. Drag a piece off the maze to take it back.');

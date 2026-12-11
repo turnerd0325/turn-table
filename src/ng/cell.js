@@ -467,7 +467,7 @@ ngDef({key:'cell',name:'Cell Shop',ic:'cell',std:'MS-LS1-1 · LS1-2',subj:'life'
     else if(!S.busy)csStatic(G);
     ngRC(side,...csSide(G));
     if(S.res||S.busy||G.done)return;
-    if(!cost)ngSay('Read the job order, then drag parts from the shelf into the cell.');
+    if(!cost)ngSay('**Step 1:** Read the job order. Then drag the parts it needs from the **shelf** into the cell.',null,'.cstiles');
     else if(cost>budget)ngSay('Over budget! Take out parts the order does not need.','alert');
   },
   hints(G){const L=G.L,need=CS_ORDER.filter(k=>L.req[k]).map(k=>CS_PARTS[k].n+(L.req[k]>1?' ×'+L.req[k]:''));

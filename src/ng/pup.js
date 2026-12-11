@@ -16,7 +16,7 @@ const PP_LEVELS=[
     clue:'Write Ace’s two alleles along one side and Bella’s along the other. Each box gets one letter from its row and one from its column.'}),
   PPL('Hidden Brown','Two black dogs, Rex and Luna, are having puppies.',{pair:[PPD('Rex','M','Bb'),PPD('Luna','F','Bb')],
     steps:[{t:'square'},{t:'pct',rec:1,q:'What is the chance each pup is brown?',ans:25,why:'Only 1 of the 4 boxes is bb, so the chance is 1 out of 4 = 25%.'},{t:'breed'},
-      {t:'mc',q:'Both parents are black. How can a pup be brown?',opts:[['carry','Both parents carry a hidden b allele, and the pup got b from each.'],['mut','The pup changed color because it was born in a dark den.'],['mix','The colors blended together.']],ans:'carry',why:'A black Bb dog carries a hidden brown allele. If a pup gets b from both parents, it is bb and brown.'}],
+      {t:'mc',q:'Both parents are black. How can a pup be brown?',opts:[['carry','Both parents carry a hidden b allele, and the pup got b from each.'],['mut','The pup’s fur darkened to brown because it spent its first weeks in a dark den.'],['mix','The parents’ black colors blended together and faded into brown in the pup.']],ans:'carry',why:'A black Bb dog carries a hidden brown allele. If a pup gets b from both parents, it is bb and brown.'}],
     fact:'A recessive allele can hide for generations. Two parents who do not show a trait can still pass it to their offspring.',
     clue:'Both parents are Bb. That means each one has a hidden b to pass on.'}),
   PPL('All Black?','Max is BB and Coco is bb.',{pair:[PPD('Max','M','BB'),PPD('Coco','F','bb')],
@@ -53,9 +53,9 @@ const PP_LEVELS=[
     clue:'Which female would let a hidden b from Max SHOW in the pups?'}),
   PPL('Clones or Seeds?','A red-flowered strawberry plant (Rr) can reproduce two ways.',{dom:'R',rec:'r',domN:'red',recN:'white',kind:'plant',pair:[PPD('Plant A','',''+'Rr'),PPD('Plant B','','Rr')],
     intro:'**Runners** are stems that grow new plants with no partner (asexual). **Seeds** come from two parents (sexual). R = red flowers (dominant), r = white.',
-    steps:[{t:'mc',q:'A runner grows a new plant from Plant A alone. What is the chance it is Rr, exactly like Plant A?',opts:[['100','100%: it is a copy of the one parent'],['50','50%: like a Punnett square'],['25','25%']],ans:'100',why:'Asexual reproduction makes offspring with the SAME genetic information as the one parent.'},
+    steps:[{t:'mc',q:'A runner grows a new plant from Plant A alone. What is the chance it is Rr, exactly like Plant A?',opts:[['100','100%: it is a copy of the one parent'],['50','50%: half from each, like in a Punnett square'],['25','25%: only one out of every four genes']],ans:'100',why:'Asexual reproduction makes offspring with the SAME genetic information as the one parent.'},
       {t:'square'},{t:'pct',q:'Seeds come from Plant A × Plant B (Rr × Rr). What is the chance a seedling is Rr like its parents?',ans:50,why:'2 of the 4 boxes are Rr, so 50%. The others are RR or rr: different from the parents.'},
-      {t:'mc',q:'Which way of reproducing makes more VARIETY in the offspring?',opts:[['sex','Seeds (sexual): genes from two parents mix'],['asex','Runners (asexual): copies of one parent'],['same','Both make the same amount of variety']],ans:'sex',why:'Sexual reproduction mixes alleles from two parents, so the offspring vary. Asexual offspring are identical copies.'}],
+      {t:'mc',q:'Which way of reproducing makes more VARIETY in the offspring?',opts:[['sex','Seeds (sexual): genes from two parents mix'],['asex','Runners (asexual): copies of one parent'],['same','Both make the same amount of variety in the end']],ans:'sex',why:'Sexual reproduction mixes alleles from two parents, so the offspring vary. Asexual offspring are identical copies.'}],
     fact:'Asexual reproduction makes identical offspring. Sexual reproduction mixes genes from two parents and makes variation.',
     clue:'A runner has only ONE parent. Seeds have TWO.'})
 ];
@@ -172,7 +172,7 @@ function ppSide(G){
   else if(step.t==='square')box.push(h('div',{class:'mwtask pptask'},h('span',{class:'mwflag ppflag'},'Aa'),h('div',null,h('b',null,'Fill the Punnett square'),h('small',null,...ngRich('Drag each parent’s letters into the boxes. Every box gets **one letter from its row** and **one from its column**.')))),h('p',{class:'pphow'},'Or tap a letter, then tap a box. Tap a full box to clear it.'),ngBtn('Check my square',ppCheckSquare,'good',{disabled:S.sq.flat().some(v=>v.length<2)||G.done,style:'width:100%'}));
   else if(step.t==='pct')box.push(h('p',{class:'ppq'},step.q),ngChoices(PP_PCT,S.pct,v=>{S.pct=v;S.msg=null;ngRender();},{label:step.q,locked:G.done}),ngBtn('Lock in my prediction',ppCheckPct,'good',{disabled:S.pct==null||G.done,style:'width:100%;margin-top:6px'}));
   else if(step.t==='genos')box.push(h('p',{class:'ppq'},step.q),ngChoices([[L.dom+L.dom,L.dom+L.dom],[L.dom+L.rec,L.dom+L.rec],[L.rec+L.rec,L.rec+L.rec]],S.geno,v=>{S.geno=v;S.msg=null;ngRender();},{locked:G.done}),ngBtn('Check',ppCheckGeno,'good',{disabled:!S.geno||G.done,style:'width:100%;margin-top:6px'}));
-  else if(step.t==='mc')box.push(h('p',{class:'ppq'},step.q),h('div',{class:'ppmc'},...step.opts.map(([v,t])=>h('button',{type:'button',class:'ngc wide'+(S.mc===v?' on':''),disabled:G.done,onclick:()=>{S.mc=v;S.msg=null;ngRender();}},t))),ngBtn('Check',ppCheckMc,'good',{disabled:!S.mc||G.done,style:'width:100%;margin-top:6px'}));
+  else if(step.t==='mc')box.push(h('p',{class:'ppq'},step.q),h('div',{class:'ppmc'},...ngMix(step.opts).map(([v,t])=>h('button',{type:'button',class:'ngc wide'+(S.mc===v?' on':''),disabled:G.done,onclick:()=>{S.mc=v;S.msg=null;ngRender();}},t))),ngBtn('Check',ppCheckMc,'good',{disabled:!S.mc||G.done,style:'width:100%;margin-top:6px'}));
   else if(step.t==='breed')box.push(h('p',{class:'ppq'},S.chance!=null?`Your prediction (${S.chance}% ${L.recN}) is locked in. Time to see the puppies!`:'Time to see the puppies!'),ngBtn([I('paw'),' Breed!'],ppBreed,'good',{style:'width:100%;font-size:18px',disabled:G.done}));
   return [prog,...box,S.msg?h('div',{class:'ppmsg '+S.msg[0]},...ngRich(S.msg[1])):null];
 }
@@ -195,7 +195,7 @@ ngDef({key:'pup',name:'Pup Predictor',ic:'paw',std:'MS-LS3-2',subj:'life',
     if(P&&P[0]&&P[1]&&!(step&&step.t==='parents')){const si=L.steps.findIndex(s=>s.t==='square');if(si>=0&&si<=S.step)fam.push(ppSquare(G,P,kn));}
     ngRC(main,h('div',{class:'ppboard'+(L.kind==='plant'?' plant':'')},h('div',{class:'ppfam'},...fam),ppDen(G)));
     ngRC(side,...ppSide(G));
-    if(step&&!S.msg)ngSay(({parents:'Choose the parents. Think about which alleles each one can pass on.',square:'Drag the letters into the Punnett square: one from each parent in every box.',pct:'Count the boxes to find the chance.',breed:'Now see what really happens.',genos:'Use the offspring as evidence.',mc:'Explain what you saw.'})[step.t]);
+    if(step&&!S.msg)ngSay(({parents:'**Choose the parents** on the left. Think about which alleles each one can pass on.',square:'Drag the letters into the **Punnett square**: one from each parent in every box.',pct:'Count the boxes in the square, then tap the chance on the right.',breed:'Press the button on the right to see what really happens.',genos:'Use the litter as evidence, then answer on the right.',mc:'Explain what you saw: tap the best answer on the right.'})[step.t],null,({parents:'.ppfam',square:'.ppsq',pct:'#ngSide .ngch',breed:'#ngSide .btn',genos:'#ngSide .ngch',mc:'#ngSide .ppmc'})[step.t]);
   },
   hints(G){const L=G.L,P=ppParents(G);
     return [L.clue,'Capital letter = dominant allele: it shows if there is at least one. Lowercase = recessive: it only shows with two (bb). Each box in the square is 1 chance out of 4 = 25%.',

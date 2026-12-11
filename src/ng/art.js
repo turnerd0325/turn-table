@@ -619,3 +619,69 @@ ${leaf(50, 58, 200, 1)}${leaf(50, 50, -20, .95)}${leaf(51, 38, 205, .85)}${leaf(
   return { ease, tween, to, count, burst, burstAt, sparkle, pulse, glow, pop, shake, good, bad,
     scene, backdrop, defs, sprite, g, node, names, drag, reduced, setReduced, shade, uid, SCENES };
 })();
+
+/* ===================== GUIDE: clear directions + animated pointer =====================
+   Guide.coach(coachEl, text, kind, at, root)   fill a coach bar: a "LOOK" tag that says where on the
+        screen to look (worked out from the target's position), then the direction text. When the
+        direction or its target is new, an animated hand points at the target and its outline pulses.
+        text: string with **bold**, or an array of nodes. at: CSS selector, element, or null.
+   Guide.point(target, {root})                  just the animated pointer.
+   Guide.reset(coachEl)                         forget the last direction (call at level start).
+   Feedback (kind 'alert' or 'go') never moves the pointer unless a target is given. */
+const Guide = (() => {
+  const last = new WeakMap();
+  let live = null;
+  const resolve = (at, root) => { if (!at) return null; if (at.nodeType) return at; try { return (root || document).querySelector(at); } catch (e) { return null; } };
+  const visible = el => { if (!el || !el.isConnected) return false; const r = el.getBoundingClientRect(); return r.width > 4 && r.height > 4; };
+  function where(el, root) {
+    const r = el.getBoundingClientRect(), R = (root && root.getBoundingClientRect()) || { left: 0, top: 0, width: innerWidth, height: innerHeight };
+    const cx = (r.left + r.width / 2 - R.left) / R.width, cy = (r.top + r.height / 2 - R.top) / R.height;
+    if (cx > .66) return ['RIGHT', '➜', 'Look at the right side'];
+    if (cx < .34 && r.width < R.width * .6) return ['LEFT', '⬅', 'Look at the left side'];
+    if (cy > .62) return ['BELOW', '⬇', 'Look below'];
+    if (cy < .3) return ['TOP', '⬆', 'Look at the top'];
+    return ['CENTER', '◉', 'Look at the middle'];
+  }
+  function clear() { if (live) { live.hand.remove(); live.ring.remove(); if (live.el) live.el.classList.remove('gd-focus'); clearTimeout(live.t); live = null; } }
+  function point(target, o) {
+    o = o || {}; const el = resolve(target, o.root); clear(); if (!visible(el)) return;
+    const r0 = el.getBoundingClientRect();
+    if (r0.bottom > innerHeight || r0.top < 0) { try { el.scrollIntoView({ block: 'nearest', behavior: Art.reduced() ? 'auto' : 'smooth' }); } catch (e) {} }
+    const r = el.getBoundingClientRect();
+    const ring = document.createElement('div'); ring.className = 'gd-ring';
+    Object.assign(ring.style, { left: (r.left - 6) + 'px', top: (r.top - 6) + 'px', width: (r.width + 12) + 'px', height: (r.height + 12) + 'px' });
+    const hand = document.createElement('div'); hand.className = 'gd-hand'; hand.setAttribute('aria-hidden', 'true');
+    hand.innerHTML = '<svg viewBox="0 0 48 48" width="52" height="52"><path d="M19 44c-4-3-9-9-11-13-1-2 1-4 3-3l5 4V9a3 3 0 0 1 6 0v13l2-1V6a3 3 0 0 1 6 0v15l2 0V9a3 3 0 0 1 6 0v13l1 0v-6a3 3 0 0 1 6 0v14c0 8-4 14-11 14z" fill="#fff" stroke="#12283b" stroke-width="2.6" stroke-linejoin="round"/></svg>';
+    /* big target: the hand sits inside it near the top, pointing up at it. small target: just below it,
+       pointing up; if there is no room below, just above it, pointing down. */
+    let hx, hy, up = false;
+    if (r.height > 110 && r.width > 110) { hx = r.left + r.width / 2 - 18; hy = r.top + Math.min(70, r.height * .35); }
+    else if (r.bottom + 64 < innerHeight) { hx = r.left + Math.min(r.width / 2, 80) - 18; hy = r.bottom - 10; }
+    else { hx = r.left + Math.min(r.width / 2, 80) - 18; hy = r.top - 54; up = true; }
+    hx = Math.min(innerWidth - 60, Math.max(6, hx)); hy = Math.max(6, hy);
+    Object.assign(hand.style, { left: hx + 'px', top: hy + 'px' });
+    if (up) hand.classList.add('up');
+    document.body.append(ring, hand); el.classList.add('gd-focus');
+    live = { hand, ring, el, t: setTimeout(clear, Art.reduced() ? 2200 : 3600) };
+    const kill = () => { clear(); removeEventListener('pointerdown', kill, true); removeEventListener('scroll', kill, true); removeEventListener('resize', kill); };
+    setTimeout(() => { addEventListener('pointerdown', kill, true); addEventListener('scroll', kill, true); addEventListener('resize', kill); }, 60);
+  }
+  function coach(c, text, kind, at, root) {
+    if (!c) return;
+    const isDir = !kind;
+    c.className = 'coach gd-coach' + (kind ? ' ' + kind : '');
+    const parts = Array.isArray(text) ? text : (typeof ngRich === 'function' ? ngRich(text) : [document.createTextNode(String(text))]);
+    const tag = h('span', { class: 'gd-tag', hidden: true }), body = h('span', { class: 'gd-txt' }, ...parts);
+    c.replaceChildren(h('span', { class: 'ci' }, I(kind === 'alert' ? 'lens' : kind === 'go' ? 'star' : 'bulb')), tag, body);
+    const key = (Array.isArray(text) ? c.textContent : String(text)) + '|' + (typeof at === 'string' ? at : '');
+    const fresh = last.get(c) !== key; last.set(c, key);
+    if (!at) return;
+    requestAnimationFrame(() => {
+      const el = resolve(at, root); if (!visible(el)) return;
+      const w = where(el, root);
+      tag.hidden = false; tag.replaceChildren(h('b', null, w[0]), ' ', w[1]); tag.title = w[2]; tag.setAttribute('aria-label', w[2]);
+      if (fresh && (isDir || at)) point(el, { root });
+    });
+  }
+  return { coach, point, clear, reset: c => { if (c) last.delete(c); clear(); }, where };
+})();

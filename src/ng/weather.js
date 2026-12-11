@@ -169,7 +169,7 @@ const WD_LEVELS=[
      clue:'H = air sinking = clear. L = air rising = clouds.'}),
   WDL('Beach Breeze','A hot summer day at a beach on Long Island.',[
       WR.breeze({night:false,ans:'sea',why:'Land heats up faster than water. Warm air over the land rises, and cooler air from the ocean flows in to take its place: a **sea breeze**.'}),
-      WR.mc('Why does the land heat up faster than the ocean?',[['water','Water needs much more energy to warm up than land does.'],['dark','The ocean is darker, so it reflects heat.'],['sun','The Sun only shines on land.']],'water','Water can absorb lots of energy with only a small temperature change. Sand and rock warm up much more quickly.','day'),
+      WR.mc('Why does the land heat up faster than the ocean?',[['water','Water needs much more energy to warm up than land does.'],['dark','The darker ocean reflects most of the sunlight back into space.'],['sun','The Sun shines more directly on land than it does on water.']],'water','Water can absorb lots of energy with only a small temperature change. Sand and rock warm up much more quickly.','day'),
       WR.breeze({night:true,ans:'land',why:'At night the land cools faster than the water. Now the air over the warmer ocean rises, and air flows from the land out to sea: a **land breeze**.'})],
     {fact:'Sea breezes are a small version of what happens all over Earth: uneven heating of land and water makes air move.',
      clue:'Air rises where it is warmest. Cooler air flows in to take its place.'}),
@@ -179,7 +179,7 @@ const WD_LEVELS=[
           ['syr',{snow:'snow'},'Syracuse is downwind (southeast) of Lake Ontario, so it gets lake-effect snow too.'],
           ['tor',{snow:'none'},'Toronto is on the upwind side. The air has not crossed the lake yet, so it is still dry.'],
           ['alb',{snow:'none'},'Albany is far from the lakes. By the time the air gets there, most of the snow has fallen.']]}),
-      WR.mc('Why does lake-effect snow happen?',[['warm','Cold air crosses warmer lake water, picks up heat and moisture, then rises and snows.'],['ice','The lake freezes and the ice blows onto land.'],['cold','The lake makes the air colder, and cold air always snows.']],'warm','The lake water is warmer than the air. It adds heat and water vapor to the air, which rises, cools and drops heavy snow downwind.',null,{play:false}),
+      WR.mc('Why does lake-effect snow happen?',[['warm','Cold air crosses warmer lake water, picks up heat and moisture, then rises and snows.'],['ice','The lake freezes over, and strong winds blow chunks of ice and snow onto the land.'],['cold','The lake makes the air colder, and cold air always snows.']],'warm','The lake water is warmer than the air. It adds heat and water vapor to the air, which rises, cools and drops heavy snow downwind.',null,{play:false}),
       WR.tv({cid:'buf',parts:[['Heavy snow','Sunny and dry','Warm rain'],['freezing air crossing the warmer lake','a warm front','ice blowing off the lake'],['picks up heat and moisture, then rises and snows','pushes all the clouds away','makes the air sink and dry out']],ans:[0,0,0],
         why:['Buffalo is downwind of Lake Erie, so it gets heavy snow.','The lake water (40°F) is warmer than the air (18°F). The cold air crossing it is the cause.','The lake adds heat and water vapor. The air rises, cools and drops heavy snow downwind.'],
         ok:'Lake-effect snow: cold air, warmer water, snow downwind.'})],
@@ -189,8 +189,8 @@ const WD_LEVELS=[
       WR.tv({board:'gulf',city:'London',parts:[['Mild winters','Frozen winters','Snowy summers'],['a warm ocean current','the city lights','more sunlight'],['carries heat from the tropics','blocks the cold wind','reflects the sunlight']],ans:[0,0,0],
         why:['London is about as far north as Labrador, but its winters are mild (45°F vs 5°F).','The Gulf Stream, a warm ocean current, flows from near the equator to western Europe.','The Gulf Stream carries warm water from the tropics across the Atlantic, warming the air in western Europe.'],
         ok:'London is as far north as Labrador, but the Gulf Stream keeps it mild.'}),
-      WR.mc('Which city has a SMALLER difference between summer and winter temperatures?',[['coast','A city on the ocean coast'],['inland','A city far inland'],['same','They are always the same']],'coast','Water warms up and cools down slowly, so the ocean keeps nearby coastal cities milder all year.','coast'),
-      WR.mc('How do ocean currents affect climate around the world?',[['carry','They carry warm water toward the poles and cold water toward the equator.'],['stop','They stop heat from moving.'],['salt','They only move salt around.']],'carry','Currents act like a global conveyor belt, moving heat from warm places to cold places and shaping each region’s climate.','currents')],
+      WR.mc('Which city has a SMALLER difference between summer and winter temperatures?',[['coast','A city on the ocean coast'],['inland','A city far inland, away from water'],['same','They are always the same']],'coast','Water warms up and cools down slowly, so the ocean keeps nearby coastal cities milder all year.','coast'),
+      WR.mc('How do ocean currents affect climate around the world?',[['carry','They carry warm water toward the poles and cold water toward the equator.'],['stop','They trap heat near the equator and stop it from moving to other places.'],['salt','They only move salt and nutrients around, not heat, so climate is not affected.']],'carry','Currents act like a global conveyor belt, moving heat from warm places to cold places and shaping each region’s climate.','currents')],
     {fact:'The Gulf Stream moves more water than all the rivers in the world combined.',
      clue:'Water holds heat for a long time, and moving water carries that heat with it.'})
 ];
@@ -673,7 +673,7 @@ function wdSideBreeze(G,R){const S=G.st;
     wdMsg(S),S.ran?ngBtn(S.r+1<S.rounds.length?'Next round ▶':'Finish ▶',wdNext,'good wdgo',{disabled:G.done})
       :S.busy?ngBtn('Skip ▶',()=>{S.skip=true;},'ghost wdgo',{}):ngBtn([I('play'),R.night?' Play the night':' Play the afternoon'],wdBreezeGo,'good wdgo',{disabled:!S.wind||G.done})];}
 function wdSideMc(G,R){const S=G.st;
-  return [wdProg(G),h('p',{class:'ppq'},R.q),h('div',{class:'ppmc'},...R.opts.map(([v,t])=>h('button',{type:'button',class:'ngc wide'+(S.wrong.includes(v)?' no':'')+(S.okNow&&v===R.ans?' ok':''),disabled:G.done||S.okNow||S.wrong.includes(v),onclick:()=>wdAnswer(v)},t))),
+  return [wdProg(G),h('p',{class:'ppq'},R.q),h('div',{class:'ppmc'},...ngMix(R.opts).map(([v,t])=>h('button',{type:'button',class:'ngc wide'+(S.wrong.includes(v)?' no':'')+(S.okNow&&v===R.ans?' ok':''),disabled:G.done||S.okNow||S.wrong.includes(v),onclick:()=>wdAnswer(v)},t))),
     wdMsg(S),S.okNow?ngBtn(S.r+1<S.rounds.length?'Next round ▶':'Finish ▶',wdNext,'good wdgo',{disabled:G.done}):null];}
 function wdKey(G,R){const S=G.st;
   if(R.t==='city'&&S.ph==='place')return h('div',{class:'fgkey wdkey'},'Drag a card onto a glowing spot on the map, or tap a card and then the spot. Keyboard: Enter picks up, arrows choose, Enter drops.');
@@ -703,9 +703,9 @@ ngDef({key:'weather',name:'Weather Desk',ic:'rain',std:'MS-ESS2-5 · ESS2-6',sub
     if(!S.busy||!S.el||!S.el.svg.isConnected)ngRC(main,h('div',{class:'wdwrap'+(G.L.intro?'':' nointro')},wdBoard(G)),wdKey(G,R));
     ngRC(side,...(R.t==='city'?wdSideCity(G,R):R.t==='tv'?wdSideTv(G,R):R.t==='fac'?wdSideFac(G,R):R.t==='breeze'?wdSideBreeze(G,R):wdSideMc(G,R)));
     if(S.msg||S.busy)return;
-    if(R.t==='city'){if(S.ph==='place')ngSay(Object.keys(S.pl).length<wdNeed(R)?((R.place.spots||[]).length?'Read the pressure on each chip. Then drag the H and the L onto the map.':'Read the temperatures and winds. Then drag each card onto the map.'):'Everything placed? Press **Lock in the map**.');
-      else if(S.ph==='cast')ngSay(wdAll(R,S)?(ngT()?'Forecast done? Press **Save forecast**.':'Forecast done? Press **Play tomorrow**!'):'Drag a forecast icon onto every spot by each city.');}
-    else if(R.t==='tv')ngSay('Build the forecast sentence, then press **Go live**.');
+    if(R.t==='city'){if(S.ph==='place')ngSay(Object.keys(S.pl).length<wdNeed(R)?((R.place.spots||[]).length?'**Step 1:** Read the pressure on each chip. Then drag the **H** and the **L** from the right onto the map.':'**Step 1:** Read the temperatures and winds. Then drag each card from the right onto the map.'):'**Step 2:** Everything placed? Press **Lock in the map**.',null,Object.keys(S.pl).length<wdNeed(R)?'.wdtray':'#ngSide .btn.good');
+      else if(S.ph==='cast')ngSay(wdAll(R,S)?(ngT()?'Forecast done? Press **Save forecast**.':'**Step 4:** Forecast done? Press **Play tomorrow**!'):'**Step 3:** Drag a forecast icon from the right onto every spot next to each city.',null,wdAll(R,S)?'#ngSide .btn.good':'.wdicons');}
+    else if(R.t==='tv')ngSay('Build the forecast sentence: tap one chip in each row on the right, then press **Go live**.',null,'.wdbank');
     else if(R.t==='fac')ngSay('Drag each air mass to the place where it forms.');
     else if(R.t==='breeze')ngSay(S.wind?'Press play and watch the air move.':'Which way will the wind blow? Drag an arrow onto the beach.');
     else ngSay('Think about how heat and water move.');},

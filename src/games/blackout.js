@@ -180,7 +180,7 @@ function boStart(i){
 }
 function boLiveParts(){return BO.parts;}
 function boSim(){const L=boCur(),v=BO.view;return boSolve(L,BO.parts,{useState:!v,burn:v?v.burn:[],open:v?v.open:[]});}
-function boSay(t,kind){const c=$('boCoach');c.className='coach'+(kind?' '+kind:'');c.replaceChildren(h('span',{class:'ci'},I('bulb')),t);}
+function boSay(t,kind,at){Guide.coach($('boCoach'),typeof t==='string'?[t]:t,kind,at,$('s-blackout'));}
 /* city skyline: one district per lamp; windows light up as that lamp glows, and all districts light in turn at the win */
 function boCityBuild(){
   const L=boCur(),ids=Object.keys(L.names||{}).length?Object.keys(L.names):[...Object.values(L.fixed||{}),...Object.values(L.sol.parts)].filter(p=>p.t==='L').map(p=>p.id),n=Math.max(1,ids.length),W=640,dw=W/n;
@@ -287,9 +287,9 @@ function boCoach(){
   const d=boCur(),S=BO.sim,ids=Object.keys(S.lamps),lit=ids.filter(i=>S.lamps[i].level>0).length;
   if(BO.testing)return boSay('Testing the city…');
   if(S.short)return boSay('SHORT CIRCUIT! A path with no lamp lets the battery empty itself. Break that direct path.','alert');
-  if(!boPlacedCount()&&!Object.values(BO.parts).some(p=>p.t==='w'))return boSay(BO.tool==='w'?'Click the dashed lines between the dots, or drag along them, to lay wire.':'Pick the Wire tool in step 1, then drag along the dashed lines.');
+  if(!boPlacedCount()&&!Object.values(BO.parts).some(p=>p.t==='w'))return BO.tool==='w'?boSay('Step 2: On the city grid, click the dashed lines between the dots (or drag along them) to lay wire.',null,'#boBoard'):boSay('Step 1: Pick the Wire tool in the toolbox.',null,'#boTools');
   if(!lit)return boSay('No current is flowing yet. Is there a closed loop all the way around?');
-  boSay(`${lit} of ${ids.length} lamps are glowing. When you think it is right, press Test the city.`);
+  boSay(`${lit} of ${ids.length} lamps are glowing. When you think it is right, press Test the city.`,null,'#boTest');
 }
 function boPlace(k,t){
   const L=boCur();if(BO.parts[k]){boSay('That spot is taken. Pick an empty line.','alert');return;}

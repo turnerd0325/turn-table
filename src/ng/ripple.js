@@ -642,9 +642,9 @@ ngDef({key:'ripple',name:'Ripple',ic:'web',std:'MS-LS2-2 · LS2-3 · LS2-4',subj
     if(!S.el){rpBuild(G);rpDragInit();}
     if(main.children[0]!==S.el.wrap||main.children.length!==1)ngRC(main,S.el.wrap);
     ngRC(side,...rpSide(G));
-    if(S.phase==='change')ngSay(rpGoal(L)?'Read the goal. Which population is the problem? Drag ONE action card onto the web.':`Make the change: drag the **${L.ev.card}** card onto the ${rpNode(L,L.ev.id).label.toLowerCase()}.`);
+    if(S.phase==='change')ngSay(rpGoal(L)?'**Step 1:** Read the goal. Which population is the problem? Drag ONE action card from the right onto the food web.':`**Step 1:** Drag the **${L.ev.card}** card from the right onto the ${rpNode(L,L.ev.id).label.toLowerCase()} in the food web.`,null,'.rpcard');
     else if(S.phase==='predict'){const left=rpQs(L,S).filter(q=>!S.pred[q[0]]).length;
-      ngSay(left?`Drag each **?** arrow up (more), flat (same) or down (fewer). ${left} left.${ngT()?'':' Follow the arrows one step at a time.'}`:`All predicted. Press **${ngT()?'Turn in my answers':'Run the season'}**!`);}
+      ngSay(left?`**Step 2:** On the food web, drag each **?** arrow up (more), flat (same) or down (fewer). **${left} left.**${ngT()?'':' Follow the arrows one step at a time.'}`:`**Step 3:** All predicted. Press **${ngT()?'Turn in my answers':'Run the season'}** on the right!`,null,left?'#ngMain':'#ngSide .btn.good');}
     else if(S.phase==='run')ngSay('Watch the ripple spread along the arrows, one step at a time.');
   },
   hints(G){const L=G.L,S=G.st;

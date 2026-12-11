@@ -1126,3 +1126,46 @@ body.cfproj #s-ng[data-g="casefile"] .cfhead b{font-size:26px}
 .gvcalc .gvsvg{height:auto!important;width:100%!important}
 @media (max-width:900px){[data-g=gravity] .ngrid{grid-template-columns:1fr}#s-ng[data-g=gravity] .gvsvg{width:100%;height:auto}}
 .gvnote{font-size:12.5px;font-weight:700;color:#3a4660;background:#fff8e1;border:2px solid #f2cf66;border-radius:10px;padding:5px 8px}
+
+/* Case Files: one notebook step at a time, scene sized to the screen */
+#s-ng[data-g="casefile"] .cfscenewrap svg{max-height:min(44vh,calc(100vh - 310px));width:auto;max-width:100%;margin:0 auto;display:block}
+#s-ng[data-g="casefile"] .cfobs{min-height:0;max-height:16vh;overflow:auto}
+#s-ng[data-g="casefile"] .cfhead{margin-bottom:4px}
+.cftabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:6px 0}
+.cftab{font:inherit;font-weight:800;font-size:13px;border:2px solid #d8c9a8;background:#fffaf0;border-radius:10px;padding:5px 4px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px;color:#5a4a2a}
+.cftab.on{background:#12283b;color:#fff;border-color:#12283b}.cftab.done .stepchip{background:#1e8c74}
+.cfbody{max-height:calc(100vh - 360px);overflow:auto}
+.cfq{margin:2px 0 6px;font-size:14px}
+.cfnav{display:flex;gap:6px;margin-top:6px}
+#s-ng[data-g="casefile"] .cfnext{margin-top:6px}
+/* ---- one-screen fit: Separation Station (inline game) ---- */
+#s-sep .card{padding-top:10px;padding-bottom:10px}
+#s-sep .clue{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;padding:6px 12px;margin-bottom:4px}
+#s-sep .spgoal{margin:2px 0}#s-sep .coach{margin:4px 0}#s-sep .kh{margin:4px 0 3px}
+#s-sep .tool{padding:4px 10px}#s-sep .factory-wrap{padding:0}#s-sep .factory{margin-top:2px}
+.sxrun{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:4px}.sxrun .kh{margin:0 6px 0 0}
+/* ---- one-screen fit: Blackout! (board shrinks to leave room for the city strip) ---- */
+#s-blackout #boBoard{max-height:calc(100vh - 330px);width:auto;margin:0 auto;display:block}
+#s-blackout .bocity{max-width:min(560px,100%);margin-top:6px}
+/* ---- one-screen fit: Water's Journey, Earth Engine, Sun Factory ---- */
+#s-ng .wjwrap .wjsvg{height:min(46vh,calc(100vh - 330px))}
+.wjslot{min-height:76px;padding-top:11px}
+.sfshapes{grid-template-columns:repeat(4,1fr)}
+.sfsh small{font-size:9.5px}
+.sfsh svg{width:44px;height:22px}
+[data-g=sunfac] .sfq .ngc{font-size:12px;padding:4px 7px}
+[data-g=sunfac] .sfctl{padding:3px 6px}
+.sfjar{max-height:min(56vh,calc(100vh - 250px))}
+.wjdeck.compact{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.wjdeck .wjcard{min-width:0}.wjdeck .wjcard span{min-width:0;overflow-wrap:anywhere}
+.wjdeck.compact .wjcard{padding:3px 5px;gap:4px}.wjdeck.compact .wjcard b{font-size:12px}
+.wjdeck.compact .wjcard svg{width:20px;height:20px}
+.wjdeck.compact~.osl{display:none}
+/* ---- one-screen fit: a little less padding on every subject game ---- */
+#s-ng .ngcard{padding-top:8px;padding-bottom:8px}
+#s-ng .cacl{margin-bottom:4px;padding:6px 12px}
+#s-ng .evtop{margin-bottom:4px}#s-ng .evtop .coach{margin:2px 0;padding:6px 10px}
+/* short screens: the how-to reminders live in the How to play card, so hide the side copies */
+@media (max-height:720px){
+  #s-ng .rpsteps,#s-ng .drsteps{display:none}
+  #s-ng .ngside .osl small{display:none}
+}

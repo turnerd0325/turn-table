@@ -51,15 +51,15 @@ const KF_LEVELS=[
   {name:'Sand vs Water',story:'A heat lamp shines on 1 kg of sand and 1 kg of water for 10 minutes.',type:'predict',bench:'lamp',rounds:[
       {q:'Both start at 20°C and get the same energy from the lamp. Which one gets hotter?',opts:[['sand','The sand'],['water','The water'],['same','They warm up the same']],ans:'sand',
         a:['Sand',[20,24,28,32,36,40,44,47,50,53,56]],b:['Water',[20,21,22,23,24,25,26,27,28,29,30]],why:'Water needs much more energy to warm up than sand does. With the same energy, the sand gets much hotter.'},
-      {q:'On a sunny beach, why is the sand burning hot while the water is still cool?',opts:[['water','Water needs more energy to change temperature than sand.'],['wet','The water is wet, so it can’t get hot.'],['shade','The water is in the shade.']],ans:'water',why:'Different materials need different amounts of energy to change temperature. Water needs a lot.'}],
+      {q:'On a sunny beach, why is the sand burning hot while the water is still cool?',opts:[['water','Water needs more energy to change temperature than sand.'],['wet','The water is wet, and wet things can’t get hot in sunlight.'],['shade','The water is mostly in the shade of the waves and the clouds.']],ans:'water',why:'Different materials need different amounts of energy to change temperature. Water needs a lot.'}],
     fact:'Water can absorb a lot of energy with only a small temperature change. That is why oceans and lakes keep nearby places milder.',
     clue:'Same mass, same energy, different materials. Which material changes temperature more easily?'},
   {name:'Ice Pack Size',story:'Does a bigger ice pack keep ice cream frozen longer? Run a fair test.',type:'invest',Tin:-10,Tout:30,sun:false,scene:'lab',
     base:{wall:'foam',lid:'thin',color:'white',ice:'small'},choose:['wall','lid','ice'],opts:{wall:['wood','foam'],lid:['thin','foam']},test:'ice',
     rounds:[
-      {q:'What did your fair test show?',opts:[['big','The big pack (800 g) kept it frozen about twice as long.'],['same','The size of the ice pack made no difference.'],['small','The small pack kept it frozen longer.']],ans:'big',
+      {q:'What did your fair test show?',opts:[['big','The big pack (800 g) kept it frozen about twice as long.'],['same','The size of the ice pack made no difference.'],['small','The small pack kept it frozen longer, because it is colder inside.']],ans:'big',
         why:'The big pack has 4 times the mass of ice, so it has to soak up much more heat before it all melts. Everything else stayed the same, so the ice pack caused the difference.'},
-      {q:'One pot holds 1 liter of water and another holds 2 liters. Both are on the same burner. To warm each by 10°C, the 2-liter pot takes...',opts:[['twice','About twice as long'],['half','About half as long'],['same','The same time']],ans:'twice',why:'Twice the mass needs about twice the energy for the same temperature change, so it takes about twice as long.'}],
+      {q:'One pot holds 1 liter of water and another holds 2 liters. Both are on the same burner. To warm each by 10°C, the 2-liter pot takes...',opts:[['twice','About twice as long'],['half','About half as long'],['same','About the same time']],ans:'twice',why:'Twice the mass needs about twice the energy for the same temperature change, so it takes about twice as long.'}],
     intro:'A **fair test** changes only **one** thing. Run cooler A first. Then change ONE thing to test the ice pack, and run B.',
     fact:'Energy transferred = how much matter × how much the temperature changes × what kind of matter it is. Change any one and the energy changes.',
     clue:'A fair test changes only ONE thing. Keep everything else exactly the same.'},
@@ -524,7 +524,7 @@ function kfSideInv(G){
     h('div',null,h('span',null,'A · 200 g'),h('span',{class:'kfcb'},h('i',{style:`width:${S.runA/mx*100}%;background:#2f6bff`})),h('b',null,kfFmt(S.runA)+' h')),
     h('div',null,h('span',null,'B · 800 g'),h('span',{class:'kfcb'},h('i',{style:`width:${S.runB/mx*100}%;background:#1f9d55`})),h('b',null,kfFmt(S.runB)+' h'))));}
   if(S.finished||!R)return kids.concat([h('div',{class:'ppdone'},'✓ All done!')]);
-  kids.push(h('p',{class:'ppq'},R.q),h('div',{class:'ppmc'},...R.opts.map(([v,tx])=>h('button',{type:'button',class:'ngc wide'+(S.wrong.includes(v)?' no':'')+(S.okNow&&v===R.ans?' ok':''),disabled:G.done||S.okNow||S.wrong.includes(v),onclick:()=>kfInvAns(v)},tx))));
+  kids.push(h('p',{class:'ppq'},R.q),h('div',{class:'ppmc'},...ngMix(R.opts).map(([v,tx])=>h('button',{type:'button',class:'ngc wide'+(S.wrong.includes(v)?' no':'')+(S.okNow&&v===R.ans?' ok':''),disabled:G.done||S.okNow||S.wrong.includes(v),onclick:()=>kfInvAns(v)},tx))));
   if(S.msg)kids.push(h('div',{class:'ppmsg '+S.msg[0]},...ngRich(S.msg[1])));
   if(S.okNow)kids.push(ngBtn(S.r+1<L.rounds.length?'Next question ▶':'Finish ▶',kfInvNext,'good',{style:'width:100%;margin-top:6px',disabled:G.done}));
   return kids;
@@ -540,7 +540,7 @@ function kfSidePredict(G){
   if(!R)return [prog];
   const kids=[prog,h('p',{class:'ppq'},R.q)];
   const pickOK=v=>!(G.done||S.okNow||S.wrong.includes(v)||S.busy);
-  kids.push(h('div',{class:'ppmc'},...R.opts.map(([v,tx])=>h('button',{type:'button','aria-pressed':S.pick===v?'true':'false',class:'ngc wide'+(S.pick===v&&!S.okNow?' on':'')+(S.wrong.includes(v)?' no':'')+(S.okNow&&v===R.ans?' ok':''),disabled:!pickOK(v),onclick:()=>kfPick(v)},tx))));
+  kids.push(h('div',{class:'ppmc'},...ngMix(R.opts).map(([v,tx])=>h('button',{type:'button','aria-pressed':S.pick===v?'true':'false',class:'ngc wide'+(S.pick===v&&!S.okNow?' on':'')+(S.wrong.includes(v)?' no':'')+(S.okNow&&v===R.ans?' ok':''),disabled:!pickOK(v),onclick:()=>kfPick(v)},tx))));
   if(!S.okNow&&!ngT())kids.push(ngBtn([I('play'),R.a&&!S.ran?' Run it':' Check'],kfPredGo,'good kftest',{style:'width:100%;font-size:18px',disabled:S.pick==null||S.busy||G.done||S.wrong.includes(S.pick)}));
   if(ngT())kids.push(ngBtn('Save answer',kfPredGo,'good kftest',{style:'width:100%;font-size:18px',disabled:S.pick==null||G.done}));
   if(S.msg)kids.push(h('div',{class:'ppmsg '+S.msg[0]},...ngRich(S.msg[1])));
@@ -585,7 +585,7 @@ ngDef({key:'frozen',name:'Keep It Frozen',ic:'snow',std:'MS-PS3-3 · PS3-4',subj
     if(L.type==='predict')ngSay(S.pick==null?'Make your prediction.':S.el&&G.L.rounds[S.r].a&&!S.ran?'Press **Run it** to test your prediction.':'Press **Check**.');
     else if(L.type==='invest')ngSay(S.phase==='A'?'Press **Run A** to test the first cooler.':'Change ONE thing, then press **Run B**.');
     else{const cost=L.budget&&kfReady(G)?kfCost(L,S.d):0;
-      ngSay(!kfReady(G)?'Drag a material into every empty spot in the cooler.':L.budget&&cost>L.budget?'Over budget! Swap in cheaper materials.':!ngT()&&S.pred==null?'Now drag the **gold marker** to the hour you think it '+(L.soup?'goes cold.':'melts.'):'Ready? Press **Test it**.');}
+      ngSay(!kfReady(G)?'**Step 1:** Drag a material from the right into every empty spot in the cooler.':L.budget&&cost>L.budget?'Over budget! Swap in cheaper materials.':!ngT()&&S.pred==null?'**Step 2:** Drag the **gold marker** to the hour you think it '+(L.soup?'goes cold.':'melts.'):'**Step 3:** Ready? Press **Test it**.',null,!kfReady(G)?'.kftray':!ngT()&&S.pred==null?'#ngMain':'#ngSide .btn.good');}
   },
   hints(G){const L=G.L;
     if(L.type==='predict'){const R=L.rounds[G.st.r]||L.rounds[0];return [L.clue,'More mass = more energy needed to change temperature. Water needs more energy to warm up than sand or metal.','Answer: '+R.opts.find(o=>o[0]===R.ans)[1]+'.'];}

@@ -302,7 +302,7 @@ function rkStrip(G){
           onclick:()=>{r.d=d;delete S.bad[k];S.msg=null;ngRender();}},wjIco(RK_DI[d],16)))));});
   const empty=[];for(let k=S.route.length;k<L.max;k++)empty.push(h('div',{class:'wjslot empty'},h('span',{class:'wjn'},k+1)));
   const my=S.route.reduce((a,r)=>a+RK_C[r.c].t,0);
-  ngRC(S.stripBox,h('div',{class:'wjstripl'},h('b',null,'Your route'),h('small',null,`${S.route.length}/${L.max} moves · par ${L.par} · ${rkMy(my)}${L.limit?' of '+L.limit+' My':''}`),
+  ngRC(S.stripBox,h('div',{class:'wjstripl'},h('b',null,'Your route'),h('small',null,`${S.route.length}/${L.max} moves · par ${L.par} · ${my?rkMy(my):'0 My'}${L.limit?' of '+L.limit+' My':''}`),
       h('span',{class:'wjkey'},wjIco(RK_DI.sun,14),'Sun (surface)',wjIco(RK_DI.heat,14),'Earth’s heat (inside)')),
     h('div',{class:'wjstrip'},...slots,...empty));
 }
@@ -316,7 +316,7 @@ function rkSide(G){
         h('div',{class:'rkmyst'},h('div',{class:'wjmrow'},h('span',{class:'wjmk g'},'ORDER'),h('b',null,G.done?'It’s '+RK_R[L.goal].n+'!':'Mystery rock')),h('ul',null,...L.order.map(o=>h('li',null,o)))),
       L.limit&&L.named?h('div',{class:'wjmust'},'Time limit: ',h('b',null,L.limit+' million years')):null),
     h('div',{class:'osl'},h('span',{class:'stepchip'},'1'),'Add cards in order',h('small',null,'Time cost on each card')),
-    h('div',{class:'wjdeck'+(L.deck.length>8?' compact':'')},...L.deck.map(c=>{const C=RK_C[c];
+    h('div',{class:'wjdeck'+(L.deck.length>6?' compact':'')},...L.deck.map(c=>{const C=RK_C[c];
       return h('button',{type:'button',class:'wjcard',disabled:lock||full,title:C.s,onclick:()=>{S.route.push({c,d:null});rkReset(S,L);ngRender();}},
         wjIco(C.ic,26),h('span',null,h('b',null,C.n,h('em',{class:'rkt'},rkMy(C.t))),h('small',null,C.s)));})),
     h('div',{class:'osl'},h('span',{class:'stepchip'},'2'),'Tag each move’s energy',h('small',null,'Under each card in your route')),
@@ -342,7 +342,7 @@ ngDef({key:'rocks',name:'Earth Engine',ic:'rock',std:'MS-ESS2-1 · ESS2-2',subj:
   render(G,main,side){
     const S=G.st;if(main.children[0]!==S.wrap||main.children.length!==1)ngRC(main,S.wrap);
     rkStrip(G);ngRC(side,...rkSide(G));
-    if(!S.msg&&!S.busy&&!G.done)ngSay(!S.route.length?(G.L.named?'Where is your sample now? Which card changes it first?':'Read the clues. Which rock is the order describing?'):S.route.some(r=>!r.d)?'Tag each move: the Sun (surface) or Earth’s heat (inside)?':'Ready? Press **Run** and watch geologic time fly.');
+    if(!S.msg&&!S.busy&&!G.done){const S2=S;!S2.route.length?ngSay(G.L.named?'**Step 1:** Find your sample on the map. Then tap the card that changes it first.':'**Step 1:** Read the order clues. Which rock are they describing? Then tap your first card.',null,G.L.named?'.wjdeck':'.rkmyst'):S2.route.some(r=>!r.d)?ngSay('**Step 2:** Under each card in your route, tap what powers it: the **Sun** or **Earth’s heat**.',null,'.wjslot:not(.empty) .wjdrv'):ngSay('**Step 3:** Ready? Press **Run the rock cycle**.',null,'#ngSide .btn.good');}
   },
   hints(G){const L=G.L;
     return [L.clue,'Surface processes (weathering, erosion, settling, compacting) are powered by the **Sun** (with gravity). Pushing deep, heat and squeeze, melting, cooling magma, eruptions and uplift are powered by **Earth’s heat**.',

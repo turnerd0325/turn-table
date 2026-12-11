@@ -136,7 +136,7 @@ function caStart(i){
   show('s-coaster');$('caResult').hidden=true;caRender(true);
 }
 const caCtxNow=()=>caCtx(caLvl(),CAS.pieces,CAS.steel);
-function caSay(t,kind){const c=$('caCoach');c.className='coach'+(kind?' '+kind:'');c.replaceChildren(h('span',{class:'ci'},I('bulb')),t);}
+function caSay(t,kind,at){Guide.coach($('caCoach'),typeof t==='string'?[t]:t,kind,at,$('s-coaster'));}
 function caStop(){if(CAS&&CAS.raf){cancelAnimationFrame(CAS.raf);CAS.raf=0;}if(CAS)CAS.run=false;}
 function caCartAt(S,pos){const a=Math.max(0,Math.min(S.length-1,Math.floor(pos))),b=Math.min(S.length-1,a+1),f=pos-a,A=S[a],B=S[b];
   const px=s=>s.loop?caXk(s.k)+s.r*CAM*Math.sin(s.th):caXk(s.k),py=s=>caY(s.y);
@@ -242,9 +242,9 @@ function caTools(){
 function caCoach(){
   const G=CAS.G,L=caLvl();
   if(CAS.run)return caSay('The cart is rolling. Watch potential energy turn into kinetic energy!');
-  if(CAS.ctx.pts.some(p=>p.empty))return caSay('Drag a track piece from the toolbox into each dashed slot.');
+  if(CAS.ctx.pts.some(p=>p.empty))return caSay('Step 1: Drag a track piece from the toolbox into each dashed slot on the track.',null,'#caToolBox');
   if(CAS.fail>=0)return caSay(G.res[0].why||'The cart stalled. Raise the start hill.','alert');
-  if(G.ok)return caSay('Every goal is checked. Press Launch!');
+  if(G.ok)return caSay('Every goal is checked. Press Launch!',null,'#caLaunch');
   const bad=G.res.find(r=>!r.ok);caSay(bad.label.indexOf('Cart makes')===0?'The cart will not make it. Raise the start hill so the dashed energy line stays above the track.':'Goal not met yet: '+bad.label+'.');
 }
 function caAdjust(dv){

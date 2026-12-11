@@ -35,9 +35,9 @@ const PG_LEVELS=[
     fact:'The Appalachian Mountains in New York’s neighborhood are made of the same rocks as mountains in Greenland, Scotland, Norway and Morocco. They formed as one mountain range when the continents collided.',
     clue:'The spot on the left touches three borders with three kinds of rock evidence. Which continent has all three?'}),
   PGL('Climate Clues','Fossils and rocks can also show what the climate used to be.',{type:'rounds',rounds:[
-      {t:'mc',q:'Coal and fossils of tropical ferns are found in Antarctica, which is frozen today. What does this tell us?',opts:[['moved','Antarctica was once in a warmer place, closer to the equator.'],['always','Antarctica has always been this cold.'],['blown','The ferns blew there in a storm.']],ans:'moved',why:'Coal forms from swampy, warm forests. Antarctica must have been somewhere warmer before it drifted to the South Pole.'},
-      {t:'mc',q:'Glacier scratches are found in hot India and Africa. What is the best explanation?',opts:[['pole','They were once joined together near the South Pole, under an ice sheet.'],['snow','It used to snow in India every year.'],['people','People made the scratches with tools.']],ans:'pole',why:'The scratches line up when the continents are put back together, showing one ice sheet once covered them near the South Pole.'},
-      {t:'mc',q:'Why can’t Mesosaurus fossils in Africa and South America be explained by Mesosaurus swimming across the ocean?',opts:[['fresh','It was a small freshwater reptile that could not cross a salty ocean.'],['fly','It flew instead.'],['bridge','It walked across a bridge.']],ans:'fresh',why:'Mesosaurus lived in fresh water and was only about 1 meter long. The continents must have been joined.'}],
+      {t:'mc',q:'Coal and fossils of tropical ferns are found in Antarctica, which is frozen today. What does this tell us?',opts:[['moved','Antarctica was once in a warmer place, closer to the equator.'],['always','Antarctica has always been cold; the ferns were a type that could live in ice.'],['blown','The fern seeds and coal blew there from Africa in giant storms.']],ans:'moved',why:'Coal forms from swampy, warm forests. Antarctica must have been somewhere warmer before it drifted to the South Pole.'},
+      {t:'mc',q:'Glacier scratches are found in hot India and Africa. What is the best explanation?',opts:[['pole','They were once joined together near the South Pole, under an ice sheet.'],['snow','It used to snow heavily in India and Africa every single winter.'],['people','Ancient people made the long scratches with stone tools.']],ans:'pole',why:'The scratches line up when the continents are put back together, showing one ice sheet once covered them near the South Pole.'},
+      {t:'mc',q:'Why can’t Mesosaurus fossils in Africa and South America be explained by Mesosaurus swimming across the ocean?',opts:[['fresh','It was a small freshwater reptile that could not cross a salty ocean.'],['fly','It glided across the ocean on wing-like flaps of skin.'],['bridge','It walked across a narrow land bridge that has since sunk.']],ans:'fresh',why:'Mesosaurus lived in fresh water and was only about 1 meter long. The continents must have been joined.'}],
     fact:'Wegener used all of these clues together. Each clue alone is interesting, but together they make strong evidence that the continents have moved.',
     clue:'Ask: could this rock or fossil have formed where the continent is TODAY?'}),
   PGL('Pangaea','Put the whole supercontinent back together.',{slots:[['NW',30,20,140,110],['N',190,10,220,80],['W',20,150,110,120],['C',150,105,130,130],['E',300,110,100,70],['S',150,250,190,44],['SE',360,200,90,80]],
@@ -48,7 +48,7 @@ const PG_LEVELS=[
   PGL('Pulling Apart','Plates that move away from each other.',{type:'rounds',rounds:[
       {t:'bd',a:'ocean',b:'ocean',mv:'apart',ans:'ridge',why:'Where ocean plates pull apart, magma rises and cools into new sea floor, building a long underwater mountain range: a mid-ocean ridge.'},
       {t:'bd',a:'cont',b:'cont',mv:'apart',ans:'rift',why:'When a continent starts to split, the land drops down into a long rift valley, like the East African Rift today.'},
-      {t:'mc',q:'Rock samples are taken from the sea floor at A (right next to a ridge), B (farther away) and C (farthest). Which rock is the YOUNGEST?',opts:[['A','Rock A, next to the ridge'],['B','Rock B, in the middle'],['C','Rock C, farthest away']],ans:'A',why:'New sea floor forms at the ridge and is pushed outward. The farther from the ridge, the older the rock.'}],
+      {t:'mc',q:'Rock samples are taken from the sea floor at A (right next to a ridge), B (farther away) and C (farthest). Which rock is the YOUNGEST?',opts:[['A','Rock A, next to the ridge'],['B','Rock B, in the middle of the two'],['C','Rock C, farthest away']],ans:'A',why:'New sea floor forms at the ridge and is pushed outward. The farther from the ridge, the older the rock.'}],
     fact:'The pattern of sea floor ages, youngest at the ridge and older farther away, is strong evidence for sea-floor spreading.',
     clue:'When plates pull apart, something has to fill the gap. Where does new crust come from?'}),
   PGL('Crashing Together','Plates that push into each other.',{type:'rounds',rounds:[
@@ -60,8 +60,8 @@ const PG_LEVELS=[
   PGL('Plate Detective','Mixed boundaries from around the world.',{type:'rounds',rounds:[
       {t:'bd',a:'cont',b:'cont',mv:'slide',ans:'fault',why:'Plates sliding past each other get stuck, then slip suddenly. That makes earthquakes along a long fault, like the San Andreas Fault in California.'},
       {t:'bd',a:'ocean',b:'ocean',mv:'apart',ans:'ridge',why:'Ocean plates moving apart make a mid-ocean ridge, like the one down the middle of the Atlantic Ocean.'},
-      {t:'mc',q:'There is a mid-ocean ridge down the middle of the Atlantic Ocean. What is happening to the Atlantic?',opts:[['wider','It is slowly getting wider, a few centimeters a year.'],['narrow','It is getting narrower.'],['same','It stays exactly the same size.']],ans:'wider',why:'New sea floor forms at the ridge, pushing the Americas and Europe and Africa apart about as fast as your fingernails grow.'},
-      {t:'mc',q:'On a world map, earthquakes and volcanoes form long lines. Why?',opts:[['edges','Most happen at the edges of plates, where plates meet.'],['random','They happen in random places.'],['hot','They only happen where the weather is hot.']],ans:'edges',why:'Plate boundaries are where plates pull apart, push together or slide past each other, so that is where most earthquakes and volcanoes happen.'}],
+      {t:'mc',q:'There is a mid-ocean ridge down the middle of the Atlantic Ocean. What is happening to the Atlantic?',opts:[['wider','It is slowly getting wider, a few centimeters a year.'],['narrow','It is slowly getting narrower as the ocean floor sinks.'],['same','It stays exactly the same size, because ridges are fixed in place.']],ans:'wider',why:'New sea floor forms at the ridge, pushing the Americas and Europe and Africa apart about as fast as your fingernails grow.'},
+      {t:'mc',q:'On a world map, earthquakes and volcanoes form long lines. Why?',opts:[['edges','Most happen at the edges of plates, where plates meet.'],['random','They happen in random places, so the lines are just a coincidence.'],['hot','They only happen where the weather is hot.']],ans:'edges',why:'Plate boundaries are where plates pull apart, push together or slide past each other, so that is where most earthquakes and volcanoes happen.'}],
     fact:'The "Ring of Fire" around the Pacific Ocean is a line of volcanoes and earthquakes that marks plate boundaries.',
     clue:'Look at the arrows: apart, together, or sliding past?'})
 ];
@@ -227,7 +227,7 @@ ngDef({key:'pangaea',name:'Pangaea Rebuild',ic:'puzzle',std:'MS-ESS2-3',subj:'ea
         h('div',{class:'pgnotes'},h('b',null,'Tip: '),'tap a continent on the map to turn it. ✕ sends it back. Green rings = the evidence matches across that border.'),
         S.msg?h('div',{class:'ppmsg '+S.msg[0]},...ngRich(S.msg[1])):null,
         S.ok?null:ngBtn('Check my map',pgCheck,'good',{style:'width:100%;font-size:17px',disabled:!full||G.done}));
-      if(!S.msg&&!S.ok&&!Object.keys(S.place).length)ngSay('Drag a continent from the tray onto a spot on the map.');
+      if(!S.msg&&!S.ok&&!Object.keys(S.place).length)ngSay('**Step 1:** Drag a continent from the tray onto a spot on the map.',null,'.pgtray');
       return;
     }
     const R=L.rounds[S.r],T=ngT();
@@ -241,7 +241,7 @@ ngDef({key:'pangaea',name:'Pangaea Rebuild',ic:'puzzle',std:'MS-ESS2-3',subj:'ea
     else board=pgPic(R);
     ngRC(main,h('div',{class:'pgwrap'},board));
     const prog=h('div',{class:'ppsteps'},...L.rounds.map((x,k)=>h('span',{class:'ppst'+(k<S.r||(k===S.r&&S.okNow)?' ok':k===S.r?' on':'')},'Round '+(k+1))));
-    const opts=!R?[]:R.t==='bd'?PG_FEAT:R.opts;
+    const opts=!R?[]:R.t==='bd'?ngMix(PG_FEAT):ngMix(R.opts);
     const pickable=R&&!G.done&&!S.okNow&&(R.t!=='bd'||S.ph==='predict');
     const btns=opts.map(([v,t])=>h('button',{type:'button',class:'ngc wide'+(S.wrong.includes(v)?' no':'')+(S.okNow&&v===R.ans?' ok':'')+(R.t==='bd'&&S.pick===v&&!T?' on':''),disabled:!pickable||S.wrong.includes(v),
       onclick:()=>{if(R.t==='bd'&&!T){S.pick=v;S.msg=null;ngRender();}else pgAnswer(v);}},t));
@@ -251,7 +251,7 @@ ngDef({key:'pangaea',name:'Pangaea Rebuild',ic:'puzzle',std:'MS-ESS2-3',subj:'ea
       else if(S.ph==='move')box.push(ngBtn([I('play'),R.mv==='apart'?' Pull the plates apart':R.mv==='slide'?' Slide the plates':' Push the plates together'],pgMovePlates,'good',{style:'width:100%;margin-top:6px'}));}
     ngRC(side,prog,...box,S.msg?h('div',{class:'ppmsg '+S.msg[0]},...ngRich(S.msg[1])):null,
       S.okNow&&S.r<L.rounds.length?ngBtn(S.r+1<L.rounds.length?'Next round ▶':'Finish ▶',pgNextRound,'good',{style:'width:100%;margin-top:6px'}):null);
-    if(!S.msg&&R&&S.ph!=='move'&&S.ph!=='anim')ngSay(R.t==='bd'?'Read the arrows and the kinds of crust. Then predict.':'Use the evidence to explain.');
+    if(!S.msg&&R&&S.ph!=='move'&&S.ph!=='anim')ngSay(R.t==='bd'?'**Step 1:** Read the arrows and the kinds of crust in the picture. Then tap your prediction on the right.':'Use the evidence to explain: tap the best answer on the right.',null,'#ngSide .ppmc');
   },
   hints(G){const L=G.L;if(L.type==='fit'){const a=pgSolve(L);return [L.clue,'Read each border badge. A continent can only touch a border if it has that evidence too. The spot with the most borders is usually the easiest to fill first. Turn each continent until its badges face the borders.',
       'Answer: '+L.slots.map(s=>`${s[0]} = ${PGC[a[s[0]]][0]}`).join(', ')+'.'];}

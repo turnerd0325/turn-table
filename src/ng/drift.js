@@ -17,41 +17,41 @@
 const DRL=(name,story,o)=>Object.assign({name,story,gens:10},o);
 const DR_LEVELS=[
   DRL('Sooty Trees','England, 1850s. Factory soot turns the tree bark black.',{hab:'bark',crit:'moth',A:['Light moths','#efe9dc'],B:['Dark moths','#2d2a28'],p0:.1,wA:.5,wB:1,
-    why:[['surv','Dark moths were harder for birds to see on black bark, so more of them survived and had dark babies.'],['turn','The light moths turned dark so they could hide.'],['want','The moths wanted to be dark, so their wings changed.']],
+    why:[['surv','Birds spotted light moths on black bark, so more dark moths survived and had dark babies.'],['turn','The light moths slowly turned their own wings darker so they could hide on the sooty bark.'],['want','The moths wanted to be dark, so over their lifetimes their wings changed color to match.']],
     fact:'This really happened to peppered moths in England. No moth changed color. Dark moths simply survived and reproduced more on sooty trees.',
     clue:'Birds eat the moths they can SEE. Which color is hard to see on black bark?',
     intro:'You are the **bird**. Tap every moth you can spot before time runs out. The survivors have babies that look like them. Each point on the graph is one **generation**.'}),
   DRL('White Sand','New dunes of bright white sand form along the beach.',{hab:'sand',crit:'mouse',A:['Light mice','#efe1c6'],B:['Dark mice','#5a4632'],p0:.5,wA:1,wB:.6,focus:'A',
-    why:[['surv','Owls spotted the dark mice on white sand more easily, so light mice survived and had more babies.'],['sun','The sun bleached the dark mice’s fur light.'],['learn','The mice learned to be light colored.']],
+    why:[['surv','Owls spotted dark mice on white sand, so light mice survived and had more babies.'],['sun','The bright desert sun bleached the dark mice’s fur, and their babies were born light too.'],['learn','The mice learned to change their fur to a light color to blend in with the white sand.']],
     fact:'Beach mice in Florida have pale fur that matches the white sand dunes. Mice of the same species living inland are darker.',
     clue:'Owls hunt by sight. Which mice stand out on white sand?'}),
   DRL('Lava Rock','A volcano covers the desert with black lava rock.',{hab:'lava',crit:'mouse',A:['Light mice','#d8c39e'],B:['Dark mice','#2b2622'],p0:.2,wA:.55,wB:1,
-    why:[['surv','Dark mice blended in with the black rock, so predators caught fewer of them. They survived and passed on dark fur.'],['need','The mice needed dark fur, so they grew it.'],['all','Every mouse slowly got a little darker each year.']],
+    why:[['surv','Dark mice blended in on black rock, so fewer were caught. They survived and passed on dark fur.'],['need','The mice needed dark fur to stay safe on the black rock, so their bodies grew darker fur.'],['all','Every mouse on the lava field slowly got a little darker each year until all of them matched.']],
     fact:'Rock pocket mice in Arizona live on both light sand and dark lava. On the lava, almost all of them are dark.',
     clue:'Same idea as the moths: which fur color hides on black rock?'}),
   DRL('Drought Island','The Galápagos Islands, 1977. A drought kills the plants with small, soft seeds.',{hab:'seeds',crit:'finch',A:['Small beaks','#c9a26b'],B:['Big beaks','#7a4a1e'],p0:.3,wA:.6,wB:1,
-    why:[['surv','Only big, hard seeds were left. Finches with big beaks could crack them, so they survived and had big-beaked chicks.'],['grow','Finches grew bigger beaks by cracking hard seeds.'],['eat','The small-beaked finches ate more and their beaks stretched.']],
+    why:[['surv','Only hard seeds were left. Big-beaked finches could crack them, survived and had big-beaked chicks.'],['grow','Finches grew bigger, stronger beaks during the drought by practicing on the hard seeds.'],['eat','The small-beaked finches ate more seeds, and all that eating stretched their beaks longer.']],
     fact:'Scientists Peter and Rosemary Grant measured this on Daphne Major island. After the drought, the average beak size of the finches got bigger.',
     clue:'What food was left after the drought? Which beak can handle it?',
     intro:'This time you are the **environment**. Drag the drought onto the island and watch which finches can still eat.'}),
   DRL('Super Germs','Germs in a sick person. Most are killed by an antibiotic, but a few are resistant.',{hab:'dish',crit:'germ',A:['Normal germs','#7fc8f8'],B:['Resistant germs','#e2483f'],p0:.02,wA:.15,wB:1,gens:8,
-    why:[['surv','The antibiotic killed the normal germs. The few resistant ones survived and multiplied.'],['used','The germs got used to the medicine and learned to resist it.'],['make','The antibiotic turned normal germs into resistant ones.']],
+    why:[['surv','The antibiotic killed normal germs. The few resistant ones survived and multiplied.'],['used','The germs got used to the medicine after a few days and learned how to fight it off.'],['make','The antibiotic changed the normal germs it touched, turning them into resistant germs.']],
     fact:'This is why doctors tell you to finish all your medicine and not to use antibiotics when you do not need them. Resistance is a real and growing problem.',
     clue:'The medicine kills germs that are NOT resistant. Who is left to multiply?'}),
   DRL('Striped Beetles','Some beetles have stripes and some do not. Birds here eat both kinds equally.',{hab:'leaf',crit:'beetle',A:['Plain beetles','#3f8a3a'],B:['Striped beetles','#d9a21e'],p0:.5,wA:1,wB:1,
-    why:[['none','Stripes do not help or hurt survival here, so neither kind has an advantage.'],['strong','Striped beetles are stronger, so they will take over.'],['pretty','Birds like pretty beetles, so striped ones will disappear.']],
+    why:[['none','Stripes don’t help or hurt survival here, so neither kind has an advantage.'],['strong','Striped beetles are stronger and faster, so they will win out and take over the island.'],['pretty','Birds go after the prettiest beetles first, so the striped ones will slowly disappear.']],
     fact:'Natural selection only changes a population when a trait affects survival or reproduction. A trait that makes no difference is not selected.',
     clue:'Read the story carefully: do birds prefer one kind?'}),
   DRL('Rare at First','Dark beetles start out rare: only 2 in every 100. On this dark soil, they survive twice as well.',{hab:'soil',crit:'beetle',A:['Light beetles','#c9b48a'],B:['Dark beetles','#2a2622'],p0:.02,wA:.5,wB:1,gens:12,shape:1,
-    why:[['curve','At first there are so few dark beetles that the change is slow. As they become common, the change speeds up, then levels off near 100%.'],['line','The number of dark beetles goes up by the same amount every generation.'],['jump','All the beetles change at once in the first generation.']],
+    why:[['curve','Few dark beetles at first means slow change. As they spread it speeds up, then levels off near 100%.'],['line','The number of dark beetles goes up by the same amount every single generation, in a straight line.'],['jump','All of the beetles switch to dark at once in the first generation, then nothing changes after that.']],
     fact:'Graphs of natural selection often make an S-shape: slow at first, fast in the middle, then leveling off.',
     clue:'With only 2 dark beetles out of 100, how fast can their numbers grow at the very start?'}),
   DRL('Clean Air','Pollution laws clean the air. The soot washes off, and tree bark turns light again.',{hab:'birch',crit:'moth',A:['Light moths','#efe9dc'],B:['Dark moths','#2d2a28'],p0:.9,wA:1,wB:.6,focus:'A',
-    why:[['surv','Now the dark moths stand out on light bark, so birds eat more of them. Light moths survive and reproduce more.'],['back','The dark moths remembered being light and changed back.'],['wash','Rain washed the dark color off the moths.']],
+    why:[['surv','Dark moths now stand out on clean bark, so birds eat more of them. Light moths survive and reproduce.'],['back','The dark moths remembered being light long ago, so they changed their wings back once the air was clean.'],['wash','Clean rain washed the dark soot color off the moths, and their babies stayed light after that.']],
     fact:'After clean-air laws, light peppered moths became common again in England. Selection depends on the environment, so it can reverse.',
     clue:'Which moth is easy to see on light bark now?'}),
   DRL('Spray Stops','Farmers stop spraying a pesticide. Resistant insects are slightly worse at finding food.',{hab:'farm',crit:'bug',A:['Normal insects','#5aa04a'],B:['Resistant insects','#b04a2a'],p0:.8,wA:1,wB:.85,gens:12,
-    why:[['surv','Without the spray, resistance no longer helps. Normal insects find food a little better, so they slowly become more common.'],['forget','The insects forgot how to resist the spray.'],['stay','Once insects are resistant, they stay resistant forever.']],
+    why:[['surv','Without spray, resistance no longer helps. Normal insects feed a bit better, so they slowly win out.'],['forget','After a few years without spray, the insects forgot how their bodies resisted it.'],['stay','Once a population is resistant it stays resistant forever, because the change can never go back.']],
     fact:'A trait that helps in one environment can be a small disadvantage in another. When the spray stops, the population slowly shifts back.',
     clue:'With no spray, does being resistant still help? Which kind has the edge now?'})
 ];
@@ -491,7 +491,7 @@ function drQ2(G,locked,mark){const L=G.L,S=G.st,fname=[L.A,L.B][drFocus(L)][0];
   return [h('div',{class:'osl'},h('span',{class:'stepchip'},'2'),h('span',null,`Which graph shows the ${fname.toLowerCase()}?`)),
     ngChoices(shapes,S.q2,v=>{if(locked)return;S.q2=v;ngRender();},{cls:'shapes',locked,mark})];}
 function drWhyBtns(G,test){const L=G.L,S=G.st,right=L.why[0][0];
-  return h('div',{class:'ppmc drwhy'},...drOrder(L,L.why).map(([v,t])=>h('button',{type:'button',
+  return h('div',{class:'ppmc drwhy'},...ngMix(L.why).map(([v,t])=>h('button',{type:'button',
     class:'ngc wide'+(S.q3===v?' on':'')+(!test&&S.tried3.includes(v)&&v!==right?' no':'')+(!test&&S.q3ok&&v===right?' ok':''),
     disabled:test?false:(G.done||S.q3ok||S.tried3.includes(v)),onclick:()=>{if(test){S.q3=v;ngRender();}else drWhy(v);}},t)));}
 function drRecap(G){
@@ -573,7 +573,7 @@ ngDef({key:'drift',name:'Island Drift',ic:'beetle',std:'MS-LS4-4 · LS4-6',subj:
     if(drNarrow()&&!drHunt(G.L)&&S.phase==='play')ngRC(main,S.el.wrap,drCard(G));
     else if(main.children[0]!==S.el.wrap||main.children.length!==1)ngRC(main,S.el.wrap);
     ngRC(side,...drSide(G));
-    if(S.phase==='predict')ngSay(!S.q1||!S.q2?(drHunt(G.L)?'Look at the habitat. Which animals are easy to see? Make both predictions.':'Read what changed. Which kind does the new environment help? Make both predictions.'):`Predictions locked? Press **${drHunt(G.L)?'Start the hunt':'Start'}**!`);
+    if(S.phase==='predict')ngSay(!S.q1||!S.q2?(drHunt(G.L)?'**Step 1:** Look at the habitat on the left. Which animals are easy to see? Make both predictions on the right.':'**Step 1:** Read what changed. Which kind does the new environment help? Make both predictions on the right.'):`**Step 2:** Predictions made? Press **${drHunt(G.L)?'Start the hunt':'Start'}**!`,null,!S.q1||!S.q2?'#ngSide .ngch':'#ngSide .btn.good');
   },
   hints(G){const L=G.L;return [L.clue,'Individuals do not change their traits to fit in. The ones that already have a helpful trait survive and have more offspring, so the population changes over many generations.',
     `The ${({A:L.A[0],B:L.B[0],N:'neither kind'})[drTruth(L)].toLowerCase()} ${drTruth(L)==='N'?'(no change)':'become more common'}. The right explanation is about who survives and reproduces.`];}

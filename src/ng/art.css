@@ -81,3 +81,24 @@ svg .art-picked{filter:drop-shadow(0 0 6px #2f6bff)}
 }
 .art-still .art-glow,.art-still .art-pulse,.art-still .art-pop,.art-still .art-shake,.art-still .art-float,.art-still .art-spin,.art-still .art-twinkle{animation:none!important}
 .art-still .art-fx{display:none}
+
+/* ---- Guide: where-to-look tag, animated pointer, level briefing ---- */
+.gd-coach{font-size:16.5px;line-height:1.3}
+.gd-coach .gd-tag{flex:none;display:inline-flex;align-items:center;gap:4px;background:#12283b;color:#fff;border-radius:8px;padding:3px 8px;font-size:12.5px;font-weight:900;letter-spacing:.06em;white-space:nowrap}
+.gd-coach.alert .gd-tag{background:#8a1f1f}.gd-coach.go .gd-tag{background:#116b3a}
+.gd-ring{position:fixed;z-index:9000;border:4px solid #ff8a1a;border-radius:14px;pointer-events:none;box-shadow:0 0 0 4px rgba(255,138,26,.25);animation:gdring 1.1s ease-in-out 3}
+@keyframes gdring{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.55;transform:scale(1.02)}}
+.gd-hand{position:fixed;z-index:9001;pointer-events:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35));animation:gdhand .7s ease-in-out 5}
+.gd-hand.up svg{transform:rotate(180deg)}
+@keyframes gdhand{0%,100%{transform:translateY(8px)}50%{transform:translateY(-6px)}}
+.gd-hand.up{animation-name:gdhandup}@keyframes gdhandup{0%,100%{transform:translateY(-8px)}50%{transform:translateY(6px)}}
+.gd-focus{position:relative;z-index:2}
+.art-still .gd-ring,.art-still .gd-hand{animation:none}
+.ngbrief{position:fixed;inset:0;z-index:8000;background:rgba(10,18,40,.55);display:grid;place-items:center;padding:16px}
+.ngbrief .nbcard{background:#fff;border-radius:18px;max-width:640px;width:100%;max-height:calc(100vh - 32px);overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.35);padding:18px 22px}
+.ngbrief h2{margin:0 0 2px;font-size:24px}.ngbrief .nbsub{margin:0 0 10px;color:#3a4660;font-weight:600}
+.ngbrief .nbtip{background:#fff8e1;border:2px solid #f2cf66;border-radius:12px;padding:8px 12px;font-weight:700;color:#5c4400;margin:0 0 10px}
+.ngbrief ol{margin:0 0 12px;padding-left:0;list-style:none;counter-reset:nb;display:flex;flex-direction:column;gap:7px}
+.ngbrief li{counter-increment:nb;display:flex;gap:10px;align-items:flex-start;font-size:15.5px;line-height:1.35}
+.ngbrief li::before{content:counter(nb);flex:none;width:28px;height:28px;border-radius:50%;background:var(--accent,#2f6bff);color:#fff;font-weight:900;display:grid;place-items:center}
+.ngbrief .nbgo{display:flex;gap:10px;justify-content:flex-end}

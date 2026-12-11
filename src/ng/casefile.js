@@ -82,10 +82,10 @@ const CF_LEVELS=[
       {id:'level',x:80,y:350,art:'ruler',name:'Water level gauge',obs:'Both beds are **full of water** to the same mark. The roots of Bed A are sitting in plenty of liquid.',key:1},
       {id:'lamp',x:540,y:110,art:'lamp',name:'Flickering grow light',obs:'The grow light above **Bed B** flickers on and off.',herring:1,why:'The flickering light is over Bed B, the HEALTHY bed. It cannot explain why Bed A wilted.'},
       {id:'mug',x:300,y:340,art:'cup',name:'Spilled coffee',obs:'Someone spilled a cup of coffee on the floor between the beds.',herring:1,why:'The coffee spilled on the floor, not into either bed. It never touched the plants.'}],
-    claims:[['osm','The extra salt in Bed A pulled water OUT of the plant cells, so the plants wilted.'],['dry','Bed A did not get enough water, so the plants dried out.'],['light','The flickering light stressed the plants and made them wilt.'],['sick','A plant disease spread through Bed A overnight.']],
+    claims:[['osm','The extra salt in Bed A pulled water OUT of the plant cells, so the plants wilted.'],['dry','Bed A was skipped at watering time, so its soil dried out and the plants wilted.'],['light','The flickering lamp over Bed A stressed the plants all night, and they wilted.'],['sick','A root disease spread through Bed A overnight, blocking the roots so the plants could not drink and wilted.']],
     claim:'osm',
     mis:{dry:'Check the water gauge again. Bed A is FULL of water, so "not enough water" does not fit the evidence. Water is there, but it is not getting INTO the cells.',light:'The flickering light is over Bed B, and Bed B is healthy. A cause has to be present where the effect happened.',sick:'No clue points to a disease. A good claim has to come from the evidence you found, not from a guess.'},
-    reasons:[['r1','Water moves across a cell membrane from where there is more water (less salt) to where there is less water (more salt). The salty water around the roots pulled water out of the cells.'],['r2','Salt is a nutrient, so more salt always makes plants grow better.'],['r3','Plants wilt whenever they are near something spilled.']],
+    reasons:[['r1','Water crosses a membrane toward the saltier side, so salty soil pulls water out of root cells.'],['r2','Salt is a plant nutrient, so extra salt should help growth. Something else must have wilted the plants.'],['r3','Plants droop whenever something is spilled near them, because spills change the air around the leaves.']],
     reason:'r1',
     recon:'osm',fact:'Farmers call this "fertilizer burn." Too much fertilizer makes the water around roots saltier than the water inside the cells, so osmosis moves water out of the plant.',
     clue:'Two beds, same water level. What is different about the WATER in Bed A?'}),
@@ -99,10 +99,10 @@ const CF_LEVELS=[
       {id:'slide2',x:80,y:350,art:'scope',name:'Root hair slide, Bed A',obs:'Bed A root hair cells look **shriveled**, like a grape turning into a raisin.',key:1},
       {id:'door',x:470,y:150,art:'door',name:'Bed A is near the door',obs:'Bed A sits closer to the greenhouse door. The door was opened 4 times this week.',herring:1,why:'The thermometers show both beds stayed at 22 °C. Opening the door did not change Bed A\'s conditions, so it is not the variable that matters.'},
       {id:'tag',x:330,y:345,art:'clip',name:'Seed packet labels',obs:'Bed C seeds came from a packet labeled "organic." Bed A seeds came from a plain packet. Both grew well for the first week.',herring:1,why:'Both beds grew well at first, so the seeds were fine. The wilting started after the refill water changed.'}],
-    claims:[['osm','Bed A\'s refill water is salty from road salt. The salty water outside the roots pulled water out of the root cells by osmosis.'],['seed','Bed A wilted because its seeds were not organic.'],['cold','Cold air from the door made Bed A wilt.'],['salt-in','Salt soaked into the cells and filled them up until they burst.']],
+    claims:[['osm','Road salt in Bed A’s refill water pulled water out of its root cells.'],['seed','Bed A was planted with weaker, non-organic seeds that could not handle stress.'],['cold','Cold drafts from the door chilled Bed A’s roots, so the plants drooped.'],['salt-in','Salt soaked into the cells and filled them up until the cells burst open.']],
     claim:'osm',
     mis:{seed:'Both beds grew well for a week, so the seeds were healthy. Look for what changed AFTER that.',cold:'The thermometers rule this out. Both beds stayed at 22 °C.','salt-in':'Look at the slide: the cells are SHRIVELED, not swollen. Water left the cells. Cells burst when water rushes IN, not out.'},
-    reasons:[['r1','The only variable that differs is the salt in the refill water. Water moves by osmosis toward the saltier side of a membrane, so the root cells lost water and shrank.'],['r2','Salt is heavy, so it pushes down on the roots and crushes them.'],['r3','Any bed closer to a door will always wilt first.']],
+    reasons:[['r1','Only the salt in the refill water differs. Water moves toward the saltier side, so the root cells lost water.'],['r2','Dissolved salt makes water heavier, so the heavy water pressed down on the roots and crushed the cells.'],['r3','The bed nearest the door always wilts first, because moving air from the hallway dries out plant leaves faster than anything else can.']],
     reason:'r1',recon:'osm',
     fact:'Road salt runoff is a real problem for farms, streams and gardens near highways. The same osmosis that wilts lettuce can harm freshwater animals.',
     clue:'Temperature and light are the same. What else goes into each bed?'}),
@@ -116,10 +116,10 @@ const CF_LEVELS=[
       {id:'ctrl',x:400,y:350,art:'scale',arg:'±0 g',name:'Bed D control plant',obs:'Bed D (normal water): about **95 g** all day.',key:1,ctrl:1},
       {id:'lamp2',x:600,y:100,art:'lamp',name:'Lights on a timer',obs:'All the grow lights switched on at 6 AM and off at 10 PM for every bed.',herring:1,why:'Every bed got the same light schedule, so light cannot explain why only Bed A gained mass.'},
       {id:'bugs',x:80,y:150,art:'clip',name:'Pest report',obs:'A student spotted one aphid on a Bed D leaf.',herring:1,why:'One aphid on the control bed did not change its mass. It has nothing to do with Bed A or Bed E.'}],
-    claims:[['osm','Osmosis works both ways: in fresh water, water moved back INTO Bed A cells and the plant gained mass. In salty water, Bed E kept losing water.'],['grow','Bed A grew 19 g of new leaves in 12 hours.'],['dead','Wilted plants are dead and can never recover.'],['light','The timed lights made Bed A gain mass.']],
+    claims:[['osm','Osmosis works both ways: fresh water moved back INTO Bed A’s cells, while salty Bed E kept losing water.'],['grow','Bed A grew 19 g of brand-new leaves overnight, so its mass went up while Bed E did nothing.'],['dead','Wilted plants are already dead, so the scale readings must be wrong for both beds.'],['light','The timed lights over Bed A turned on early, and that extra light energy turned into new mass inside the plants.']],
     claim:'osm',
     mis:{grow:'Growing 19 g of new leaf in 12 hours would be far too fast for lettuce. The leaves "stood back up." What could refill existing cells that quickly?',dead:'The data shows Bed A gaining mass and standing back up. A dead plant could not do that. Trust the data over the assumption.',light:'All beds had the same light schedule. Only the water was changed, so look at the water.'},
-    reasons:[['r1','Water moves toward the side with more dissolved salt. Fresh water outside the roots meant water flowed INTO the cells (mass up). Salty water outside meant water kept flowing OUT (mass down). The control stayed the same.'],['r2','Plants absorb mass from light, so the bed with the most light gains the most mass.'],['r3','Salt water is heavier, so Bed E lost mass because salt is heavy.']],
+    reasons:[['r1','Water moves toward more salt: fresh water outside flowed in (mass up), salty water flowed out.'],['r2','Plants take in mass from light, so the bed that got the most light during the night gained the most mass.'],['r3','Salt water is heavier than fresh water, so Bed E got lighter as heavy salt water drained away from it.']],
     reason:'r1',recon:'osm2',
     data:[{name:'Bed A (fresh)',color:'#1e8c74',vals:[.37,.48,.6,.7,.78,.84,.86]},{name:'Bed D (control)',color:'#12283b',vals:[.83,.83,.84,.83,.83,.84,.83]},{name:'Bed E (salty)',color:'#e8833a',vals:[.33,.3,.27,.24,.21,.19,.17]}],
     fact:'Cells keep their shape because of water pressure inside them, called turgor. Restore the water and a wilted plant can perk back up within hours.',
@@ -135,10 +135,10 @@ const CF_LEVELS=[
       {id:'same',x:470,y:350,art:'thermo',name:'Case conditions',obs:'Both cases are the same temperature (20 °C) and humidity (45%).',key:1,ctrl:1},
       {id:'print',x:90,y:110,art:'print',name:'Fingerprints on the glass',obs:'There are visitor fingerprints on the **outside** of Case 14B\'s glass.',herring:1,why:'The prints are on the OUTSIDE of the glass. Nobody touched the cup, so the prints cannot explain the coating.'},
       {id:'light',x:650,y:60,art:'lamp',name:'Bright spotlight',obs:'A bright LED spotlight shines on both cases.',herring:1,why:'Both cases get the same light, but only one cup turned black. Light is not the variable.'}],
-    claims:[['rx','Silver reacted with sulfur gas from the rubber bands and formed a NEW black substance (a chemical reaction).'],['dirt','The cup is just covered in dust and dirt.'],['paint','A vandal painted the cup black.'],['melt','The spotlight heated the silver and burned it.']],
+    claims:[['rx','Silver reacted with sulfur gas from the rubber bands, forming a NEW black solid.'],['dirt','Dust and grime from the storage room built up into a dark layer on the cup.'],['paint','Someone brushed a thin coat of black paint over the cup while it was stored.'],['melt','The hot spotlight heated the silver until its surface burned and turned black.']],
     claim:'rx',
     mis:{dirt:'Dust would wipe off. The wipe test shows the coating stays put and has new properties. That points to a new substance.',paint:'There is no sign anyone opened the case. The fingerprints are on the outside. And only the case with rubber bands has the coating.',melt:'Both cups are under the same light, and silver melts at about 962 °C. The case is at 20 °C.'},
-    reasons:[['r1','When substances react, they form a new substance with different properties. The black coating has different properties from silver, and it only formed where sulfur gas was present.'],['r2','Metals always turn black as they get old.'],['r3','Anything near rubber turns black because rubber is black.']],
+    reasons:[['r1','A reaction makes a new substance with new properties. The black coating formed only where sulfur gas was.'],['r2','All metals slowly turn black as they get old, so the cup is simply showing its age like any metal would.'],['r3','Rubber is black, and its color slowly rubs off onto anything stored near it for a long time, so the cup took on that dark color.']],
     reason:'r1',recon:'tarnish',
     fact:'Tarnish on silver is silver sulfide, Ag₂S. Museums ban rubber bands and wool felt near silver for this exact reason.',
     clue:'What is in Case 14B that is NOT in Case 15?'}),
@@ -152,10 +152,10 @@ const CF_LEVELS=[
       {id:'rh',x:400,y:160,art:'thermo',name:'Humidity and temperature',obs:'Both cases: 20 °C and 45% humidity.',key:1,ctrl:1},
       {id:'guard',x:620,y:370,art:'book',name:'Guard log',obs:'The guard log shows **Case 22** had more visitors this month.',herring:1,why:'More visitors walked past Case 22, the shiny one. Visitors cannot reach inside the glass, and the busier case is the one that did NOT tarnish.'},
       {id:'win',x:640,y:70,art:'window',name:'Window',obs:'Case 21 is a few steps closer to a window.',herring:1,why:'The temperature and humidity readings are the same in both cases, so the window did not change Case 21\'s conditions.'}],
-    claims:[['rx','Sulfur gas from the wool lining reacted with the silver in Case 21, forming black silver sulfide.'],['visit','Visitors breathing near the case caused the tarnish.'],['sun','Sunlight from the window turned the silver black.'],['wool-stain','Purple dye from the wool rubbed off and stained the cup.']],
+    claims:[['rx','Sulfur gas from the wool lining reacted with the silver in Case 21, forming black silver sulfide.'],['visit','Moisture from crowds of visitors breathing on the glass of Case 21 every day slowly tarnished the silver cup.'],['sun','Afternoon sunlight from the window heated Case 21 and darkened the silver.'],['wool-stain','Purple dye rubbed off the wool lining and stained the cup a very dark color.']],
     claim:'rx',
     mis:{visit:'Case 22 had MORE visitors and stayed shiny. If visitors caused it, Case 22 would be worse.',sun:'The readings show the window did not change conditions in Case 21. Tarnish also forms in total darkness.','wool-stain':'A dye stain would be purple and would come off with a conservator\'s cleaner. The test strips show a GAS in the air, not a rubbed-off stain.'},
-    reasons:[['r1','The lining is the only variable that changes. Only the wool case has sulfur gas, and silver plus sulfur makes a new black substance. The controlled variables (temperature and humidity) were the same.'],['r2','Wool is warm, and warmth always tarnishes metal.'],['r3','The case with more visitors should tarnish first.']],
+    reasons:[['r1','Only the lining changes. Wool gives off sulfur, and silver plus sulfur forms a new black solid.'],['r2','Wool keeps things warm, and warmth always tarnishes metal, so the warmest case tarnished first.'],['r3','The case with the most visitors should tarnish first, because people bring dust and moisture with them.']],
     reason:'r1',recon:'tarnish',
     fact:'Scientists call the thing they change the independent variable. Keeping temperature and humidity the same is what makes the lining comparison fair.',
     clue:'Which difference between the cases shows up in the sulfur strips too?'}),
@@ -169,10 +169,10 @@ const CF_LEVELS=[
       {id:'strip3',x:270,y:160,art:'strip',arg:'#4a2a10',name:'Air test',obs:'The air in Case 21 still contains **sulfur gas**, and the gas level near the cup dropped as the coating grew.',key:1},
       {id:'dust',x:640,y:60,art:'print',name:'Dust on the shelf',obs:'A thin layer of dust is on the shelf outside the case.',herring:1,why:'The dust is OUTSIDE the case and the cup sits inside sealed glass. Dust is not the extra mass.'},
       {id:'light3',x:80,y:60,art:'lamp',name:'Light hours',obs:'The case spotlight was on for 60 hours a week.',herring:1,why:'Light is energy, not matter. Light shining on the cup cannot add grams of mass.'}],
-    claims:[['cons','Sulfur atoms from the gas joined silver atoms on the cup\'s surface. The new atoms add a tiny bit of mass, so mass is conserved, it just moved from the air to the cup.'],['create','The reaction created brand-new matter out of nothing.'],['lie','The scale must be broken. Mass cannot change.'],['light','The cup absorbed light, and light added weight.']],
+    claims:[['cons','Sulfur atoms from the air bonded to the silver, adding a tiny bit of mass.'],['create','The reaction created brand-new matter out of nothing, so the cup got heavier.'],['lie','The scale must be broken, because mass can never change for any reason.'],['light','The cup absorbed light from the display lamps, and that light added weight.']],
     claim:'cons',
     mis:{create:'In a chemical reaction atoms are rearranged, never created. The air test shows sulfur gas going DOWN while the cup goes UP. Where did those atoms go?',lie:'The control cup on the same scale stayed at exactly 198.00 g. The scale works. Only the cup exposed to sulfur changed.',light:'Light is energy, not matter. The control cup got light too and stayed the same.'},
-    reasons:[['r1','Atoms are conserved in a chemical reaction. The total mass of the cup plus the gas stays the same: sulfur atoms left the air and bonded to the silver, so the cup gained exactly the mass the air lost.'],['r2','Chemical reactions always make things heavier.'],['r3','Old objects naturally gain mass as they age.']],
+    reasons:[['r1','Atoms are conserved. Sulfur atoms left the air and bonded to the silver, so the cup gained what the air lost.'],['r2','Chemical reactions always make things heavier, because reactions add new atoms to whatever reacts.'],['r3','Old objects naturally gain mass as they age, because they slowly collect a little more matter from their surroundings every single year.']],
     reason:'r1',recon:'mass',
     data:[{name:'Tarnished cup',color:'#e8833a',vals:[.1,.25,.4,.55,.7,.82,.9]},{name:'Sulfur gas in case',color:'#1e8c74',vals:[.9,.78,.65,.52,.4,.3,.22],dash:1},{name:'Control cup',color:'#12283b',vals:[.5,.5,.5,.5,.5,.5,.5]}],
     fact:'This is the law of conservation of mass. If you could weigh the cup AND every gas molecule in the sealed case, the total would never change.',
@@ -188,10 +188,10 @@ const CF_LEVELS=[
       {id:'open',x:250,y:330,art:'clip',name:'Open-cap bottle',obs:'A second bottle left in the same cooler **with its cap off** is not crushed at all.',key:1,ctrl:1},
       {id:'label',x:360,y:80,art:'band',name:'"Recycled plastic" label',obs:'The crushed bottle is made of recycled plastic. So is the open-cap bottle.',herring:1,why:'Both bottles are the same recycled plastic, and only the sealed one was crushed. The plastic type is not the variable.'},
       {id:'ice',x:650,y:90,art:'cup',name:'Melted ice water',obs:'Some ice melted into a puddle at the bottom of the cooler.',herring:1,why:'The puddle never got inside the sealed bottle (the mass did not change). Melted ice did not push the bottle in.'}],
-    claims:[['gas','Cooling slowed the air particles inside, so they pushed on the walls less. The air outside pushed harder and crushed the bottle.'],['leak','Air leaked out through a tiny hole, so the bottle caved in.'],['shrink','Cold plastic always shrinks and crumples by itself.'],['ice','The weight of the ice crushed the bottle.']],
+    claims:[['gas','Cooling slowed the air particles inside, so they pushed less, and outside air crushed the bottle.'],['leak','Air slowly leaked out through a tiny hole in the cap during the night, so the empty bottle caved in on itself.'],['shrink','Cold plastic always shrinks and crumples by itself, no matter what is inside.'],['ice','The bag of ice sitting on top of the bottle was heavy enough to crush it flat.']],
     claim:'gas',
     mis:{leak:'The bubble test found no hole, and the mass did not change. The same amount of air is still inside.',shrink:'The open-cap bottle is the same plastic in the same cold, and it is fine. Something about being SEALED matters.',ice:'The open-cap bottle had the same ice around it and was not crushed.'},
-    reasons:[['r1','Particles of a gas move slower when they cool, so they hit the inside walls less often and less hard. Lower pressure inside, the same pressure outside, so the walls get pushed in.'],['r2','Cold air weighs more, so it pulled the bottle down flat.'],['r3','Plastic bottles always crush after one night.']],
+    reasons:[['r1','Cooled gas particles slow down and hit the walls less, so outside air pushes the walls in.'],['r2','Cold air weighs more than warm air, so the heavy cold air inside pulled the bottle walls down flat.'],['r3','Plastic bottles always crush after a night in the cooler, because plastic gets weaker the longer it sits.']],
     reason:'r1',steps:['31 °C: fast air particles push hard on the walls','2 °C: the same particles slow down and push less','Outside air pressure wins, and the bottle caves in'],
     fact:'Warm the crushed bottle back up and it pops out again. The particles speed up and push the walls back out.',
     clue:'The sealed bottle and the open bottle had the same cold. What is different about the air inside them?'}),
@@ -207,10 +207,10 @@ const CF_LEVELS=[
       {id:'rain',x:300,y:100,art:'chart',name:'Rainfall record',obs:'Rainfall this year has been **normal**. The creek upstream is full.',key:1,ctrl:1},
       {id:'beaver',x:80,y:330,art:'print',name:'Beaver tracks',obs:'There are beaver tracks in the mud upstream.',herring:1,why:'No dam was found, and the dye made it all the way to the spring. Beavers did not stop the water.'},
       {id:'sign',x:600,y:80,art:'book',name:'New "For Sale" sign',obs:'A farm near the creek has a new for-sale sign.',herring:1,why:'A sign does not move water. It has no connection to where the creek goes.'}],
-    claims:[['karst','The creek flows into cracks and caves in the limestone and travels underground, coming back up at the spring.'],['evap','The creek evaporates in the sun halfway down the valley.'],['drought','A drought is drying up the creek.'],['beaver','Beavers dammed the creek.']],
+    claims:[['karst','The creek drains into limestone caves and flows underground to the spring.'],['evap','The hot sun evaporates the shallow creek halfway down the valley every afternoon.'],['drought','A long drought has dried up the creek so it no longer reaches the far end.'],['beaver','Beavers built a dam upstream that stopped the creek from flowing any farther.']],
     claim:'karst',
     mis:{evap:'Evaporation would not make the water disappear at ONE spot, and the dye shows the water reappearing downhill.',drought:'The rainfall record is normal and the creek upstream is full. The water is there, it is just going somewhere.',beaver:'No dam was found, and the dye passed straight through to the spring.'},
-    reasons:[['r1','Rain and creek water are slightly acidic and slowly dissolve limestone, carving underground channels. Gravity pulls the water down through them, and it flows downhill as groundwater until it comes out at a spring.'],['r2','Water always soaks into any ground and is gone forever.'],['r3','Limestone absorbs water like a sponge and keeps it.']],
+    reasons:[['r1','Acidic water slowly dissolves limestone into channels. Gravity pulls water down them until it comes out at a spring.'],['r2','Water always soaks into any kind of ground and is gone forever, so the creek simply disappears.'],['r3','Limestone soaks up water like a giant sponge and keeps it, so all of the creek water stays trapped inside the rock for good.']],
     reason:'r1',steps:['Slightly acidic water dissolves limestone over thousands of years','The creek drains into the sinkhole and underground channels','Gravity carries it downhill, and it flows out at the spring'],
     fact:'Land shaped this way is called karst. Mammoth Cave in Kentucky is the longest known cave system in the world, carved by water dissolving limestone.',
     clue:'The dye was poured in upstream. Where did it come out?'}),
@@ -225,10 +225,10 @@ const CF_LEVELS=[
       {id:'round',x:250,y:330,art:'clip',name:'Straight-drop craters',obs:'Balls of the **same mass** dropped straight down made round craters with sand all around.',key:1,ctrl:1},
       {id:'wet',x:640,y:330,art:'tank',arg:'WET',name:'Damp corner',obs:'The northwest corner of the tray is a little damp.',herring:1,why:'The crater is in the dry middle of the tray, and the spray goes east, away from the damp corner.'},
       {id:'fan',x:330,y:90,art:'lamp',name:'Ceiling fan',obs:'A ceiling fan is above the lab bench.',herring:1,why:'The fan was off during the launches, and the straight-drop craters under the same fan came out round.'}],
-    claims:[['angle','The ball hit at a low angle moving east, so it pushed the sand forward in its direction of motion.'],['heavy','That ball was heavier, so it made a bigger crater.'],['wet','The damp sand made the crater lopsided.'],['fan','Wind from the fan blew the sand to one side.']],
+    claims:[['angle','The ball hit at a low angle moving east, so it pushed the sand forward in that direction.'],['heavy','That ball was heavier than the others, so it dug in deeper and made a bigger, stretched-out crater in the sand.'],['wet','The damp sand on one side made the crater lopsided when the ball landed.'],['fan','Wind from the fan in the lab blew the sand to one side after the ball landed.']],
     claim:'angle',
     mis:{heavy:'The straight-drop balls had the same mass and made round craters. Mass does not explain the SHAPE.',wet:'The crater is in dry sand in the middle of the tray, away from the damp corner.',fan:'The fan was off, and craters made under the same fan were round.'},
-    reasons:[['r1','A moving object keeps moving in its direction until a force changes it. A ball moving east pushes the sand east, so the spray and the long crater point the way it was traveling.'],['r2','Sand always piles up on the east side because of Earth\'s rotation.'],['r3','Bigger craters are always oval.']],
+    reasons:[['r1','A moving object keeps going its way until a force acts, so the eastbound ball pushed sand east.'],['r2','Sand always piles up on the east side because Earth spins toward the east and drags the sand along.'],['r3','Bigger craters are always oval, so the size of the crater explains why this one is stretched out.']],
     reason:'r1',steps:['The ball leaves the low ramp moving east','It hits the sand at a low angle','Its motion pushes sand east: an oval crater with one-sided spray'],
     fact:'Scientists read crater shapes on the Moon and Mars the same way. A long crater with spray on one side means the object came in at a low angle.',
     clue:'Compare the ramp with the straight drops. Which way was each ball moving when it hit?'}),
@@ -244,10 +244,10 @@ const CF_LEVELS=[
       {id:'food',x:360,y:110,art:'clip',name:'What went in',obs:'Both bins got the **same scraps** in the same amounts.',key:1,ctrl:1},
       {id:'color',x:80,y:330,art:'felt',arg:'#2fa84a',name:'Green bin',obs:'Bin 2 is green plastic. Bin 1 is black plastic. Both sit in the same shade.',herring:1,why:'Both bins sit in the same shade, and Bin 1 is hot in the MIDDLE. The heat comes from inside the pile, not from the color of the bin.'},
       {id:'coon',x:640,y:330,art:'print',name:'Raccoon prints',obs:'Raccoon footprints circle both bins.',herring:1,why:'The prints are around BOTH bins, and only one bin stopped working.'}],
-    claims:[['o2','Bin 2 is packed and soggy, so it has no oxygen. The decomposers that need oxygen cannot do cellular respiration, so the pile stays cold and breaks down slowly.'],['cold','Bin 2 is in a colder spot, so nothing grows.'],['food','Bin 2 got the wrong kind of food scraps.'],['dead','Composting only works in black bins.']],
+    claims:[['o2','Bin 2 is packed and soggy, so its decomposers get too little oxygen.'],['cold','Bin 2 sits in a shady, colder spot, so the food scraps freeze and nothing grows.'],['food','Bin 2 got the wrong kinds of food scraps, which are too tough to break down.'],['dead','Composting only works in black bins, because black plastic soaks up the most heat.']],
     claim:'o2',
     mis:{cold:'Both bins sit in the same shade. Bin 1 is hot because something INSIDE the pile is releasing energy.',food:'The log shows both bins got the same scraps.',dead:'Bin color does not change the inside of a pile. Look at what is different about how each pile was cared for.'},
-    reasons:[['r1','Decomposers like bacteria and fungi break down dead matter using oxygen (cellular respiration). That releases energy as heat and returns nutrients to the soil. With no air spaces, the decomposers slow down.'],['r2','Compost heats up because the sun cooks it.'],['r3','Food scraps break down on their own without living things.']],
+    reasons:[['r1','Decomposers break down dead matter using oxygen (respiration), which releases heat. No air means slow, cold decay.'],['r2','Compost heats up because sunlight cooks it from the outside in, so a bin sitting in the shade will never get warm inside at all.'],['r3','Food scraps break down on their own over time, so living things are not needed for compost at all.']],
     reason:'r1',steps:['Turning and fluffing lets oxygen into the pile','Decomposers use oxygen to break down food and release heat','Packed, soggy Bin 2 has no air, so it stays cold and smelly'],
     fact:'Decomposers keep matter cycling. The carbon and nutrients in the scraps go back into the soil and air, where plants can use them again.',
     clue:'Both bins got the same food. What did Bin 1 get every week that Bin 2 did not?'}),
@@ -262,10 +262,10 @@ const CF_LEVELS=[
       {id:'same',x:250,y:330,art:'clip',name:'Care log',obs:'Both trays got the **same soil, water and temperature** every day.',key:1,ctrl:1},
       {id:'tall',x:350,y:100,art:'ruler',name:'Height chart',obs:'Closet seedlings are **twice as tall** as the windowsill seedlings.',herring:1,why:'Tall does not mean healthy. The closet seedlings stretched while burning through the seed\'s stored food, looking for light.'},
       {id:'clean',x:640,y:330,art:'bag',name:'Cleaning supplies',obs:'The closet shelves hold cleaning supplies in sealed bottles.',herring:1,why:'The bottles are sealed, and nothing spilled. The care log shows soil, water and temperature were the same.'}],
-    claims:[['photo','With no light, the closet seedlings could not photosynthesize to make food. They used up the food stored in the seed, then started to die.'],['tall','The closet seedlings are healthier because they are taller.'],['chem','Fumes from the cleaning supplies poisoned them.'],['water','The closet seedlings got too much water.']],
+    claims:[['photo','With no light, the closet seedlings could not photosynthesize, so they used up their stored food.'],['tall','The closet seedlings are actually healthier, because growing taller means they are thriving.'],['chem','Fumes from the cleaning supplies in the closet poisoned the seedlings day after day.'],['water','The closet seedlings got too much water from the shelf above, and their soggy roots made them weak, pale and yellow.']],
     claim:'photo',
     mis:{tall:'Check the dry mass. They LOST mass and their leaves are yellow. Height alone can fool you.',chem:'The bottles are sealed and nothing spilled. A good claim needs evidence that points to it.',water:'The care log shows both trays got the same water.'},
-    reasons:[['r1','Photosynthesis uses light energy to turn carbon dioxide and water into sugar, which plants use for energy and growth. Without light, a seedling can only use the food stored in its seed until it runs out.'],['r2','Plants get all their food from the soil, so light does not matter.'],['r3','Yellow leaves are a sign of fast growth.']],
+    reasons:[['r1','Plants need light to make sugar. In the dark, seedlings live off stored seed food until it runs out.'],['r2','Plants get all of their food from the soil, so light should not matter as long as the soil is good.'],['r3','Yellow leaves are a sign of fast, healthy growth, so the closet seedlings are doing better than the others.']],
     reason:'r1',steps:['On the windowsill, light powers photosynthesis: CO₂ + water → sugar','In the closet, no light means no new sugar','The seedling burns its stored seed food, stretches, and fades'],
     fact:'A seedling that grows in the dark is called etiolated. Give it light in time and it turns green within a day or two.',
     clue:'Same soil, water and temperature. What did only the windowsill tray get?'}),
@@ -280,10 +280,10 @@ const CF_LEVELS=[
       {id:'brk',x:250,y:330,art:'meter',arg:'ON',name:'Circuit breaker',obs:'The breaker is **on** and the outlets in the science wing still work.',key:1},
       {id:'storm',x:640,y:110,art:'window',name:'Storm last night',obs:'There was a thunderstorm last night.',herring:1,why:'The breaker is on and the outlets still work, so power is reaching the wing. The storm did not cut the power.'},
       {id:'paint',x:80,y:330,art:'bag',name:'Fresh paint',obs:'The hallway was repainted yesterday.',herring:1,why:'Paint on the walls does not touch the wires inside the circuit. It has no effect on the current.'}],
-    claims:[['series','The science wing lights are in a series circuit. When bulb #4 broke, it broke the only path, so current stopped flowing to every light.'],['storm','The storm knocked out power to the school.'],['used','The lights used up all the electricity in the wires.'],['each','Every bulb burned out at the same time.']],
+    claims:[['series','The lights are in series, so broken bulb #4 cut the only path for current.'],['storm','The storm last night knocked out power to the science wing, so every light went dark.'],['used','The lights used up all the electricity stored in the wires, so nothing was left over.'],['each','Every bulb in the science wing happened to burn out at the very same time.']],
     claim:'series',
     mis:{storm:'The breaker is on and the outlets work, so power is reaching the wing. Look at the lights\' own circuit.',used:'Electricity is not "used up" from wires. Current flows only when there is a complete path.',each:'Only bulb #4 has a broken filament. The others are fine but have no current.'},
-    reasons:[['r1','Current only flows through a complete, closed loop. In a series circuit there is only one path, so one break stops every bulb. In a parallel circuit each bulb has its own path, so the others stay lit.'],['r2','Bulbs share their light, so when one goes out the rest do too.'],['r3','Old wiring always fails all at once.']],
+    reasons:[['r1','Current needs a complete loop. A series circuit has one path, so one break stops every bulb on that path.'],['r2','Bulbs share their light with each other, so when one goes dark all the others lose their light too.'],['r3','Old wiring always fails all at once, so after enough years of use every single bulb on that circuit stops working at the same moment.']],
     reason:'r1',steps:['Current flows around one single loop through every bulb','Bulb #4\'s filament breaks and opens the loop','No complete path means no current: the whole wing goes dark'],
     fact:'Holiday lights used to be wired in series, so one bad bulb darkened the whole string. Most homes are wired in parallel so each light works on its own.',
     clue:'One bulb broke in each wing. Why did only one wing go dark?'})
@@ -357,7 +357,7 @@ function cfSetProj(on){try{localStorage.setItem('tt_cf_proj',on?'1':'0');}catch(
 function cfBoard(G){
   const L=G.L,S=G.st;
   let t=L.scene==='green'?cfGreenhouse(L):L.scene==='museum'?cfMuseum(L):cfBackdrop(L);
-  L.clues.forEach((c,k)=>{const seen=S.seen[c.id];
+  (S.ord||L.clues).forEach((c,k)=>{const seen=S.seen[c.id];
     t+=`<g class="cfpin${seen?' seen':''}" data-id="${c.id}" transform="translate(${c.x} ${c.y})" tabindex="0" role="button" aria-label="Inspect ${ngEsc(c.name)}">
       <g transform="scale(.85)">${CF_ART[c.art](c.arg)}</g>
       <circle class="cfring" r="30" fill="none" stroke="${seen?'#3fd18a':'#e8833a'}" stroke-width="3"/>
@@ -366,7 +366,7 @@ function cfBoard(G){
   svg.querySelectorAll('.cfpin').forEach(p=>{const go=()=>cfInspect(p.dataset.id);p.addEventListener('click',go);p.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}});});
   return svg;
 }
-function cfInspect(id){const S=G.st;if(G.done||S.recon)return;S.seen[id]=1;S.open=id;ngRender();}
+function cfInspect(id){const S=G.st;if(G.done||S.recon)return;if(!S.seen[id])(S.seenList=S.seenList||[]).push(id);S.seen[id]=1;S.open=id;ngRender();}
 
 ngDef({key:'casefile',name:'Case Files',ic:'case',std:'SEP-7 · MS-LS · MS-PS · MS-ESS',subj:'life',cap3:true,winDelay:9400,
   short:'Solve science mysteries with claim, evidence and reasoning.',
@@ -377,7 +377,7 @@ ngDef({key:'casefile',name:'Case Files',ic:'case',std:'SEP-7 · MS-LS · MS-PS �
   cheer:['Case closed!','Master sleuth!','Airtight argument!'],
   thumb:()=>ngWrap('cf','#12283b',`<circle cx="120" cy="88" r="46" fill="none" stroke="#f4b942" stroke-width="10"/><path d="M152 122l42 42" stroke="#f4b942" stroke-width="14" stroke-linecap="round"/><circle cx="120" cy="88" r="38" fill="#1e8c74" opacity=".35"/><rect x="210" y="40" width="80" height="100" rx="6" fill="#f6f1e4" transform="rotate(6 250 90)"/><path d="M222 66h52M222 84h52M222 102h40" stroke="#9aa7b4" stroke-width="4" transform="rotate(6 250 90)"/><text x="250" y="134" text-anchor="middle" font-size="16" font-weight="900" fill="#e8833a" transform="rotate(6 250 90)" font-family="Fredoka,system-ui">CER</text>`),
   mini:L=>h('span',{class:'cfmini',style:`background:${CF_RANK_C[L.rank]}`},L.rank),
-  start(G){const mix=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);G.st={cl:mix(G.L.claims),rs:mix(G.L.reasons),seen:{},open:null,claim:null,ev:{},reason:null,msg:null,recon:false};document.body.classList.toggle('cfproj',cfProj());},
+  start(G){const mix=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);G.st={tab:'C',cl:mix(G.L.claims),rs:mix(G.L.reasons),ord:mix(G.L.clues),seenList:[],seen:{},open:null,claim:null,ev:{},reason:null,msg:null,recon:false};document.body.classList.toggle('cfproj',cfProj());},
   hud(G){return {label:'Submissions',val:G.tries,target:'3 ★ = case solved on the first submission'};},
   render(G,main,side){
     const L=G.L,S=G.st,seenN=Object.keys(S.seen).length,open=L.clues.find(c=>c.id===S.open);
@@ -389,21 +389,33 @@ ngDef({key:'casefile',name:'Case Files',ic:'case',std:'SEP-7 · MS-LS · MS-PS �
       open?h('div',{class:'cfobs'},h('div',{class:'cftag'},'OBSERVATION · '+open.name),
         open.obs==='chart'?ngChart(L.data,{w:520,h:200,pct:false,xlab:L.case===1?'Time (8 AM → 8 PM, every 2 h)':'Weeks 0 → 6',ylab:'Mass (relative)',anim:true,label:open.name}):h('p',null,...ngRich(open.obs))):
         h('div',{class:'cfobs empty'},`Clues inspected: ${seenN} of ${L.clues.length}. Tap a pin in the scene.`));
-    /* field notebook */
-    const seenClues=L.clues.filter(c=>S.seen[c.id]),lock=G.done||S.recon;
-    ngRC(side,h('div',{class:'cfbook'},
-      h('div',{class:'cfbookhd'},I('case'),' FIELD NOTEBOOK'),
-      h('div',{class:'osl'},h('span',{class:'stepchip'},'C'),'Claim',h('small',null,'What happened?')),
-      ngChoices(S.cl.map(([v,t])=>[v,t]),S.claim,v=>{S.claim=v;S.msg=null;ngRender();},{cls:'col cfch',locked:lock,label:'Claim'}),
-      h('div',{class:'osl'},h('span',{class:'stepchip'},'E'),'Evidence',h('small',null,'Check every clue that supports your claim')),
+    /* field notebook: one step at a time (Claim, Evidence, Reasoning) so it fits on one screen */
+    const seenClues=(S.seenList||[]).map(id=>L.clues.find(c=>c.id===id)).filter(Boolean),lock=G.done||S.recon;
+    const evN=Object.values(S.ev).filter(Boolean).length,done={C:!!S.claim,E:evN>0,R:!!S.reason},tab=S.tab||'C';
+    const go=t=>{S.tab=t;ngRender();};
+    const tabs=h('div',{class:'cftabs',role:'tablist'},...[['C','Claim'],['E','Evidence'],['R','Reasoning']].map(([k,n],i)=>
+      h('button',{type:'button',role:'tab','aria-selected':tab===k?'true':'false',class:'cftab'+(tab===k?' on':'')+(done[k]?' done':''),'data-t':k,onclick:()=>go(k)},
+        h('span',{class:'stepchip'},done[k]?'✓':String(i+1)),n)));
+    let body,nav;
+    if(tab==='C'){body=[h('p',{class:'cfq'},h('b',null,'Claim: '),'What happened? Pick one.'),ngChoices(S.cl.map(([v,t])=>[v,t]),S.claim,v=>{S.claim=v;S.msg=null;ngRender();},{cls:'col cfch cfclaim',locked:lock,label:'Claim'})];
+      nav=ngBtn('Next: Evidence ▶',()=>go('E'),'good cfnext',{style:'width:100%',disabled:!S.claim});}
+    else if(tab==='E'){body=[h('p',{class:'cfq'},h('b',null,'Evidence: '),'Check every clue that supports your claim. Leave the red herrings unchecked.'),
       seenClues.length?h('div',{class:'cfev'},...seenClues.map(c=>h('label',{class:'cfevi'+(S.ev[c.id]?' on':'')},
         h('input',{type:'checkbox',checked:!!S.ev[c.id],disabled:lock,onchange:e=>{S.ev[c.id]=e.target.checked;S.msg=null;ngRender();}}),h('span',null,c.name)))):
-        h('p',{class:'cfnote'},'Inspect clues in the scene to add them here.'),
-      h('div',{class:'osl'},h('span',{class:'stepchip'},'R'),'Reasoning',h('small',null,'The science that links evidence to claim')),
-      ngChoices(S.rs.map(([v,t])=>[v,t]),S.reason,v=>{S.reason=v;S.msg=null;ngRender();},{cls:'col cfch',locked:lock,label:'Reasoning'}),
-      S.msg?h('div',{class:'ppmsg '+S.msg[0]+' cfdebrief'},h('b',null,S.msg[0]==='ok'?'':'Investigator debrief: '),...ngRich(S.msg[1])):null,
-      ngBtn([I('case'),' Submit my case'],cfSubmit,'good',{style:'width:100%;font-size:18px',disabled:lock||!S.claim||!S.reason})));
-    if(!S.msg&&!S.recon)ngSay(seenN<L.clues.length?'Inspect every clue before you decide. Some of them are red herrings.':'Now build your case: claim, evidence, reasoning.');
+        h('p',{class:'cfnote'},'Inspect clues in the scene first. Each clue you open is added here.')];
+      nav=h('div',{class:'cfnav'},ngBtn('◀ Claim',()=>go('C'),'ghost'),ngBtn('Next: Reasoning ▶',()=>go('R'),'good cfnext',{style:'flex:1',disabled:!evN}));}
+    else{body=[h('p',{class:'cfq'},h('b',null,'Reasoning: '),'Which science idea connects your evidence to your claim?'),ngChoices(S.rs.map(([v,t])=>[v,t]),S.reason,v=>{S.reason=v;S.msg=null;ngRender();},{cls:'col cfch cfreason',locked:lock,label:'Reasoning'})];
+      nav=h('div',{class:'cfnav'},ngBtn('◀ Evidence',()=>go('E'),'ghost'),ngBtn([I('case'),' Submit my case'],cfSubmit,'good cfsubmit',{style:'flex:1;font-size:17px',disabled:lock||!S.claim||!S.reason}));}
+    ngRC(side,h('div',{class:'cfbook'},
+      h('div',{class:'cfbookhd'},I('case'),' FIELD NOTEBOOK'),tabs,h('div',{class:'cfbody'},...body),
+      S.msg?h('div',{class:'ppmsg '+S.msg[0]+' cfdebrief'},h('b',null,S.msg[0]==='ok'?'':'Investigator debrief: '),...ngRich(S.msg[1])):null,nav));
+    if(!S.msg&&!S.recon){
+      if(seenN<L.clues.length)ngSay(`**Step 1:** In the scene, tap each numbered pin to read that clue. **${L.clues.length-seenN} left.** Some clues are red herrings.`,null,'.cfscenewrap');
+      else if(!S.claim)tab==='C'?ngSay('**Step 2:** In the **Field Notebook**, pick the **Claim**: what really happened?',null,'.cfclaim'):ngSay('**Step 2:** Open the **Claim** tab in the notebook.',null,'.cftab[data-t="C"]');
+      else if(!evN)tab==='E'?ngSay('**Step 3:** Check the box next to every clue that is real **Evidence** for your claim.',null,'.cfev'):ngSay('**Step 3:** Press **Next: Evidence** in the notebook.',null,tab==='C'?'.cfnext':'.cftab[data-t="E"]');
+      else if(!S.reason)tab==='R'?ngSay('**Step 4:** Pick the **Reasoning**: the science that connects your evidence to your claim.',null,'.cfreason'):ngSay('**Step 4:** Press **Next: Reasoning** in the notebook.',null,tab==='E'?'.cfnext':'.cftab[data-t="R"]');
+      else tab==='R'?ngSay('**Step 5:** Check your case, then press **Submit my case**.',null,'.cfsubmit'):ngSay('**Step 5:** Open the **Reasoning** tab and press **Submit my case**.',null,'.cftab[data-t="R"]');}
+    else if(S.msg&&S.msg[0]==='no'&&!S.recon)ngSay(S.msg[1],'alert');
   },
   hints(G){const L=G.L,keys=L.clues.filter(c=>c.key).map(c=>c.name);
     return [L.clue,'A red herring is true, but it does not explain the result. Ask: was this clue present ONLY where the effect happened? Clues that show what stayed the same (controls) count as evidence too.',

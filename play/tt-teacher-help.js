@@ -18,6 +18,16 @@
   /* ------------------------------------------------------------------ content */
   var CHANGELOG = [
     {
+      id: '2026-12-11', date: '2026-12-11', title: 'Clearer directions, fairer answers, one-screen games',
+      improvements: [
+        ['Step-by-step directions with a pointer', 'In the subject games, Separation Station, Laser Maze, Blackout!, Coaster Architect and Evidence Lab, the yellow direction bar now gives one numbered step at a time, says where to look (LEFT, RIGHT, BELOW), and an animated hand points to the exact spot whenever the next step moves to a different part of the screen.'],
+        ['How to play card', 'Each subject game opens with a short How to play card the first time a student plays it, and whenever a level adds something new. Students can reopen it any time with the How to play button.'],
+        ['No more answer patterns', 'Answer choices are now shuffled in every game, and the right answer is no longer the longest one. In Case Files, clue numbers are shuffled each time and the evidence list follows the order the student opened the clues, so the first few are not always the right ones.'],
+        ['Case Files notebook in three steps', 'The Field Notebook now walks students through Claim, then Evidence, then Reasoning, one tab at a time, so the whole case fits on one screen.'],
+        ['Fits on one screen', 'Games were resized so they can be played on a 13-inch Chromebook with little or no scrolling.']
+      ]
+    },
+    {
       id: '2026-12-09', date: '2026-12-09', title: 'Five new games, plus fixes',
       games: [
         { name: 'Water’s Journey', where: 'Earth & Space menu', alignment: 'MS-ESS2-4: the water cycle, driven by energy from the Sun and by gravity.',

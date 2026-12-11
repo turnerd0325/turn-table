@@ -323,7 +323,7 @@ LQ_BANK.earth.push(
 LQ_BANK.life.push(
   ['What do plants take in to make sugar by photosynthesis?','Carbon dioxide and water, using light energy','Oxygen and sugar','Soil and minerals','Nitrogen and heat'],
   ['What do plants do at night?','Respire, using oxygen and giving off CO₂','Photosynthesize faster','Stop using any gases','Make oxygen from CO₂'],
-  ['Where does most of a tree’s mass come from?','Carbon dioxide from the air','The soil','Sunlight','Rainwater minerals'],
+  ['Where does most of a tree’s mass come from?','Carbon dioxide from the air','The soil, through the roots','Sunlight','Rainwater minerals'],
   ['In cellular respiration, sugar and oxygen become...','Carbon dioxide, water and energy','Light and water','Oxygen and sugar','Soil and nitrogen'],
   ['In a sealed jar, the total number of carbon atoms...','Stays the same','Goes up when plants grow','Goes down at night','Goes to zero over time']
 );

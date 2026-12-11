@@ -71,12 +71,12 @@ const SF_LEVELS=[
    intro:'Set the lamp, **predict the oxygen graph**, then run the day. Watch the reactions light up as the plant works.',
    clue:'The plant only makes sugar while the lamp is on, but it uses a little sugar every hour, day and night.',fact:'A leaf can make about 1 gram of sugar per hour for every square meter of leaf in bright sunlight.'},
   {name:'Lights out',days:1,o2:90,co2:20,g:14,fix:{plants:2,snails:0,hours:0,bright:1},shapes:['up','down','flat','updown'],
-   q:{t:'Why does the oxygen do that?',o:[['resp','The plants still do cellular respiration, using O₂ to release energy from sugar.'],['none','Plants don’t use any gases in the dark, so nothing changes.'],['photo','The plants do photosynthesis faster in the dark.'],['co2','Plants breathe in CO₂ and breathe out O₂ all the time.']],a:'resp',
+   q:{t:'Why does the oxygen do that?',o:[['resp','The plants still do cellular respiration, using O₂ to release energy from sugar.'],['none','Plants don’t use any gases in the dark, so nothing changes.'],['photo','The plants switch to doing photosynthesis faster in the dark, using up oxygen.'],['co2','Plants breathe in CO₂ and breathe out O₂ all the time.']],a:'resp',
      mis:{none:'Plants never stop living, so they never stop respiring. They use O₂ in the dark.',photo:'Photosynthesis needs light energy. In the dark it stops completely.',co2:'That’s only true while light powers photosynthesis. In the dark, plants take in O₂ and give off CO₂, just like animals.'}},
    story:'The jar is locked in a dark closet for a whole day. What happens to the oxygen?',
    clue:'Plants are alive, and every living cell needs energy all the time. How do cells get energy from sugar?',fact:'Plants respire around the clock. In daylight their photosynthesis is faster, so they give off more O₂ than they use.'},
   {name:'Running low',days:1,o2:30,co2:18,g:6,fix:{plants:3,snails:0,hours:24,bright:3},shapes:['up','upflat','updown','down'],
-   q:{t:'Why does the graph look like that?',o:[['co2','The CO₂ ran out, so photosynthesis had nothing to build sugar from.'],['tired','The plants got tired of making oxygen.'],['full','The jar was full of oxygen, so no more fit.'],['water','The plants ran out of sunlight.']],a:'co2',
+   q:{t:'Why does the graph look like that?',o:[['co2','The CO₂ ran out, so photosynthesis had nothing to build sugar from.'],['tired','The plants got tired after many hours and slowed down making oxygen.'],['full','The jar filled up with oxygen, so there was no room for any more.'],['water','The plants ran out of light energy from the lamp after a while.']],a:'co2',
      mis:{tired:'Plants don’t get tired; a reaction stops when an ingredient runs out.',full:'Gases don’t fill up like that. Something the plant needed ran out.',water:'The lamp was on all 24 hours. Check the CO₂ gauge.'}},
    story:'Three plants, a bright lamp all day, and a jar with very little CO₂. Predict the oxygen.',
    clue:'Photosynthesis needs CO₂, water and light. Which one is in short supply in this jar?',fact:'Greenhouse farmers often pump extra CO₂ into their greenhouses because it makes plants grow faster.'},
@@ -85,7 +85,7 @@ const SF_LEVELS=[
    intro:'Now there’s a **snail**. Snails breathe O₂ and give off CO₂ every hour. They eat the plant’s sugar.',
    clue:'More plants and more light hours both make more oxygen and sugar. Night is the dangerous part.',fact:'In a sealed bottle garden, plants and animals can trade O₂ and CO₂ for years. One bottle garden in England was sealed in 1972 and still thrives.'},
   {name:'Night shift',days:1,o2:60,co2:60,g:20,fix:{plants:2,snails:1,hours:12,bright:2},shapes:['up','updown','down','downup'],
-   q:{t:'What happens at night?',o:[['both','The plants and the snail all respire, using O₂ and releasing CO₂.'],['snail','Only the snail uses O₂; plants switch off at night.'],['plants','The plants make O₂ from the snail’s CO₂ all night.'],['nothing','Nothing; gases only change in daylight.']],a:'both',
+   q:{t:'What happens at night?',o:[['both','The plants and the snail all respire, using O₂ and releasing CO₂.'],['snail','Only the snail uses O₂; plants switch off at night.'],['plants','The plants make O₂ from the snail’s CO₂ all night.'],['nothing','Nothing changes, because gases in the jar only change in daylight.']],a:'both',
      mis:{snail:'Plants are alive at night too. They keep respiring and using O₂.',plants:'Making O₂ is photosynthesis, which needs light.',nothing:'Respiration never stops, so O₂ keeps dropping at night.'}},
    story:'Two plants and a snail share a jar. The lamp is on for 12 hours. Predict the day.',
    clue:'Day: photosynthesis is faster than all the respiration. Night: only respiration is left.',fact:'In a pond, oxygen is highest in the late afternoon and lowest just before sunrise, for exactly this reason.'},
@@ -93,7 +93,7 @@ const SF_LEVELS=[
    story:'Two snails live here. Pick plants and lamp hours so the oxygen ends the day where it started: a balanced jar.',
    clue:'Balanced means all the O₂ made by photosynthesis in the day is used by respiration over the whole day.',fact:'Earth works like a giant jar: photosynthesis and respiration keep the air about 21% oxygen.'},
   {name:'Where did it come from?',days:1,o2:30,co2:60,g:4,fix:{plants:2,snails:0,hours:16,bright:3},goal:{grow:4},shapes:['up','updown','down','flat'],
-   q:{t:'The plant gained mass. Where did most of its new carbon atoms come from?',o:[['air','The air: CO₂ molecules'],['soil','The soil'],['water','The water'],['light','The light energy']],a:'air',
+   q:{t:'The plant gained mass. Where did most of its new carbon atoms come from?',o:[['air','The air: CO₂ molecules'],['soil','The soil, through the roots'],['water','The water the roots took in'],['light','The light energy']],a:'air',
      mis:{soil:'The jar has no carbon going in from the soil. Watch the carbon ledger: carbon moves from the air into the plant.',water:'Water (H₂O) has no carbon atoms at all. It gives hydrogen and the O₂ that is released.',light:'Light is energy, not matter. It powers the reaction but adds no atoms.'}},
    story:'A plant grows in a sealed jar. Watch the carbon ledger and track the atoms.',
    intro:'The **carbon ledger** counts every carbon atom in the jar: in the air as CO₂, or inside the plant as sugar and body.',
@@ -191,7 +191,7 @@ function sfSide(G){
   if(Gl.nogrowBelow)goals.push('Plants must not shrink');
   if(Gl.stable!=null)goals.push(`O₂ ends within ${Gl.stable} of where it started (${L.o2})`);
   if(!goals.length)goals.push('Predict what happens, then run it');
-  const shp=h('div',{class:'sfshapes',role:'group','aria-label':'Predict the oxygen graph'},...L.shapes.map(k=>{const [n,v]=SF_SHAPES[k],on=S.pred===k,mk=S.mark&&S.mark.shape;
+  const shp=h('div',{class:'sfshapes',role:'group','aria-label':'Predict the oxygen graph'},...ngMix(L.shapes).map(k=>{const [n,v]=SF_SHAPES[k],on=S.pred===k,mk=S.mark&&S.mark.shape;
     return h('button',{type:'button',class:'sfsh'+(on?' on':'')+(mk&&on?' '+(mk===k?'ok':'no'):'')+(mk&&!on&&mk===k&&S.reveal?' ok':''),disabled:lock,'aria-pressed':on?'true':'false',onclick:()=>{S.pred=k;S.mark=null;S.msg=null;ngRender();}},
       svgEl(`<svg viewBox="0 0 60 30" width="60" height="30" aria-hidden="true"><path d="M2 28H58M2 2V28" stroke="#b6c3da" stroke-width="1.5"/><polyline points="${v.map((y,i)=>`${4+i*10.4},${27-y*24}`).join(' ')}" fill="none" stroke="#2f9be0" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>`),h('small',null,n));}));
   const q=L.q?h('div',{class:'sfq'},h('b',null,L.q.t),ngChoices(S.qo.map(([v,t])=>[v,t]),S.ans,v=>{S.ans=v;S.mark=null;S.msg=null;ngRender();},{cls:'col',locked:lock,label:L.q.t,mark:S.mark&&S.mark.q?{[S.ans]:S.mark.q==='ok'?'ok':'no'}:null})):null;
@@ -258,7 +258,7 @@ ngDef({key:'sunfac',name:'Sun Factory',ic:'leaf',std:'MS-LS1-6 · LS1-7',subj:'l
   hud(G){return {label:'Mistakes',val:G.miss,target:'3 ★ = prediction and goals right on the first run'};},
   render(G,main,side){
     ngRC(main,sfMain(G));ngRC(side,...sfSide(G));
-    const S=G.st;if(!S.msg&&!S.busy&&!G.done)ngSay(!S.pred?'Set the controls, then predict: what will the oxygen line do?':(G.L.q&&!S.ans)?'Now answer the why-question.':'Ready? Press **Run** and watch the jar.');
+    const S=G.st;if(!S.msg&&!S.busy&&!G.done){if(!S.pred)ngSay('**Step 1:** Set the controls. **Step 2:** Tap the graph shape you predict for the O₂ line.',null,'.sfshapes');else if(G.L.q&&!S.ans)ngSay('**Step 3:** Answer the why-question below the graphs.',null,'.sfq');else ngSay('**Step 4:** Press **Run** and watch the jar, the graph and the carbon ledger.',null,'#ngSide .btn.good');}
   },
   hints(G){const L=G.L,s=L.sol;
     return [L.clue,'In light: photosynthesis (CO₂ + H₂O → sugar + O₂) and respiration both happen. In the dark: only respiration (sugar + O₂ → CO₂ + H₂O). Every plant and snail respires all the time.',

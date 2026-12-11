@@ -88,7 +88,7 @@ const GV_LEVELS=[
    clue:'Read the diameter compared with Earth. 2 means twice as wide as Earth; 0.5 means half as wide.',fact:'About 1,300 Earths could fit inside Jupiter, and about 1.3 million Earths could fit inside the Sun.'},
   {kind:'calc',name:'Pocket solar system',
    rounds:[{t:'The Sun (1,392,000 km wide) is shrunk to a ball **1 meter** wide. How wide is Earth (12,742 km)?',o:[['a','About 1 cm (a peppercorn)'],['b','About 10 cm (an orange)'],['c','About 1 mm (a grain of sand)'],['d','About 50 cm (a beach ball)']],a:'a',why:'12,742 ÷ 1,392,000 ≈ 0.009. 0.009 × 1 m ≈ 0.9 cm, about a peppercorn.'},
-     {t:'At that scale, how far from the Sun ball is Earth (150,000,000 km away)?',o:[['a','About 108 meters (a football field)'],['b','About 1 meter'],['c','About 10 kilometers'],['d','About 11 meters (a classroom)']],a:'a',why:'150,000,000 ÷ 1,392,000 ≈ 108. So Earth is about 108 Sun-widths away: 108 meters.'},
+     {t:'At that scale, how far from the Sun ball is Earth (150,000,000 km away)?',o:[['a','About 108 meters (a football field)'],['b','About 1 meter (right next to it)'],['c','About 10 kilometers (across a city)'],['d','About 11 meters (a classroom)']],a:'a',why:'150,000,000 ÷ 1,392,000 ≈ 108. So Earth is about 108 Sun-widths away: 108 meters.'},
      {t:'Jupiter is 5.2 times farther from the Sun than Earth. How far away is it in the model?',o:[['a','About 560 meters'],['b','About 108 meters'],['c','About 52 meters'],['d','About 5 kilometers']],a:'a',why:'5.2 × 108 m ≈ 560 m. Space is mostly empty!'}],
    story:'Build a model of the solar system that fits in your town. Use the data to work out the sizes and distances.',
    clue:'Divide each real size or distance by the Sun’s real width, then multiply by 1 meter.',fact:'In a 1-meter-Sun model, the nearest star would be about 30,000 km away, almost all the way around Earth.'}
@@ -237,6 +237,7 @@ function gvNext(){const S=G.st,L=G.L,n=(L.rounds||[]).length;S.r++;S.opts=null;S
   if(S.r>=n){if(ngT())return ngTDone();G.tries++;ngWin(ngStars(G.miss,0,1),[`All ${n} answered. `,G.miss?`${G.miss} wrong.`:'No mistakes!']);return;}
   if(L.kind==='calc')S.qo=L.rounds[S.r].o.map(x=>x).sort(()=>Math.random()-.5);ngRender();}
 
+const gvSay=a=>ngSay(a[0],null,a[1]);
 /* ---- side ---- */
 function gvSide(G){
   const S=G.st,L=G.L,lock=S.busy||G.done;const msg=S.msg?h('div',{class:'ppmsg gvmsg '+(S.msg.every(x=>x[0])?'ok':'no')},...S.msg.map(([ok,m])=>h('div',null,ok?'✓ ':'✗ ',...ngRich(m)))):null;
@@ -287,7 +288,7 @@ ngDef({key:'gravity',name:'Gravity & Scale',ic:'orbit',std:'MS-PS2-4 · ESS1-2 �
     ngRC(main,L.kind==='sling'?gvSlingSvg(G):L.kind==='orbit'?gvOrbitSvg(G):L.kind==='scale'?gvScaleSvg(G):L.kind==='size'?gvSizeSvg(G):
       h('div',{class:'gvcalc'},gvCalcSvg(S)));
     ngRC(side,...gvSide(G));
-    if(!S.msg&&!S.busy&&!G.done)ngSay(L.kind==='sling'?(Object.keys(S.place).length?'Predict, then launch. Watch the red arrows: that is gravity pulling the probe.':'Tap a glowing spot, then choose a planet to put there.'):L.kind==='orbit'?'Pick a speed and predict. Too slow falls in, too fast escapes.':L.kind==='scale'?'Use the table. Drag each planet to its distance in AU.':L.kind==='size'?'Compare with Earth on the left. Which circle is the right size?':'Use the data table. Divide by the Sun’s width.');
+    if(!S.msg&&!S.busy&&!G.done)gvSay(L.kind==='sling'?(!Object.keys(S.place).length?(S.sel==null?['**Step 1:** On the space map, tap a glowing numbered spot.','#ngMain .gvsvg']:['**Step 2:** Now pick a planet to put on that spot.','.gvinv']):!S.pred?['**Step 3:** Predict what the probe will do.','#ngSide .ngch']:['**Step 4:** Press **Launch probe**. The red arrows show gravity pulling.','#ngSide .btn.good']):L.kind==='orbit'?(!S.pred?['**Step 1:** Slide to pick a launch speed, then predict what will happen.','.gvspd']:['**Step 2:** Press **Launch** and watch.','#ngSide .btn.good']):L.kind==='scale'?['Use the **table** to work out each distance in AU, then drag each planet onto the line.','#ngMain .gvsvg']:L.kind==='size'?(S.pick==null?['Compare each circle with **Earth** on the left. Tap the one that is the right size.','#ngMain .gvsvg']:['Press **Check**.','#ngSide .btn.good']):(!S.ans?['Use the **data table** on the right. Divide by the Sun’s width, then tap your answer.','#ngSide .sfq']:['Press **Check**.','#ngSide .btn.good']));
   },
   hints(G){const L=G.L;
     const big=L.kind==='sling'?(L.sol?'One answer: '+Object.entries(L.sol).map(([k,t])=>`**${GV_B[t].n}** on spot ${+k+1}`).join(', ')+'. It will **hit the ring**.':''):

@@ -441,7 +441,7 @@ ngDef({key:'strata',name:'Deep Time',ic:'layers',std:'MS-ESS1-4 · LS4-1',subj:'
     if(main.children[0]!==S.el||main.children.length!==1)ngRC(main,S.el);
     ngRC(side,h('div',{class:'dtside'},...dtSide(G)));
     if(S.phase==='plan'){const left=S.slots.filter(x=>!x).length;
-      ngSay(left?(ngT()?`Drag every card into the timeline, oldest at the bottom. ${left} left.`:`Drag the cards into the timeline, **oldest at the bottom**. Point at a card to light it up in the cliff. ${left} left.`)
+      ngSay(left?(ngT()?`Drag every card into the timeline, oldest at the bottom. ${left} left.`:`Drag each event card into the **timeline**, **oldest at the bottom**. Point at a card to light it up in the cliff. **${left} left.**`)
         :(ngT()?'All placed. Press **Turn in my timeline**.':'All placed! Press **Build the cliff** to play your history.'));}
   },
   hints(G){const L=G.L,e=L.ev,t=x=>dtCardTxt(L,x)[0];

@@ -62,6 +62,10 @@ function ngChoices(opts,value,onPick,o){
   }));
 }
 
+/* answer choices in a random order, fixed for the rest of this level attempt (no position patterns) */
+const NG_MIX=new Map();
+function ngMix(a){if(!Array.isArray(a))return a;if(!NG_MIX.has(a))NG_MIX.set(a,a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]));return NG_MIX.get(a);}
+
 /* ---- registry ---- */
 const NGS={},NG_ORDER=[];
 function ngDef(d){
@@ -74,7 +78,24 @@ function ngDef(d){
 /* ---- level runtime ---- */
 let G=null,NGK=null;
 const ngD=()=>NGS[G.key];
-function ngSay(t,kind){if(kind&&ngT())return;const c=$('ngCoach');c.className='coach'+(kind?' '+kind:'');c.replaceChildren(h('span',{class:'ci'},I('bulb')),h('span',null,...ngRich(t)));}
+/* the coach bar: one clear direction at a time. at = CSS selector (inside the game screen) of the place
+   to look; the coach then shows a LEFT / RIGHT / BELOW tag and an animated hand points there when the
+   direction is new. Feedback uses kind 'alert' (red) or 'go' (green). */
+function ngSay(t,kind,at){if(kind&&ngT())return;Guide.coach($('ngCoach'),t,kind,at?(typeof at==='string'?'#s-ng '+at:at):null,$('s-ng').querySelector('.ngcard'));}
+/* level briefing: what to do, step by step, before the level starts */
+function ngBrief(force){
+  if(!G||ngT())return;const d=ngD(),L=G.L,k='tt_brief_'+G.key;let seen=false;try{seen=!!localStorage.getItem(k);}catch(e){}
+  if(!force&&seen&&!L.intro)return;try{localStorage.setItem(k,'1');}catch(e){}
+  const old=document.querySelector('.ngbrief');if(old)old.remove();
+  const go=h('button',{type:'button',class:'btn good big',onclick:()=>{ov.remove();Guide.reset($('ngCoach'));ngRender();}},force?'Back to the level':'Start the level ▶');
+  const ov=h('div',{class:'ngbrief',role:'dialog','aria-modal':'true','aria-label':'How to play '+d.name},
+    h('div',{class:'nbcard'},h('h2',null,d.name+': '+L.name),h('p',{class:'nbsub'},...ngRich(L.story||d.short||'')),
+      L.intro?h('div',{class:'nbtip'},I('bulb'),' ',h('b',null,'New in this level: '),...ngRich(L.intro)):null,
+      h('div',{class:'osl'},'How to play'),h('ol',null,...d.how.map(t=>h('li',null,h('span',null,...ngRich(t))))),
+      h('div',{class:'nbgo'},go)));
+  ov.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();go.click();}});
+  document.body.append(ov);setTimeout(()=>go.focus(),30);
+}
 function ngSetup(key){
   const d=NGS[key];if(!d)return;
   if(gameLocked(key)){goMenu();return;}
@@ -91,7 +112,7 @@ function ngStart(key,i){
   if(gameLocked(key)){goMenu();return;}
   if(!ngT()&&freeLvLocked(key,i)){ngSetup(key);return;}
   if(!ngT()&&freeMode()&&!(G&&G.key===key&&G.i===i)&&!ngStart.ok){freePlay(key).then(ok=>{if(!ok)return ngSetup(key);ngStart.ok=1;try{ngStart(key,i);}finally{ngStart.ok=0;}});return;}
-  const keep=G&&G.key===key&&G.i===i?G.rec:0;
+  const keep=G&&G.key===key&&G.i===i?G.rec:0;NG_MIX.clear();
   G={key,i,L:d.levels[i],hint:0,rec:keep,tries:0,miss:0,done:false,detail:{},t:{n:0,right:0}};
   show('s-ng');scGame=key;$('s-ng').classList.toggle('testing',ngT());
   const r=$('ngResult');r.hidden=true;r.classList.remove('sciwait');
@@ -99,10 +120,13 @@ function ngStart(key,i){
   $('s-ng').dataset.g=key;
   $('ngLvl').textContent=i+1;$('ngLvlN').textContent=d.n;
   $('ngName').textContent=G.L.name;$('ngStory').replaceChildren(...ngRich(G.L.story||''));
-  $('ngIntro').hidden=!G.L.intro;$('ngIntro').replaceChildren(...(G.L.intro?[I('bulb'),' ',...ngRich(G.L.intro)]:[]));
+  $('ngIntro').hidden=true;Guide.reset($('ngCoach'));
+  if(!$('ngHowBtn')){const b=h('button',{type:'button',class:'btn ghost sm',id:'ngHowBtn',onclick:()=>ngBrief(true)},I('play'),' How to play');$('ngHint').before(b);}
+  $('ngHowBtn').hidden=ngT();
   $('ngGrid').className='ngrid'+(d.wide?' wide':'');
   d.start(G);
   ngRender();
+  ngBrief(false);
 }
 function ngRender(){
   if(!G)return;const d=ngD();

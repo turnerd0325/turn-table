@@ -523,7 +523,7 @@ ngDef({key:'waves',name:'Wave Tuner',ic:'wave',std:'MS-PS4-1',subj:'phys',cap3:t
       ngRC(main,h('div',{class:'wvwrap'},b),h('div',{class:'fgkey'},S.el.lanes?'Tap a wave (or press Tab, then Enter).':S.el.R.t==='pred'?'Drag the gold marker on the energy meter.':'Each small square is 1 cm. Gold knobs: drag them, or tap one and use the arrow keys.'));}
     else wvStatic(G);
     ngRC(side,...wvSide(G));
-    if(!S.msg&&!S.okNow&&!S.busy)ngSay(S.touched?wvLive(G):S.el.R.t==='pick'?'Look at the wave heights, then tap one.':'Drag the gold knobs to tune your wave.');
+    if(!S.msg&&!S.okNow&&!S.busy)ngSay(S.touched?wvLive(G):S.el.R.t==='pick'?'Look at the wave heights, then tap one.':'**Drag the gold knobs** on the wave to tune it until it matches the target.',null,S.touched?null:'#ngMain');
   },
   hints(G){const L=G.L,R=L.rounds[G.st.r]||L.rounds[0];
     const big=R.t==='tune'||R.t==='meas'?(R.t==='meas'&&R.ask==='A'?`The amplitude is ${R.A} cm.`:R.t==='meas'&&R.ask==='L'?`The wavelength is ${R.lam} cm.`:`Amplitude ${R.A} cm, wavelength ${R.lam} cm.`)

@@ -64,7 +64,7 @@ const MR={make:(th,o)=>Object.assign({t:'make',th},o||{}),time:(from,days,th)=>(
 const MWL=(name,story,rounds,o)=>Object.assign({name,story,rounds,board:'orbit'},o);
 const MW_LEVELS=[
   MWL('Four Key Phases','Sunlight always lights up half of the Moon. How much of that lit half can we see from Earth?',[MR.make(180),MR.make(0),MR.make(90),MR.make(270),
-      MR.mc('Why do we only see part of the Moon on some nights?',[['part','Half the Moon is always lit, but only part of that lit half faces Earth.'],['shadow','Earth’s shadow covers part of the Moon.'],['cloud','Clouds in space block part of the Moon.']],'part','The Sun always lights half of the Moon. As the Moon goes around Earth, we see more or less of that lit half. Earth’s shadow only touches the Moon during a lunar eclipse.',{pic:135})],{
+      MR.mc('Why do we only see part of the Moon on some nights?',[['part','Half the Moon is always lit, but only part of that lit half faces Earth.'],['shadow','Earth’s shadow falls across part of the Moon and hides the rest of it.'],['cloud','Clouds of dust out in space drift in front of part of the Moon each night.']],'part','The Sun always lights half of the Moon. As the Moon goes around Earth, we see more or less of that lit half. Earth’s shadow only touches the Moon during a lunar eclipse.',{pic:135})],{
     live:'name',
     intro:'Sunlight comes from the **right**. **Drag the Moon** around its orbit and watch the view from Earth. The glowing blue edge shows the half of the Moon that faces Earth.',
     fact:'The Moon makes no light of its own. Half of it is always lit by the Sun. The phases are how much of that lit half we can see from Earth.',
@@ -74,30 +74,30 @@ const MW_LEVELS=[
     fact:'From New York, a waxing moon is lit on the right side and a waning moon is lit on the left side.',
     clue:'Is the Moon on its way from new moon to full (waxing) or from full back to new (waning)? The Moon moves counterclockwise.'}),
   MWL('Place the Moon','Now add time. The Moon takes about 29.5 days to go all the way around.',[MR.time(180,7,270),MR.time(0,7,90),MR.time(90,15,270),
-      MR.mc('A full moon turned into a third quarter moon in one week. Why?',[['orbit','The Moon moved a quarter of the way around Earth, so less of its lit half faces us.'],['shadow','Earth’s shadow moved over half of the Moon.'],['sun','The Sun lit up less of the Moon that week.']],'orbit','In one week the Moon travels about a quarter of its orbit. The Sun still lights half of it, but now only half of that lit half faces Earth.',{pic:270})],{
+      MR.mc('A full moon turned into a third quarter moon in one week. Why?',[['orbit','The Moon moved a quarter of the way around Earth, so less of its lit half faces us.'],['shadow','Earth’s shadow slid over half of the Moon as the week went on, darkening it.'],['sun','The Sun shone more weakly that week, so it lit up less of the Moon’s surface.']],'orbit','In one week the Moon travels about a quarter of its orbit. The Sun still lights half of it, but now only half of that lit half faces Earth.',{pic:270})],{
     fact:'It takes about 29.5 days for the Moon to go through all its phases. That is where the idea of a "month" comes from.',
     clue:'One week is about a quarter of the Moon’s trip (29.5 days for the whole orbit). The Moon moves counterclockwise.'}),
   MWL('Moon Clock','The Moon’s position also tells you WHEN it is in the sky, and WHERE you stand changes how it looks.',[
-      MR.mc('A full moon rises in the east at about what time?',[['sunset','Sunset (about 6 pm)'],['noon','Noon'],['sunrise','Sunrise (about 6 am)']],'sunset','A full moon is opposite the Sun, so it rises as the Sun sets and is up all night.',{pic:180}),
+      MR.mc('A full moon rises in the east at about what time?',[['sunset','Sunset (about 6 pm)'],['noon','Noon (about 12 pm)'],['sunrise','Sunrise (about 6 am)']],'sunset','A full moon is opposite the Sun, so it rises as the Sun sets and is up all night.',{pic:180}),
       MR.make(45,{aus:true}),
       MR.mc('From Australia, which side of a waxing crescent is lit?',[['left','The left side'],['right','The right side'],['bottom','Only the bottom']],'left','People in Australia see the Moon “upside down” compared with New York, so a waxing crescent is lit on the left there. It is still the same phase.',{pic:45,aus:true}),
       MR.make(90,{cover:true}),
-      MR.mc('Why do we always see the same side of the Moon?',[['spin','The Moon spins once in the same time it takes to orbit Earth.'],['nospin','The Moon does not spin at all.'],['dark','The other side is always in darkness.']],'spin','The Moon rotates once for every orbit, so the same side always faces Earth. The “far side” still gets sunlight!')],{
+      MR.mc('Why do we always see the same side of the Moon?',[['spin','The Moon spins once in the same time it takes to orbit Earth.'],['nospin','The Moon does not spin at all, so the same side always points our way.'],['dark','The far side is always in darkness, so we can never see it.']],'spin','The Moon rotates once for every orbit, so the same side always faces Earth. The “far side” still gets sunlight!')],{
     fact:'The far side of the Moon is not dark. It gets just as much sunlight as the near side; we just never see it from Earth.',
     clue:'Full moon means the Moon is on the opposite side of Earth from the Sun.'}),
   MWL('Eclipse Maker','Sometimes the Sun, Earth and Moon line up exactly.',[MR.ecl('solar'),MR.ecl('lunar'),
       MR.mc('A lunar eclipse can only happen during which phase?',[['full','Full moon'],['new','New moon'],['quarter','First quarter']],'full','In a lunar eclipse, Earth is between the Sun and Moon, which is the full moon position.',{pic:180}),
-      MR.mc('In a solar eclipse, what blocks the sunlight?',[['moon','The Moon blocks the Sun from part of Earth.'],['earth','Earth’s shadow covers the Sun.'],['cloud','Clouds cover the Sun.']],'moon','In a solar eclipse, the Moon passes between the Sun and Earth, and its shadow falls on Earth.',{pic:0})],{
+      MR.mc('In a solar eclipse, what blocks the sunlight?',[['moon','The Moon blocks the Sun from part of Earth.'],['earth','Earth’s shadow stretches out into space and covers the Sun.'],['cloud','Thick clouds cover the Sun so its light can’t reach the ground.']],'moon','In a solar eclipse, the Moon passes between the Sun and Earth, and its shadow falls on Earth.',{pic:0})],{
     fact:'A total solar eclipse crossed New York State on April 8, 2024. The next one visible from New York will not happen until 2079.',
     clue:'Solar eclipse: the Moon blocks the Sun. Lunar eclipse: Earth’s shadow falls on the Moon.'}),
   MWL('Not Every Month','There is a new moon every month. So why are solar eclipses rare?',[MR.tilt(),MR.node(),
-      MR.mc('Why is there not a solar eclipse at every new moon?',[['tilt','The Moon’s orbit is tilted, so it usually passes above or below the Sun.'],['far','The Moon is too far away most months.'],['small','The Moon is too small to block the Sun.']],'tilt','The Moon’s orbit is tilted about 5 degrees, so at most new moons its shadow misses Earth.')],{
+      MR.mc('Why is there not a solar eclipse at every new moon?',[['tilt','The Moon’s orbit is tilted, so it usually passes above or below the Sun.'],['far','Most months the Moon drifts too far from Earth to block any sunlight.'],['small','The Moon is far too small to ever block the whole Sun, so it only does it rarely.']],'tilt','The Moon’s orbit is tilted about 5 degrees, so at most new moons its shadow misses Earth.')],{
     board:'node',
     intro:'Left: Earth going around the Sun, seen from above. Right: a **side view** of the new moon. The yellow dashed line points straight from Earth to the Sun.',
     fact:'The Moon’s orbit is tilted about 5° from Earth’s orbit. Eclipses only happen when a new or full moon lines up with the place where the two orbits cross.',
     clue:'For an eclipse, the Moon must sit right ON the line between Earth and the Sun.'}),
   MWL('Summer in New York','Earth’s axis is tilted, and it always points the same way in space.',[MR.season('Drag Earth to where it is when New York has summer.','jun','In June, the Northern Hemisphere tilts toward the Sun. Sunlight hits it more directly and days are longer.','N'),
-      MR.mc('Why is it warmer in summer?',[['tilt','Our half of Earth is tilted toward the Sun: more direct light and longer days.'],['close','Earth is closer to the Sun in summer.'],['spin','Earth spins faster in summer.']],'tilt','Seasons are caused by the tilt, not distance. Direct sunlight is more concentrated, and longer days give more hours of heating.')],{
+      MR.mc('Why is it warmer in summer?',[['tilt','Our half of Earth is tilted toward the Sun: more direct light and longer days.'],['close','Earth moves closer to the Sun in summer, so the sunlight is stronger.'],['spin','Earth spins faster in summer, so we face the Sun more often each day.']],'tilt','Seasons are caused by the tilt, not distance. Direct sunlight is more concentrated, and longer days give more hours of heating.')],{
     board:'season',
     intro:'Left: Earth going around the Sun. The white line is Earth’s **axis**, and **N** is the North Pole. Right: Earth up close, with sunlight coming from the right.',
     fact:'Earth’s axis is tilted about 23.5°. As Earth orbits the Sun, first the Northern and then the Southern Hemisphere leans toward the Sun.',
@@ -110,7 +110,7 @@ const MW_LEVELS=[
     clue:'Australia is in the bottom half of Earth. Find where the SOUTH Pole leans toward the Sun.'}),
   MWL('Closest in January','Earth’s orbit is almost a circle, but not quite.',[
       MR.mc('Earth is closest to the Sun in early January. What season is it in New York then?',[['winter','Winter'],['summer','Summer'],['spring','Spring']],'winter','It is winter in New York in January, even though Earth is closest to the Sun. Distance is not what causes seasons.',{pic:180}),
-      MR.mc('So what really causes the seasons?',[['tilt','The tilt of Earth’s axis as Earth orbits the Sun'],['dist','How close Earth is to the Sun'],['moon','The phases of the Moon']],'tilt','Earth’s tilt changes how directly sunlight hits each hemisphere and how long the days are.',{pic:180}),
+      MR.mc('So what really causes the seasons?',[['tilt','The tilt of Earth’s axis as Earth orbits the Sun'],['dist','How close Earth gets to the Sun during different months'],['moon','The phases of the Moon changing over the year']],'tilt','Earth’s tilt changes how directly sunlight hits each hemisphere and how long the days are.',{pic:180}),
       MR.season('Drag Earth to where it is when New York has winter.','dec','In December, the Northern Hemisphere tilts away from the Sun. Light is spread out and days are short.','W'),
       MR.make(315,{cover:true})],{
     board:'season',
@@ -546,7 +546,7 @@ function mwSide(G){
   if(!R||S.finished)return [prog,h('div',{class:'ppdone'},'✓ All rounds done!')];
   const kids=[prog];const lock=G.done||S.okNow;
   if(R.t==='mc'){
-    kids.push(h('p',{class:'ppq'},R.q),h('div',{class:'ppmc'},...R.opts.map(([v,t])=>h('button',{type:'button',class:'ngc wide'+(S.pick===v?' on':'')+(S.bad.includes(v)?' no':'')+(S.okNow&&v===R.ans?' ok':''),disabled:lock||S.bad.includes(v),onclick:()=>{S.pick=v;mwCheckMC();}},t))));
+    kids.push(h('p',{class:'ppq'},R.q),h('div',{class:'ppmc'},...ngMix(R.opts).map(([v,t])=>h('button',{type:'button',class:'ngc wide'+(S.pick===v?' on':'')+(S.bad.includes(v)?' no':'')+(S.okNow&&v===R.ans?' ok':''),disabled:lock||S.bad.includes(v),onclick:()=>{S.pick=v;mwCheckMC();}},t))));
   } else {
     kids.push(mwTask(G,R));
     if(!S.okNow)kids.push(ngBtn([I('check'),' Lock it in'],mwLock,'good mwlock',{style:'width:100%;font-size:18px',disabled:G.done}));
@@ -572,9 +572,9 @@ ngDef({key:'moon',name:'Moonwatch',ic:'moon',std:'MS-ESS1-1',subj:'earth',cap3:t
     ngRC(side,...mwSide(G));
     mwSync(G);
     if(!S.msg&&R&&!S.finished){
-      const t=R.t==='mc'?'Use the model to explain. Tap the best answer.':R.t==='tilt'?'Drag the orange handle to tilt the Moon’s orbit. Watch where the shadow goes.':R.t==='node'?'Drag Earth around the Sun, month by month. Watch the side view.':R.t==='season'?'Drag Earth around the Sun. Watch how the sunlight hits Earth.':
-        mwCover(R)&&!S.reveal?'It is cloudy! Use the model: where must the Moon be? Then lock it in.':R.t==='time'?'The Moon moves counterclockwise. How far does it go in that time?':R.t==='ecl'?'Line up the Sun, Earth and Moon.':'Drag the Moon. Picture yourself on Earth looking at it.';
-      ngSay(t);}
+      const t=R.t==='mc'?'Use the model on the left to explain. Then tap the best answer on the right.':R.t==='tilt'?'Drag the orange handle to tilt the Moon’s orbit. Watch where the shadow goes.':R.t==='node'?'Drag Earth around the Sun, month by month. Watch the side view.':R.t==='season'?'Drag Earth around the Sun. Watch how the sunlight hits Earth.':
+        mwCover(R)&&!S.reveal?'It is cloudy! Use the model: where must the Moon be? Then lock it in.':R.t==='time'?'The Moon moves counterclockwise. How far does it go in that time?':R.t==='ecl'?'Line up the Sun, Earth and Moon.':'**Drag the Moon** around its orbit in the model on the left. The view from Earth changes as you go. Then press **Lock it in**.';
+      ngSay(t,null,R.t==='mc'?'#ngSide .ppmc':'#ngMain');}
   },
   hints(G){const L=G.L,R=L.rounds[G.st.r]||L.rounds[0];
     return [L.clue,'Half of the Moon is always lit (the side facing the Sun, on the right). New moon: lit side faces away from Earth. Full moon: lit side faces Earth. Waxing = top half of the orbit, waning = bottom half.',

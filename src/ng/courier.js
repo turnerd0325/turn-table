@@ -129,7 +129,7 @@ ngDef({key:'courier',name:'Space Courier',ic:'rocket',std:'MS-PS2-2',subj:'phys'
       S.msg?h('div',{class:'ppmsg '+S.msg[0]},S.msg[1]):null,
       ngBtn([I('rocket'),' Launch!'],scLaunch,'good',{style:'width:100%;font-size:19px',disabled:S.running||G.done}),
       ngBtn('Clear plan',()=>{S.plan=Array(L.T).fill('c');scReset(S);ngRender();},'ghost sm',{style:'width:100%',disabled:S.running||G.done}));
-    if(!S.running&&!S.msg)ngSay('Plan the whole trip, then launch. Remember: with no push, the pod keeps its speed.');
+    if(!S.running&&!S.msg)ngSay('Plan every second of the trip in the **flight plan**, then launch. With no push, the pod keeps its speed.',null,'.scplan');
   },
   hints(G){const L=G.L,b=scSolve(L);return [L.clue,'Each second: first the thruster changes the speed, then the pod moves by its speed. A coast keeps the same speed. You must end with speed 0 exactly in the docking ring.',
     b?'One plan that works: '+b.p.map((k,i)=>`${i+1}s ${SC_TOOLS.find(x=>x[0]===k)[2]}`).join(', ')+'.':''];}
