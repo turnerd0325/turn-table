@@ -18,6 +18,31 @@
   /* ------------------------------------------------------------------ content */
   var CHANGELOG = [
     {
+      id: '2026-12-09', date: '2026-12-09', title: 'Five new games, plus fixes',
+      games: [
+        { name: 'Water’s Journey', where: 'Earth & Space menu', alignment: 'MS-ESS2-4: the water cycle, driven by energy from the Sun and by gravity.',
+          purpose: 'Students plan one water drop’s whole trip through the water cycle (evaporate, condense, wind, rain, snow, melt, sublimate, transpire, flow downhill, soak in) across a map of the Atlantic, the Hudson Valley and the Adirondacks, and tag what powers every move: the Sun, gravity or cooling. Temperatures matter: below 0 °C clouds drop snow and ice can’t melt.',
+          how: ['Students tap process cards to build the trip in order.', 'Under each card they tag what powers it: Sun, gravity or cooling.', 'They press Run the trip. An impossible move stops the drop and explains why. A perfect trip on the first run earns 3 stars.'] },
+        { name: 'Earth Engine', where: 'Earth & Space menu', alignment: 'MS-ESS2-1 (the rock cycle and the energy that drives it) and MS-ESS2-2 (processes acting over very different time scales).',
+          purpose: 'Students fill rock orders by routing a sample through the rock cycle: weathering and erosion, settling, compaction, burial, heat and pressure, melting, cooling, eruption and uplift. Later orders only describe the rock (crystal size, layers, bands, glassy), so students must identify it from its texture. Deep Time levels add geologic time limits.',
+          how: ['Students read the order, then tap cards to build the route.', 'They tag each step’s energy source: the Sun (surface) or Earth’s internal heat.', 'They press Run and watch millions of years go by. Wrong rocks and impossible steps get an explanation.'] },
+        { name: 'Sun Factory', where: 'Life Science menu', alignment: 'MS-LS1-6 (photosynthesis cycles matter and energy) and MS-LS1-7 (food molecules are rearranged in respiration).',
+          purpose: 'Students run a sealed jar of plants and snails. They set the plants, snails, lamp hours and brightness, predict the oxygen graph, then run the day. A carbon ledger shows every carbon atom moving between the air and the plant, so students see atoms rearranged, never created. It targets the big misconceptions: plants respire too, and a plant’s mass comes from the air.',
+          how: ['Students set the controls (gray ones are locked for that level).', 'They pick the shape they predict for the oxygen line and answer the why-question.', 'They press Run and watch the jar, the live graph and the reactions light up. Prediction and goals right on the first run earns 3 stars.'] },
+        { name: 'Siege Lab', where: 'Physics menu', alignment: 'MS-PS2-1 (Newton’s third law in collisions), MS-PS2-2 (mass and motion), MS-PS3-1 (kinetic energy, mass and speed) and MS-PS3-5 (energy transfer).',
+          purpose: 'A catapult on wheels. Students store energy (counterweight and pull-back), pick a pumpkin, stone or iron ball, aim, and predict the landing, the wall result or the recoil before they fire. Energy bars show the stored energy moving into the projectile, force arrows show equal and opposite forces on impact, and the catapult rolls back. The final level flips to defense: choose a wall facing that lowers the force.',
+          how: ['Students set the counterweight, pull-back and projectile, then drag the red aim handle.', 'They predict: drag the blue flag to the landing spot, or choose what the wall or catapult will do.', 'They fire. Each level allows 3 shots; prediction and goal right on the first shot earns 3 stars.'] },
+        { name: 'Gravity & Scale', where: 'Physics menu', alignment: 'MS-PS2-4 (gravity depends on mass and distance), MS-ESS1-2 (gravity and orbits in the solar system) and MS-ESS1-3 (scale properties of solar system objects).',
+          purpose: 'Students place Moons, Earths and Jupiters to bend a space probe’s path through a target, launch satellites into orbit around light and heavy stars, and use real data to build the solar system to scale: an AU distance line, planet sizes, and a 1-meter-Sun model of the solar system that spans a town.',
+          how: ['Slingshot levels: tap a spot, pick a planet, predict, then launch.', 'Orbit levels: choose a launch speed and predict crash, orbit or escape.', 'Scale levels: convert the data in the table and place or choose the answer.'] }
+      ],
+      improvements: [
+        ['The new games are open for your classes', 'All five new games are switched on for your existing classes. To hide one, flip its switch under “Games for your class” on your dashboard. Every new game has a Pre-Test and Post-Test, Science Check questions, and new Live Quiz questions in Class Games.'],
+        ['Case Files scores now save', 'Case Files stars were not reaching your dashboard. That is fixed, and new scores show up in Roster & scores. Rounds played before December 9 may not appear.'],
+        ['Roster & scores: one game at a time', 'A new Game dropdown shows one game level by level, and the student name column stays in place when you scroll sideways.']
+      ]
+    },
+    {
       id: '2026-12-04', date: '2026-12-04', title: 'Clearer sign-in and built-in help',
       improvements: [
         ['Separate Student and Teacher sign-in', 'The first screen now shows a Student Login Area and a Teacher Login side by side, in different colors, so students and teachers land in the right place.'],
