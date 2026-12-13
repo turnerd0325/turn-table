@@ -7,7 +7,7 @@
    Students' answers to warm-up questions are never sent anywhere or saved. */
 (function(){
   'use strict';
-  var BR=null, LIVE_MAX=30, CLASS_MAX=12, GN_MAX=30, NO_CARD={'s-speed':1,'s-diner':1,'s-live':1,'s-join':1};
+  var BR=null, LIVE_MAX=30, CLASS_MAX=12, GN_MAX=29, NO_CARD={'s-speed':1,'s-diner':1,'s-live':1,'s-join':1};
   /* timed games: the card shows on the screen before the clock starts */
   var SETUP_CARD={'s-speed-setup':'speed','s-diner-setup':'diner'};
   function gameList(){try{var g=BR&&BR.games&&BR.games();if(Array.isArray(g))return g;}catch(e){}return [];}
@@ -16,6 +16,53 @@
     var sel=h('select',{class:'tw-sel','aria-label':label},h('option',{value:'',text:first}));
     gameList().forEach(function(g){sel.append(h('option',{value:g[0],text:g[1]}));});
     sel.value=val||'';if(sel.value!==(val||''))sel.value='';return sel;
+  }
+
+  /* "Easier questions" is saved as a reserved entry beside the game challenges (the server keeps those) */
+  var EASY='_easy';
+  function isEasy(t){return !!(t&&t.gn&&t.gn[EASY]);}
+  function gnRows(gn){return Object.keys(gn||{}).filter(function(k){return k!==EASY;}).map(function(k){return {g:k,t:gn[k]};});}
+  /* ready-made twists a teacher can tap, then edit */
+  var IDEAS={
+    speed:['Get your average under 4 seconds per element.','Play 3 rounds and write down your best average.','Beat your own best average time.'],
+    trivia:['Score 25 points or more.','Name 3 elements using only the first hint.','After a miss, find that element on the table and name its group.'],
+    explore:['Click 5 metals and 5 nonmetals. Write one fact about each.','Find one element from Group 1, Group 17 and Group 18.','Find 3 elements you use at home and write where you use them.'],
+    lab:['Score 20 points or more.','Build 5 compounds without using a hint.','Write the formula of one compound and name its atoms.'],
+    atom:['Finish a round without using a hint.','Earn the shell star on 5 atoms.','Draw one atom you built. Label protons, neutrons and electrons.'],
+    balance:['Balance 5 equations without a hint.','Score 20 points or more.','Copy one equation and count the atoms on both sides.'],
+    diner:['Beat your own best score.','Write one dish you made as a chemical equation.','Explain why every atom has to end up on a plate.'],
+    sep:['Earn 3 stars on the first 3 levels.','Name the property each machine used to separate the mixture.','Finish one level by spending as little as you can.'],
+    laser:['Earn 3 stars on levels 1 to 3.','Sketch one solved maze and draw the path of the light.','Explain what a mirror does to light that black material does not.'],
+    blackout:['Earn 3 stars on levels 1 to 3.','Sketch your winning circuit and label each part.','Explain how your circuit keeps lights on when a bulb burns out.'],
+    evidence:['Name a sample using as few tests as you can.','Write the two clues that proved your answer.','Explain how you knew a change was a chemical reaction.'],
+    coaster:['Earn 3 stars with the lowest lift hill that works.','Finish levels 1 to 3.','Write where the cart has the most potential and the most kinetic energy.'],
+    cell:['Build a cell that works on your first run (3 stars).','Finish 3 job orders.','Name one organelle you added and what job it does.'],
+    ripple:['Predict every arrow correctly on one food web.','Finish The Pond and Dry Meadow.','Explain one ripple: what changed first, and what changed next?'],
+    pup:['Fill in a Punnett square with no mistakes.','Finish 3 levels.','Compare your litter to your prediction. Why can they be different?'],
+    drift:['Predict correctly which kind becomes more common.','Finish 3 levels.','Explain why the population changed. Use the word survive.'],
+    moon:['Make all 4 key phases with no mistakes.','Make a solar eclipse and sketch where the Moon is.','Explain what causes summer in New York.'],
+    strata:['Build one cliff correctly on your first try.','Finish Layer Cake through The Fault.','Which layer is oldest? Write how you know.'],
+    pangaea:['Check your map and get it right on the first try.','Finish Two Coasts and Fossil Trail.','Write two pieces of evidence that two continents were once joined.'],
+    weather:['Forecast every city correctly on one map.','Finish 3 levels.','Write the forecast you would read on TV for our town.'],
+    courier:['Stop in the docking ring with speed 0 on 3 levels.','Explain why the pod keeps moving when no thruster is on.','Finish Heavy Cargo and explain how extra mass changed your plan.'],
+    frozen:['Pass a level on your first test (3 stars).','Pass a level while spending as little as you can.','Name your best insulator and explain why it worked.'],
+    fields:['Predict the bend correctly on 3 launches.','Sink the ball on levels 1 to 3.','Turn on field view and sketch the field you see.'],
+    waves:['Finish the Amplitude and Wavelength levels.','Measure one wave. Write its amplitude and wavelength.','Which wave carries more energy? Explain how you know.'],
+    casefile:['Solve Case 1-A without picking a red herring.','Write your claim, evidence and reasoning on paper.','Pick one red herring and explain why it does not matter.'],
+    water:['Match par and earn 3 stars on one trip.','Name one move powered by the Sun and one powered by gravity.','Finish Rain on the farm and Spring melt.'],
+    rocks:['Match par on 3 rock orders.','Name one move powered by the Sun and one by Earth’s heat.','Draw the route your rock took through the rock cycle.'],
+    sunfac:['Predict the oxygen graph correctly before you press Run.','Finish a level with no mistakes (3 stars).','Explain what happens to carbon when the lamp is off.'],
+    siege:['Predict the landing spot before every shot.','Fire a pumpkin and an iron ball. Which flew farther, and why?','Explain why the catapult rolls back when it fires.'],
+    gravity:['Get the probe through the ring on your first launch.','Put a satellite into orbit. Write what speed worked.','Use the data table to name the planet farthest from the Sun.']
+  };
+  var IDEAS_ANY=['Finish 2 levels or rounds.','Beat your own best score.','Write down one thing you learned.'];
+  var NOTE_IDEAS=['Work with a partner: one plays, one explains. Then switch.','Read every hint before you guess again.','Be ready to share one thing you learned at the end of class.','Try your best. Mistakes help you learn.'];
+  function chips(label,list,cur,pick){
+    var box=h('div',{class:'tw-sugg'},h('span',{text:label}));
+    list.forEach(function(t){var b=h('button',{type:'button',text:t,'aria-pressed':String(t===cur)});
+      b.onclick=function(){Array.prototype.forEach.call(box.querySelectorAll('button'),function(x){x.setAttribute('aria-pressed',String(x===b));});pick(t);};box.append(b);});
+    box.mark=function(v){Array.prototype.forEach.call(box.querySelectorAll('button'),function(x){x.setAttribute('aria-pressed',String(x.textContent===v));});};
+    return box;
   }
 
   function h(tag,attrs){
@@ -92,6 +139,19 @@
 .tw-gn{display:grid;gap:8px;margin:8px 0}
 .tw-gnrow{display:grid;grid-template-columns:minmax(150px,220px) 1fr auto;gap:8px;align-items:center;background:#fff;border-radius:12px;padding:8px;box-shadow:0 1px 2px rgba(18,40,59,.08),0 0 0 1px rgba(18,40,59,.06);animation:twIn .2s ease-out both}
 .tw-gnrow input{font:inherit;font-size:15px;border:1.5px solid #cdd8e3;border-radius:10px;padding:8px 10px;min-width:0;color:#12283b}
+.tw-sugg{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:2px}
+.tw-sugg span{font-size:12.5px;font-weight:700;color:#5c6f82}
+.tw-sugg button{font:inherit;font-size:13px;font-weight:600;text-align:left;line-height:1.3;border:1.5px solid #cdd8e3;background:#f6f9fc;color:#12283b;border-radius:999px;padding:5px 11px;cursor:pointer;transition:border-color .15s ease,background .15s ease,transform .12s ease}
+.tw-sugg button:hover{border-color:#1e8c74;background:#e3f5ef;transform:translateY(-1px)}
+.tw-sugg button[aria-pressed=true]{border-color:#1e8c74;background:#e3f5ef;box-shadow:inset 0 0 0 1px #1e8c74}
+.tw-sugg button:focus-visible,.tw-lvl button:focus-visible{outline:3px solid #7fd3c0;outline-offset:2px}
+.tw-diff{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;background:#fff;border-radius:14px;padding:10px 12px;box-shadow:0 1px 2px rgba(18,40,59,.08),0 0 0 1px rgba(18,40,59,.06)}
+.tw-diff>div:first-child{flex:1 1 320px}
+.tw-diff b{font:650 17px Fraunces,Georgia,serif}
+.tw-diff p{margin:2px 0 0;font-size:13px;line-height:1.4;color:#42566a}
+.tw-lvl{display:flex;gap:4px;background:#e9eff5;border-radius:12px;padding:4px}
+.tw-lvl button{font:inherit;font-weight:750;font-size:14.5px;border:0;background:transparent;color:#42566a;border-radius:9px;padding:8px 16px;cursor:pointer}
+.tw-lvl button[aria-checked=true]{background:#1e8c74;color:#fff;box-shadow:0 4px 10px -6px rgba(8,60,48,.8)}
 .tw-sep{height:1px;background:rgba(18,40,59,.1);margin:16px 0 12px}
 @media (max-width:640px){.tw-gnrow{grid-template-columns:1fr}}
 /* student side */
@@ -250,60 +310,83 @@
   function mountDash(node,o){
     if(!node||!o||!o.cls)return;var C=o.cls;
     var D=DRAFT[C.id];
-    if(!D){var t=C.twist||{};D=DRAFT[C.id]={on:!!t.on,note:t.note||'',qs:fromClean(t.qs),gn:Object.keys(t.gn||{}).map(function(k){return {g:k,t:t.gn[k]};}),dirty:false};}
+    if(!D){var t=C.twist||{};D=DRAFT[C.id]={on:!!t.on,easy:isEasy(t),note:t.note||'',qs:fromClean(t.qs),gn:gnRows(t.gn),dirty:false};}
     var live=h('span',{class:'tw-live'}),panel=h('div',{class:'tw-panel'}),msg=h('p',{class:'tw-msg',role:'status'});
     function liveTxt(){var on=!!(C.twist&&C.twist.on);live.className='tw-live'+(on?' on':'');live.textContent=on?'On for this class':'Standard';}
     function say(t,bad){msg.className='tw-msg'+(bad?' bad':'');msg.textContent=t;}
     async function save(on){
-      var body={on:on,note:D.note,qs:cleanQs(D.qs),gn:gnClean()};
-      if(on&&!body.note.trim()&&!body.qs.length&&!Object.keys(body.gn).length){say('Add a note, a game challenge or at least one finished question first.',true);return false;}
+      var body={on:on,note:D.note,qs:cleanQs(D.qs),gn:gnClean()},goals=Object.keys(body.gn).length;
+      if(D.easy)body.gn[EASY]='on';
+      if(on&&!D.easy&&!body.note.trim()&&!body.qs.length&&!goals){say('Pick Easier, or add a note, a game challenge or a finished question first.',true);return false;}
       say('Saving\u2026');
       try{
         var r=await o.rpc('tt_a_set_twist',{p_class:C.id,p_twist:body},10000);
         if(r&&r.error==='expired'){say('');if(o.needWrite)o.needWrite();return false;}
         if(!r||!r.ok)throw 0;
         C.twist=r.twist;D.dirty=false;liveTxt();
-        D.gn=Object.keys((r.twist&&r.twist.gn)||{}).map(function(k){return {g:k,t:r.twist.gn[k]};});gnDraw();
+        D.gn=gnRows(r.twist&&r.twist.gn);gnBlank();gnDraw();
+        D.easy=isEasy(r.twist);lvlDraw();
         say(on?'Saved. Students see it the next time they open their menu.':'Back to the standard games. Your twist is kept for later.');
         return true;
       }catch(e){say('That did not save. Check the Wi-Fi and try again.',true);return false;}
     }
     var note=h('textarea',{class:'tw-note',rows:2,maxlength:200,id:'twNote'+C.id,placeholder:'Example: Reach level 3 in Siege Lab, then write down the launch angle that worked best.'});note.value=D.note;
-    note.oninput=function(){D.note=note.value;D.dirty=true;};
+    var noteIdeas=chips('Quick notes:',NOTE_IDEAS,D.note,function(t){D.note=note.value=t;D.dirty=true;});
+    note.oninput=function(){D.note=note.value;D.dirty=true;noteIdeas.mark(note.value);};
+    /* question difficulty: this one changes how the games behave */
+    var std=h('button',{type:'button',role:'radio',text:'Standard'}),eas=h('button',{type:'button',role:'radio',text:'Easier'});
+    function lvlDraw(){std.setAttribute('aria-checked',String(!D.easy));eas.setAttribute('aria-checked',String(!!D.easy));}
+    std.onclick=function(){D.easy=false;D.dirty=true;lvlDraw();say('');};eas.onclick=function(){D.easy=true;D.dirty=true;lvlDraw();say('');};
+    lvlDraw();
+    var diff=h('div',{class:'tw-diff'},h('div',null,h('b',{text:'Science question difficulty'}),
+      h('p',{text:'For the typed Science Check questions in the games. Easier gives words to use and a sentence starter from the first try, and shows a model answer after 3 tries instead of 5.'})),
+      h('div',{class:'tw-lvl',role:'radiogroup','aria-label':'Science question difficulty'},std,eas));
     var ed=editor(D,CLASS_MAX,function(){D.dirty=true;ed.tick();},true);
     /* a challenge for single games */
     function gnClean(){var o={};D.gn.forEach(function(r){var t=String(r.t||'').replace(/\s+/g,' ').trim();if(r.g&&t)o[r.g]=t;});return o;}
-    var gnList=h('div',{class:'tw-gn'}),gnAdd=h('button',{type:'button',class:'tw-btn ghost',text:'+ Add a game challenge'});
+    var gnList=h('div',{class:'tw-gn'}),gnAdd=h('button',{type:'button',class:'tw-btn ghost',text:'+ Add another game'});
+    /* always show one empty row, so the game list is right there */
+    function gnBlank(){if(!D.gn.length)D.gn.push({g:'',t:''});}
     function gnDraw(focusLast){
       gnList.replaceChildren.apply(gnList,D.gn.map(function(r,i){
         var sel=gameSelect(r.g,'Pick a game','Game for challenge '+(i+1));
-        var inp=h('input',{type:'text',maxlength:200,placeholder:'Example: Hit the target in 3 tries or fewer.','aria-label':'Challenge '+(i+1)});inp.value=r.t||'';
+        var inp=h('input',{type:'text',maxlength:200,placeholder:'Tap an idea below, or type your own','aria-label':'Challenge '+(i+1)});inp.value=r.t||'';
+        var ideas=null,row;
+        function ideaDraw(){
+          if(ideas)ideas.remove();
+          ideas=r.g?chips('Common twists for '+gameName(r.g)+':',IDEAS[r.g]||IDEAS_ANY,r.t,function(t){r.t=inp.value=t;D.dirty=true;say('');})
+            :h('div',{class:'tw-sugg'},h('span',{text:'Pick a game to see ready-made twists for it.'}));
+          row.append(ideas);
+        }
         var del=h('button',{type:'button',class:'tw-btn tw-x',text:'Remove','aria-label':'Remove challenge '+(i+1)});
-        sel.onchange=function(){r.g=sel.value;D.dirty=true;};inp.oninput=function(){r.t=inp.value;D.dirty=true;};
-        del.onclick=function(){D.gn.splice(i,1);D.dirty=true;gnDraw();};
+        /* a ready-made twist belongs to its game, so it is cleared when the game changes */
+        sel.onchange=function(){if((IDEAS[r.g]||IDEAS_ANY).indexOf(r.t)>=0)r.t=inp.value='';r.g=sel.value;D.dirty=true;ideaDraw();};
+        inp.oninput=function(){r.t=inp.value;D.dirty=true;if(ideas&&ideas.mark)ideas.mark(inp.value);};
+        del.onclick=function(){D.gn.splice(i,1);D.dirty=true;gnBlank();gnDraw();};
         if(focusLast&&i===D.gn.length-1)setTimeout(function(){sel.focus();},0);
-        return h('div',{class:'tw-gnrow'},sel,inp,del);
+        row=h('div',{class:'tw-gnrow'},sel,inp,del);ideaDraw();return row;
       }));
       gnAdd.disabled=D.gn.length>=GN_MAX;
     }
     gnAdd.onclick=function(){if(D.gn.length<GN_MAX){D.gn.push({g:'',t:''});D.dirty=true;gnDraw(true);}};
-    gnDraw();
+    gnBlank();gnDraw();
     var saveB=h('button',{type:'button',class:'tw-btn',text:'Save twist'}),prevB=h('button',{type:'button',class:'tw-btn ghost',text:'Preview what students see'});
     saveB.onclick=async function(){saveB.disabled=true;await save(true);saveB.disabled=false;};
     prevB.onclick=function(){var qs=cleanQs(D.qs);
       var gn=gnClean(),gk=qs.length?(qs[0].g||''):(Object.keys(gn)[0]||'');
-      if(!D.note.trim()&&!qs.length&&!gk){say('Add a note, a game challenge or a question to preview.',true);return;}
+      if(!D.easy&&!D.note.trim()&&!qs.length&&!gk){say('Add a note, a game challenge or a question to preview.',true);return;}
       var pq=null;qs.forEach(function(q){if(!pq&&(!q.g||q.g===gk))pq=q;});
-      card({note:D.note.trim(),chal:gk?gn[gk]:'',game:gameName(gk),q:pq,teacher:(o.teacher&&o.teacher.name)||'Your teacher',preview:true});};
-    panel.append(h('label',{class:'tw-lab',for:note.id,text:'A note for every game (optional)'}),note,
+      card({easy:D.easy,note:D.note.trim(),chal:gk?gn[gk]:'',game:gameName(gk),q:pq,teacher:(o.teacher&&o.teacher.name)||'Your teacher',preview:true});};
+    panel.append(diff,
+      h('label',{class:'tw-lab',for:note.id,text:'A note for every game (optional)'}),note,noteIdeas,
       h('div',{class:'tw-sep'}),
       h('div',{class:'tw-h'},'A challenge for one game',h('small',{text:'optional'})),
-      h('p',{class:'tw-hint',text:'Pick a game and set your own goal for it. Students see it when they open that game, the game is marked \u201cTeacher\u2019s pick\u201d on their menu, and a Teacher\u2019s twist button stays at the top while they play.'}),
+      h('p',{class:'tw-hint',text:'Pick a game and set a goal for it. Students see it when they open that game and can reread it while they play. The game does not check or score the goal.'}),
       gnList,gnAdd,
       h('div',{class:'tw-sep'}),ed,
       h('p',{class:'tw-hint',text:'Each student gets one of your questions as a warm-up when they open a game, until they have seen them all. A question set to one game is asked in that game only. In timed games it comes before the clock starts. Answers are not graded, saved or shared.'}),
       h('div',{class:'tw-row'},saveB,prevB));
-    var sw=modeSwitch(D.on,['Standard games','Every game exactly as built.','Add your own notes, challenges and questions to the games.'],async function(v){
+    var sw=modeSwitch(D.on,['Standard games','Every game exactly as built.','Set question difficulty and add your own notes, goals and questions.'],async function(v){
       D.on=v;panel.hidden=!v;
       if(!v){if(C.twist&&C.twist.on){var ok=await save(false);if(!ok){D.on=true;sw.set(true);panel.hidden=false;}}else say('');}
       else say(C.twist&&C.twist.on?'':'Fill it in, then tap Save twist to switch it on for this class.');
@@ -328,6 +411,7 @@
     var who=o.teacher&&o.teacher!=='Your teacher'?o.teacher+'\u2019s twist':'Your teacher\u2019s twist';
     var res=h('p',{class:'tw-res',role:'status'}),go=h('button',{type:'button',class:'tw-btn',text:o.q?'Start playing':'Got it'});
     var body=h('div',{class:'tw-popbody'});
+    if(o.easy&&o.preview)body.append(h('p',{class:'tw-quote tw-chal'},h('small',{text:'Easier science questions are on'}),'Students get words to use and a sentence starter on every Science Check.'));
     if(o.note)body.append(h('p',{class:'tw-quote',text:o.note}));
     if(o.chal)body.append(h('p',{class:'tw-quote tw-chal'},h('small',{text:o.game?'Your challenge in '+o.game:'Your challenge in this game'}),o.chal));
     var done=!o.q;
@@ -388,7 +472,7 @@
     b.onclick=function(){card({note:F.note,chal:F.chal,game:gameName(g),q:null,teacher:X.teacher,again:true});};
   }
   /* menu: mark the games the teacher aimed something at */
-  function picks(X){var o={};if(!X)return o;Object.keys(X.t.gn||{}).forEach(function(k){o[k]=1;});(X.t.qs||[]).forEach(function(q){if(q&&q.g)o[q.g]=1;});return o;}
+  function picks(X){var o={};if(!X)return o;Object.keys(X.t.gn||{}).forEach(function(k){if(k!==EASY)o[k]=1;});(X.t.qs||[]).forEach(function(q){if(q&&q.g)o[q.g]=1;});return o;}
   function menuPicks(m,X){
     var P=picks(X),names={};Object.keys(P).forEach(function(k){var n=gameName(k);if(n)names[n]=1;});
     Array.prototype.forEach.call(m.querySelectorAll('.mcard,.ptile[data-k]'),function(c){

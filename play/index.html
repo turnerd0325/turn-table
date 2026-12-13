@@ -1143,6 +1143,7 @@ body:has(#s-laser:not([hidden]),#s-blackout:not([hidden]),#s-evidence:not([hidde
 .sci-got{list-style:none;margin:0;padding:0;color:#157a42;font-weight:700}
 .sci-hint{background:#eef6ff;border-left:6px solid var(--accent);border-radius:8px;padding:8px 12px;font-size:16px}
 .sci-start{background:#f3ecff;border-left:6px solid var(--accent2);border-radius:8px;padding:8px 12px}
+.sci-help{margin:0 0 10px;font-size:15px;line-height:1.5}.sci-card:has(.sci-help) .sci-ex{display:none}
 .sci-model{background:#fff6dd;border-left:6px solid #f5b700;border-radius:8px;padding:8px 12px}
 .sci-ok{background:#e6f8ee;border:2px solid #1f9d55;border-radius:12px;padding:10px 14px;margin-bottom:8px}
 .sci-skip{margin-top:8px}
@@ -3976,7 +3977,7 @@ body.cfproj #s-ng[data-g="casefile"] .cfhead b{font-size:26px}
 <script src="tt-getting-started.js?v=2"></script>
 <script src="tt-teacher-help.js?v=3"></script>
 <script src="tt-game-fit.js?v=2"></script>
-<script src="tt-twist.js?v=2"></script>
+<script src="tt-twist.js?v=3"></script>
 <script>
 (function(){
 'use strict';
@@ -11918,6 +11919,16 @@ function sciPick(game,P){
   old.sort((a,b)=>(S[b.id].tries||0)-(S[a.id].tries||0));
   return Math.random()<.5?old[0]:old[Math.floor(Math.random()*old.length)];
 }
+/* one helpful word per idea the grader looks for, taken from the model answer */
+function scWordBank(q){
+  const toks=q.model.split(/\s+/).map(w=>w.replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g,'')).filter(Boolean),out=[];
+  q.groups.forEach(g=>{
+    const one={groups:[g]};let c=toks.filter(w=>scHits(one,w)[0]).sort((a,b)=>b.length-a.length)[0];
+    if(!c){const i=toks.findIndex((w,j)=>j<toks.length-1&&scHits(one,w+' '+toks[j+1])[0]);if(i>=0)c=toks[i]+' '+toks[i+1];}
+    if(c){if(!/^(Sun|Earth|Moon)/.test(c))c=c.toLowerCase();if(!out.includes(c))out.push(c);}
+  });
+  return out;
+}
 function sciGateThen(game,fn){
   try{
     const P=me&&profiles[me];if(!P){fn();return;}
@@ -11934,6 +11945,9 @@ function sciNext(){
   const inp=h('textarea',{id:'sciIn',rows:'3',maxlength:'320',placeholder:'Type your full sentence here...',spellcheck:'true',autocomplete:'off'});
   const fb=h('div',{class:'sci-fb','aria-live':'polite'});
   const triesEl=h('span',{class:'sci-tries'},'Try 1');
+  /* Teacher Twist "Easier": words to use and a sentence starter from the start, model answer sooner */
+  const easy=!!(P.cinfo&&P.cinfo.twist&&P.cinfo.twist.gn&&P.cinfo.twist.gn._easy),modelAt=easy?3:5;
+  const help=easy?h('div',{class:'sci-start sci-help'},h('div',null,h('b',null,'Words that can help: '),scWordBank(q).join(', ')),q.starter?h('div',null,h('b',null,'Start like this: '),q.starter):null):null;
   const btn=h('button',{class:'btn good',type:'button'},'Check my answer');
   const how=h('div',{class:'sci-how'},h('b',null,'How to answer'),
     h('ol',null,
@@ -11945,7 +11959,7 @@ function sciNext(){
   const finish=()=>{close();try{fn();}catch(e){}setTimeout(()=>{if(scQueue.length&&!scOpen)sciNext();},200);};
   const card=h('div',{class:'sci-card'},
     h('div',{class:'sci-head'},h('span',{class:'sci-ico'},'?'),h('b',null,'Science Check'),h('span',{class:'sci-game'},sciGameName(game))),
-    how,h('div',{class:'sci-q'},q.q),inp,h('div',{class:'sci-row'},btn,triesEl),fb);
+    how,h('div',{class:'sci-q'},q.q),help,inp,h('div',{class:'sci-row'},btn,triesEl),fb);
   if(isOwner())card.append(h('button',{class:'btn ghost sm sci-skip',type:'button',onclick:()=>{close();try{fn();}catch(e){}setTimeout(()=>{if(scQueue.length&&!scOpen)sciNext();},200);}},'Skip (teacher only)'));
   back.append(card);document.body.append(back);document.body.classList.add('sci-open');
   const warn=msg=>fb.replaceChildren(h('div',{class:'sci-warn'},msg));
@@ -11976,8 +11990,8 @@ function sciNext(){
     if(got.length)kids.push(h('ul',{class:'sci-got'},got.map(g=>h('li',null,'✓ '+g.got))));
     const mi=r.hit.findIndex(x=>!x);
     if(mi>=0){const g=q.groups[mi],lvl=Math.min((st.miss[mi]||1)-1,g.hints.length-1);kids.push(h('div',{class:'sci-hint'},h('b',null,'Hint: '),g.hints[lvl]));}
-    if(st.tries>=3&&q.starter)kids.push(h('div',{class:'sci-start'},h('b',null,'Sentence starter: '),q.starter));
-    if(st.tries>=5)kids.push(h('div',{class:'sci-model'},h('b',null,'Here is a model answer to learn from: '),h('i',null,q.model),h('div',{style:'margin-top:4px'},'Read it, then type the idea as a full sentence.')));
+    if(!easy&&st.tries>=3&&q.starter)kids.push(h('div',{class:'sci-start'},h('b',null,'Sentence starter: '),q.starter));
+    if(st.tries>=modelAt)kids.push(h('div',{class:'sci-model'},h('b',null,'Here is a model answer to learn from: '),h('i',null,q.model),h('div',{style:'margin-top:4px'},'Read it, then type the idea as a full sentence.')));
     fb.replaceChildren(...kids);inp.focus();
   }
   btn.onclick=submit;
