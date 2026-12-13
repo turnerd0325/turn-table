@@ -1,0 +1,72 @@
+/* Turn-Table: full-screen game frame.
+   Applies only while a game is open (body.ingame) on computer and Chromebook sized screens.
+   The level title and score pills share one slim top line, the directions sit at the top of
+   the controls on the right, and the game picture grows to fill the rest of the screen
+   (tt-game-fit.js measures the room and sets --tt-fit). Phones keep the stacked layout. */
+@media (min-width:1100px) and (min-height:480px){
+  body.ingame main:has(:is(#s-ng,#s-laser,#s-blackout,#s-coaster,#s-evidence):not([hidden])){padding:0;margin:0;max-width:none;width:100%}
+
+  body.ingame :is(#s-ng,#s-laser,#s-blackout,#s-coaster,#s-evidence):not([hidden]){
+    display:grid;
+    grid-template-columns:auto minmax(0,1fr) clamp(330px,26vw,400px);
+    grid-template-rows:auto auto auto auto minmax(0,1fr);
+    column-gap:12px;align-content:start;align-items:start;
+    background:#fff;padding:8px 12px 10px;
+    min-height:calc(100vh - var(--tt-head,40px));min-height:calc(100dvh - var(--tt-head,40px));
+    box-sizing:border-box;
+  }
+  /* the card, the top strip and the two-column wrapper stop being boxes: their parts join the one frame */
+  body.ingame :is(#s-ng,#s-laser,#s-blackout,#s-coaster,#s-evidence) > .card.onescr,
+  body.ingame :is(#s-ng,#s-evidence) .evtop,
+  body.ingame :is(#s-ng,#s-laser,#s-blackout,#s-coaster) :is(.ngrid,.ogrid){display:contents}
+
+  /* line 1: score pills, level title, help buttons */
+  body.ingame :is(#s-ng,#s-laser,#s-blackout,#s-coaster,#s-evidence) > .hud{grid-column:1;grid-row:1;margin:0 0 8px;flex-wrap:nowrap;gap:6px;align-self:center}
+  body.ingame :is(#s-ng,#s-laser,#s-blackout,#s-coaster,#s-evidence) > .hud .pill{padding:4px 11px;white-space:nowrap;font-size:14px;background:#f1f5fa;box-shadow:none}
+  body.ingame :is(#s-ng,#s-laser,#s-blackout,#s-coaster,#s-evidence) > .hud .pill b{font-size:16px}
+  body.ingame :is(#s-ng,#s-laser,#s-blackout,#s-coaster,#s-evidence) .clue.cacl{grid-column:2 / -1;grid-row:1;margin:0 0 8px;padding:6px 14px;align-self:stretch;align-items:center;flex-wrap:nowrap;min-width:0;border-radius:12px}
+  body.ingame :is(#s-ng,#s-laser,#s-blackout,#s-coaster,#s-evidence) .clue.cacl b{white-space:nowrap;font-size:18px!important}
+  body.ingame :is(#s-ng,#s-laser,#s-blackout,#s-coaster,#s-evidence) .clue.cacl span{min-width:0;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.25}
+  body.ingame #s-ng .clue.cacl{grid-column:2}
+  body.ingame #s-ng .evbtns{grid-column:3;grid-row:1;margin:0 0 8px;align-self:center;justify-content:flex-end;flex-wrap:nowrap}
+  body.ingame #s-ng .evbtns .btn{flex:1 1 0;white-space:nowrap;justify-content:center}
+
+  /* the game picture: left, as large as the screen allows */
+  body.ingame :is(#s-ng,#s-laser,#s-blackout,#s-coaster) :is(.ngmain,.omain,.camain){grid-column:1 / 3;grid-row:2 / -1;align-self:start;min-width:0}
+  /* each game sizes its picture its own way; all of them now take the measured room */
+  body.ingame #s-ng :is(.cswrap,.drboard,.mwboard,.dtwrap,.pgwrap,.wdwrap,.scwrap,.wvwrap,.rpboard,.kfwrap){width:min(100%,var(--tt-fit-w,100%))!important}
+  body.ingame #s-ng :is(.cswrap,.drboard,.mwboard,.dtwrap,.pgwrap,.wdwrap,.scwrap,.wvwrap,.rpboard,.kfwrap) .ngsvg{max-height:none!important}
+  body.ingame #s-ng :is(.wjwrap .wjsvg,.sgmain .sgsvg),
+  body.ingame #s-ng[data-g=gravity] .ngmain > .gvsvg{height:var(--tt-fit,60vh)!important;max-height:none!important;width:auto!important;max-width:100%!important}
+  body.ingame #s-ng :is(.cfscenewrap svg,.sfjar,.ngmain > .ngsvg:not(.gvsvg)):not(.ngchart){max-height:var(--tt-fit,60vh)!important}
+  body.ingame :is(#lzBoard,#boBoard,#caBoard){max-height:var(--tt-fit,60vh)!important;max-width:100%!important}
+  body.ingame #s-blackout .omain .lzwrap{max-width:none!important}
+  body.ingame #s-blackout .omain .bocity{max-width:var(--tt-fit-w,100%)!important;margin-inline:auto}
+
+  /* the controls: one quiet panel on the right, directions first */
+  body.ingame :is(#s-ng,#s-laser,#s-blackout,#s-coaster):not([hidden])::before{content:"";grid-column:3;grid-row:2 / -1;align-self:stretch;background:#f3f6fb;border-radius:16px}
+  body.ingame :is(#s-ng,#s-laser,#s-blackout,#s-coaster) .coach{grid-column:3;grid-row:2;margin:8px 8px 0;padding:8px 12px;font-size:15px;line-height:1.3;align-items:flex-start;flex-wrap:wrap;gap:6px 8px;border-width:0;border-radius:12px;box-shadow:inset 4px 0 0 #f2c94c}
+  body.ingame :is(#s-ng,#s-laser,#s-blackout,#s-coaster) .coach.alert{box-shadow:inset 4px 0 0 #e06a6a}
+  body.ingame :is(#s-ng,#s-laser,#s-blackout,#s-coaster) .coach.go{box-shadow:inset 4px 0 0 #3fae74}
+  body.ingame #s-ng #ngIntro{grid-column:3;grid-row:3;margin:8px 8px 0}
+  body.ingame :is(#s-ng,#s-laser,#s-blackout,#s-coaster) :is(.ngside,.oside,.caside){grid-column:3;grid-row:4 / -1;align-self:start;padding:8px;min-width:0}
+
+  /* no room for the directions above the controls (short screens, long control lists):
+     tt-game-fit.js adds .tt-tight and the directions take one line above the picture instead,
+     so the main button never drops below the bottom of the screen */
+  body.ingame :is(#s-ng,#s-laser,#s-blackout,#s-coaster).tt-tight .coach{grid-column:1 / 3;grid-row:2;margin:0 0 6px;padding:6px 12px;font-size:14.5px;align-items:center;flex-wrap:nowrap}
+  body.ingame :is(#s-ng,#s-laser,#s-blackout,#s-coaster).tt-tight :is(.ngmain,.omain,.camain){grid-row:3 / -1}
+  body.ingame :is(#s-ng,#s-laser,#s-blackout,#s-coaster).tt-tight :is(.ngside,.oside,.caside){grid-row:3 / -1}
+  body.ingame :is(#s-ng,#s-laser,#s-blackout,#s-coaster).tt-tight:not([hidden])::before{grid-row:3 / -1}
+  body.ingame #s-ng.tt-tight #ngIntro{grid-row:2;margin-top:8px}
+  body.ingame #s-ng.tt-tight:has(#ngIntro:not([hidden])) .ngside{grid-row:3 / -1}
+
+  /* Evidence Lab keeps its bench and notebook; only the top lines are merged */
+  body.ingame #s-evidence .coach{grid-column:1 / 3;grid-row:2;margin:0 0 6px}
+  body.ingame #s-evidence .evbtns{grid-column:3;grid-row:2;margin:0 0 6px;justify-content:flex-end}
+  body.ingame #s-evidence .evgrid{grid-column:1 / -1;grid-row:3 / -1}
+  body.ingame #s-evidence .evstage{height:var(--tt-fit,calc(100vh - 220px))!important;max-height:none!important}
+  /* Pup Predictor is built from panels, not one picture: the panels stretch to the bottom instead */
+  body.ingame #s-ng[data-g=pup] .ppboard{min-height:calc(100vh - var(--tt-head,40px) - 72px)}
+  body.ingame #s-ng[data-g=pup] .ppfam{justify-content:center}
+}
