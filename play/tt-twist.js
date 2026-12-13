@@ -3,10 +3,20 @@
    - Live Quiz (teacher-led): their own multiple-choice questions, alone or mixed with the built-in ones.
    - Games students play on their own devices: a note to the class and warm-up questions, saved with the
      class (tt_a_set_twist) and delivered in the class info each student device already loads.
+     A question or a challenge can be aimed at one game; students then meet it in that game only.
    Students' answers to warm-up questions are never sent anywhere or saved. */
 (function(){
   'use strict';
-  var BR=null, LIVE_MAX=30, CLASS_MAX=12, NO_CARD={'s-speed':1,'s-diner':1,'s-live':1,'s-join':1};
+  var BR=null, LIVE_MAX=30, CLASS_MAX=12, GN_MAX=30, NO_CARD={'s-speed':1,'s-diner':1,'s-live':1,'s-join':1};
+  /* timed games: the card shows on the screen before the clock starts */
+  var SETUP_CARD={'s-speed-setup':'speed','s-diner-setup':'diner'};
+  function gameList(){try{var g=BR&&BR.games&&BR.games();if(Array.isArray(g))return g;}catch(e){}return [];}
+  function gameName(k){var g=gameList(),i;for(i=0;i<g.length;i++)if(g[i][0]===k)return g[i][1];return '';}
+  function gameSelect(val,first,label){
+    var sel=h('select',{class:'tw-sel','aria-label':label},h('option',{value:'',text:first}));
+    gameList().forEach(function(g){sel.append(h('option',{value:g[0],text:g[1]}));});
+    sel.value=val||'';if(sel.value!==(val||''))sel.value='';return sel;
+  }
 
   function h(tag,attrs){
     var e=document.createElement(tag),i,k;
@@ -16,16 +26,16 @@
     return e;
   }
   function shuffled(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
-  function blankQ(){return {q:'',c:['','','',''],a:0};}
+  function blankQ(){return {q:'',c:['','','',''],a:0,g:''};}
   /* a question counts once it has text, at least two answers, and the marked answer is filled in */
   function cleanQs(qs){
     var out=[];(qs||[]).forEach(function(q){
       var text=String(q.q||'').replace(/\s+/g,' ').trim(),ch=[],ans=-1;
       (q.c||[]).slice(0,4).forEach(function(c,i){c=String(c||'').replace(/\s+/g,' ').trim();if(c){if(i===q.a)ans=ch.length;ch.push(c);}});
-      if(text&&ch.length>=2&&ans>=0)out.push({q:text,c:ch,a:ans});
+      if(text&&ch.length>=2&&ans>=0){var o={q:text,c:ch,a:ans};if(q.g)o.g=String(q.g);out.push(o);}
     });return out;
   }
-  function fromClean(qs){return (qs||[]).map(function(q){var c=q.c.slice(0,4);while(c.length<4)c.push('');return {q:q.q,c:c,a:q.a};});}
+  function fromClean(qs){return (qs||[]).map(function(q){var c=q.c.slice(0,4);while(c.length<4)c.push('');return {q:q.q,c:c,a:q.a,g:q.g||''};});}
 
   /* ---------- styles ---------- */
   var css=`
@@ -77,9 +87,27 @@
 .tw-live.on{background:#fdebdc;color:#a8500f}
 .tw-live.on::before{content:"";width:7px;height:7px;border-radius:50%;background:#e8833a}
 .tw-card{margin-top:14px}
+.tw-sel{font:inherit;font-size:14px;font-weight:600;border:1.5px solid #cdd8e3;border-radius:10px;padding:6px 8px;background:#fff;color:#12283b;max-width:100%}
+.tw-qin{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:13px;font-weight:700;color:#42566a}
+.tw-gn{display:grid;gap:8px;margin:8px 0}
+.tw-gnrow{display:grid;grid-template-columns:minmax(150px,220px) 1fr auto;gap:8px;align-items:center;background:#fff;border-radius:12px;padding:8px;box-shadow:0 1px 2px rgba(18,40,59,.08),0 0 0 1px rgba(18,40,59,.06);animation:twIn .2s ease-out both}
+.tw-gnrow input{font:inherit;font-size:15px;border:1.5px solid #cdd8e3;border-radius:10px;padding:8px 10px;min-width:0;color:#12283b}
+.tw-sep{height:1px;background:rgba(18,40,59,.1);margin:16px 0 12px}
+@media (max-width:640px){.tw-gnrow{grid-template-columns:1fr}}
 /* student side */
 .tw-menu{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:10px 14px;border-radius:14px;background:linear-gradient(135deg,#12283b,#1b4a5a);color:#fff;font:600 15px/1.35 Inter,system-ui,sans-serif;box-shadow:0 12px 24px -16px rgba(18,40,59,.9)}
 .tw-menu b{flex:none;font:800 11.5px Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;background:#e8833a;border-radius:999px;padding:5px 10px}
+.tw-menu{flex-wrap:wrap}
+.tw-menu em{flex-basis:100%;font-style:normal;font-size:13.5px;font-weight:600;opacity:.92}
+.mcard.tw-pick{position:relative;box-shadow:0 0 0 3px #e8833a,0 14px 26px -16px rgba(232,131,58,.9)}
+.ptile.tw-pick{box-shadow:0 0 0 3px #fff,0 0 0 6px #e8833a;z-index:2}
+.ptile .tw-badge{position:absolute;top:-9px;right:-9px;z-index:3;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#e8833a;color:#fff;font:800 14px/1 Inter,system-ui,sans-serif;box-shadow:0 0 0 2px #fff,0 4px 10px -4px rgba(0,0,0,.5);pointer-events:none}
+.mcard .tw-badge{position:absolute;top:8px;left:8px;z-index:3;font:800 10.5px Inter,system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;background:#e8833a;color:#fff;border-radius:999px;padding:4px 9px;box-shadow:0 4px 10px -4px rgba(0,0,0,.5);pointer-events:none}
+.tw-chip{font:700 13px Inter,system-ui,sans-serif;display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:6px 12px;margin-right:8px;background:#e8833a;color:#fff;cursor:pointer;box-shadow:0 6px 14px -8px rgba(232,131,58,.9);transition:transform .12s ease,filter .15s ease}
+.tw-chip:hover{filter:brightness(1.07);transform:translateY(-1px)}
+.tw-chip:focus-visible{outline:3px solid #ffd9b8;outline-offset:2px}
+.tw-quote.tw-chal{background:#e3f5ef;box-shadow:inset 4px 0 0 #1e8c74}
+.tw-quote small{display:block;font:800 11.5px Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#17705c;margin-bottom:4px}
 .tw-ov{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;padding:16px;background:rgba(10,24,38,.72);animation:twFade .2s ease-out both;font-family:Inter,system-ui,sans-serif}
 @keyframes twFade{from{opacity:0}to{opacity:1}}
 .tw-pop{width:min(640px,100%);max-height:calc(100vh - 32px);overflow:auto;background:#fff;border-radius:22px;box-shadow:0 30px 70px -20px rgba(0,0,0,.6);animation:twPop .26s cubic-bezier(.2,.9,.3,1.1) both;color:#12283b}
@@ -104,8 +132,9 @@
 .tw-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px}
 .tw-foot .tw-btn{font-size:16.5px;padding:10px 20px}
 .tw-skip{font:inherit;font-size:13.5px;background:none;border:0;color:#5c6f82;text-decoration:underline;cursor:pointer;padding:6px}
+@media (max-width:760px){.tw-chip span{display:none}.tw-chip{padding:5px 9px;margin-right:4px}}
 @media (max-width:560px){.tw-switch{grid-template-columns:1fr}.tw-ch{grid-template-columns:1fr}.tw-ask{font-size:19px}}
-@media (prefers-reduced-motion:reduce){.tw-panel,.tw-q,.tw-ov,.tw-pop{animation:none}.tw-switch button,.tw-btn,.tw-ans button{transition:none}}
+@media (prefers-reduced-motion:reduce){.tw-panel,.tw-q,.tw-ov,.tw-pop{animation:none}.tw-switch button,.tw-btn,.tw-ans button,.tw-chip{transition:none}.tw-gnrow{animation:none}}
 `;
   var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
 
@@ -119,7 +148,7 @@
     box.set=function(v){set(v,true);};
     return box;
   }
-  function editor(S,max,changed){
+  function editor(S,max,changed,perGame){
     var list=h('div',{class:'tw-qs'}),count=h('small'),add=h('button',{type:'button',class:'tw-btn ghost',text:'+ Add a question'});
     function draw(focusLast){
       list.replaceChildren.apply(list,S.qs.map(function(q,qi){
@@ -137,6 +166,11 @@
         var del=h('button',{type:'button',class:'tw-btn tw-x',text:'Remove','aria-label':'Remove question '+(qi+1)});
         del.onclick=function(){S.qs.splice(qi,1);draw();changed();};
         var card=h('div',{class:'tw-q'},h('div',{class:'tw-qtop'},h('b',{text:'Question '+(qi+1)}),del),ta,h('div',{class:'tw-ch'},rows[0],rows[1],rows[2],rows[3]));
+        if(perGame&&gameList().length){
+          var gs=gameSelect(q.g,'Any game','Ask question '+(qi+1)+' in');
+          gs.onchange=function(){q.g=gs.value;changed();};
+          card.append(h('div',{class:'tw-qin'},'Ask it in',gs));
+        }
         if(focusLast&&qi===S.qs.length-1)setTimeout(function(){ta.focus();},0);
         return card;
       }));
@@ -216,36 +250,60 @@
   function mountDash(node,o){
     if(!node||!o||!o.cls)return;var C=o.cls;
     var D=DRAFT[C.id];
-    if(!D){var t=C.twist||{};D=DRAFT[C.id]={on:!!t.on,note:t.note||'',qs:fromClean(t.qs),dirty:false};}
+    if(!D){var t=C.twist||{};D=DRAFT[C.id]={on:!!t.on,note:t.note||'',qs:fromClean(t.qs),gn:Object.keys(t.gn||{}).map(function(k){return {g:k,t:t.gn[k]};}),dirty:false};}
     var live=h('span',{class:'tw-live'}),panel=h('div',{class:'tw-panel'}),msg=h('p',{class:'tw-msg',role:'status'});
     function liveTxt(){var on=!!(C.twist&&C.twist.on);live.className='tw-live'+(on?' on':'');live.textContent=on?'On for this class':'Standard';}
     function say(t,bad){msg.className='tw-msg'+(bad?' bad':'');msg.textContent=t;}
     async function save(on){
-      var body={on:on,note:D.note,qs:cleanQs(D.qs)};
-      if(on&&!body.note.trim()&&!body.qs.length){say('Add a note or at least one finished question first.',true);return false;}
+      var body={on:on,note:D.note,qs:cleanQs(D.qs),gn:gnClean()};
+      if(on&&!body.note.trim()&&!body.qs.length&&!Object.keys(body.gn).length){say('Add a note, a game challenge or at least one finished question first.',true);return false;}
       say('Saving\u2026');
       try{
         var r=await o.rpc('tt_a_set_twist',{p_class:C.id,p_twist:body},10000);
         if(r&&r.error==='expired'){say('');if(o.needWrite)o.needWrite();return false;}
         if(!r||!r.ok)throw 0;
         C.twist=r.twist;D.dirty=false;liveTxt();
+        D.gn=Object.keys((r.twist&&r.twist.gn)||{}).map(function(k){return {g:k,t:r.twist.gn[k]};});gnDraw();
         say(on?'Saved. Students see it the next time they open their menu.':'Back to the standard games. Your twist is kept for later.');
         return true;
       }catch(e){say('That did not save. Check the Wi-Fi and try again.',true);return false;}
     }
     var note=h('textarea',{class:'tw-note',rows:2,maxlength:200,id:'twNote'+C.id,placeholder:'Example: Reach level 3 in Siege Lab, then write down the launch angle that worked best.'});note.value=D.note;
     note.oninput=function(){D.note=note.value;D.dirty=true;};
-    var ed=editor(D,CLASS_MAX,function(){D.dirty=true;ed.tick();});
+    var ed=editor(D,CLASS_MAX,function(){D.dirty=true;ed.tick();},true);
+    /* a challenge for single games */
+    function gnClean(){var o={};D.gn.forEach(function(r){var t=String(r.t||'').replace(/\s+/g,' ').trim();if(r.g&&t)o[r.g]=t;});return o;}
+    var gnList=h('div',{class:'tw-gn'}),gnAdd=h('button',{type:'button',class:'tw-btn ghost',text:'+ Add a game challenge'});
+    function gnDraw(focusLast){
+      gnList.replaceChildren.apply(gnList,D.gn.map(function(r,i){
+        var sel=gameSelect(r.g,'Pick a game','Game for challenge '+(i+1));
+        var inp=h('input',{type:'text',maxlength:200,placeholder:'Example: Hit the target in 3 tries or fewer.','aria-label':'Challenge '+(i+1)});inp.value=r.t||'';
+        var del=h('button',{type:'button',class:'tw-btn tw-x',text:'Remove','aria-label':'Remove challenge '+(i+1)});
+        sel.onchange=function(){r.g=sel.value;D.dirty=true;};inp.oninput=function(){r.t=inp.value;D.dirty=true;};
+        del.onclick=function(){D.gn.splice(i,1);D.dirty=true;gnDraw();};
+        if(focusLast&&i===D.gn.length-1)setTimeout(function(){sel.focus();},0);
+        return h('div',{class:'tw-gnrow'},sel,inp,del);
+      }));
+      gnAdd.disabled=D.gn.length>=GN_MAX;
+    }
+    gnAdd.onclick=function(){if(D.gn.length<GN_MAX){D.gn.push({g:'',t:''});D.dirty=true;gnDraw(true);}};
+    gnDraw();
     var saveB=h('button',{type:'button',class:'tw-btn',text:'Save twist'}),prevB=h('button',{type:'button',class:'tw-btn ghost',text:'Preview what students see'});
     saveB.onclick=async function(){saveB.disabled=true;await save(true);saveB.disabled=false;};
     prevB.onclick=function(){var qs=cleanQs(D.qs);
-      if(!D.note.trim()&&!qs.length){say('Add a note or a question to preview.',true);return;}
-      card({note:D.note.trim(),q:qs[0]||null,teacher:(o.teacher&&o.teacher.name)||'Your teacher',preview:true});};
-    panel.append(h('label',{class:'tw-lab',for:note.id,text:'A note or challenge for this class (optional)'}),note,
-      h('div',{style:'height:12px'}),ed,
-      h('p',{class:'tw-hint',text:'Each student gets one of your questions as a warm-up when they open a game, until they have seen them all. Answers are not graded, saved or shared.'}),
+      var gn=gnClean(),gk=qs.length?(qs[0].g||''):(Object.keys(gn)[0]||'');
+      if(!D.note.trim()&&!qs.length&&!gk){say('Add a note, a game challenge or a question to preview.',true);return;}
+      var pq=null;qs.forEach(function(q){if(!pq&&(!q.g||q.g===gk))pq=q;});
+      card({note:D.note.trim(),chal:gk?gn[gk]:'',game:gameName(gk),q:pq,teacher:(o.teacher&&o.teacher.name)||'Your teacher',preview:true});};
+    panel.append(h('label',{class:'tw-lab',for:note.id,text:'A note for every game (optional)'}),note,
+      h('div',{class:'tw-sep'}),
+      h('div',{class:'tw-h'},'A challenge for one game',h('small',{text:'optional'})),
+      h('p',{class:'tw-hint',text:'Pick a game and set your own goal for it. Students see it when they open that game, the game is marked \u201cTeacher\u2019s pick\u201d on their menu, and a Teacher\u2019s twist button stays at the top while they play.'}),
+      gnList,gnAdd,
+      h('div',{class:'tw-sep'}),ed,
+      h('p',{class:'tw-hint',text:'Each student gets one of your questions as a warm-up when they open a game, until they have seen them all. A question set to one game is asked in that game only. In timed games it comes before the clock starts. Answers are not graded, saved or shared.'}),
       h('div',{class:'tw-row'},saveB,prevB));
-    var sw=modeSwitch(D.on,['Standard games','Every game exactly as built.','Add a note and your own warm-up questions.'],async function(v){
+    var sw=modeSwitch(D.on,['Standard games','Every game exactly as built.','Add your own notes, challenges and questions to the games.'],async function(v){
       D.on=v;panel.hidden=!v;
       if(!v){if(C.twist&&C.twist.on){var ok=await save(false);if(!ok){D.on=true;sw.set(true);panel.hidden=false;}}else say('');}
       else say(C.twist&&C.twist.on?'':'Fill it in, then tap Save twist to switch it on for this class.');
@@ -258,7 +316,11 @@
 
   /* ================= 3. STUDENTS ================= */
   function twistNow(){try{var P=BR.prof();if(P&&P.cloud&&P.cinfo&&P.cinfo.twist)return {t:P.cinfo.twist,id:P.cloud.id,teacher:P.cinfo.teacher};}catch(e){}return null;}
-  function seenGet(X){try{var o=JSON.parse(localStorage.getItem('tt_tw_'+X.id)||'null');if(o&&o.at===X.t.at)return o;}catch(e){}return {at:X.t.at,i:0,notes:{}};}
+  function seenGet(X){
+    try{var o=JSON.parse(localStorage.getItem('tt_tw_'+X.id)||'null');
+      if(o&&o.at===X.t.at){if(!o.seen){o.seen={};for(var n=0;n<(o.i||0);n++)o.seen[n]=1;}if(!o.notes)o.notes={};return o;}}catch(e){}
+    return {at:X.t.at,seen:{},notes:{}};
+  }
   function seenPut(X,o){try{localStorage.setItem('tt_tw_'+X.id,JSON.stringify(o));}catch(e){}}
   var open=null;
   function card(o){
@@ -267,6 +329,7 @@
     var res=h('p',{class:'tw-res',role:'status'}),go=h('button',{type:'button',class:'tw-btn',text:o.q?'Start playing':'Got it'});
     var body=h('div',{class:'tw-popbody'});
     if(o.note)body.append(h('p',{class:'tw-quote',text:o.note}));
+    if(o.chal)body.append(h('p',{class:'tw-quote tw-chal'},h('small',{text:o.game?'Your challenge in '+o.game:'Your challenge in this game'}),o.chal));
     var done=!o.q;
     if(o.q){
       var btns=o.q.c.map(function(c,i){return h('button',{type:'button'},h('span',{text:'ABCD'[i]}),c);});
@@ -282,7 +345,7 @@
     var skip=o.q?h('button',{type:'button',class:'tw-skip',text:'Skip'}):h('span');
     body.append(h('div',{class:'tw-foot'},skip,go));
     var pop=h('div',{class:'tw-pop',role:'dialog','aria-modal':'true','aria-label':who},
-      h('div',{class:'tw-pophead'},h('img',{src:'shl-mark.webp',alt:'The Science Hook Lab'}),h('div',null,h('b',{text:who}),h('small',{text:o.preview?'Preview: this is what your students see':'Before you play'}))),body);
+      h('div',{class:'tw-pophead'},h('img',{src:'shl-mark.webp',alt:'The Science Hook Lab'}),h('div',null,h('b',{text:who}),h('small',{text:o.preview?'Preview: this is what your students see':(o.again?'From your teacher':'Before you play')}))),body);
     var ov=h('div',{class:'tw-ov'},pop);
     function close(){ov.remove();if(open===ov)open=null;document.removeEventListener('keydown',key,true);if(o.done)o.done();}
     function key(e){if(e.key==='Escape'){e.stopPropagation();close();}else if(!pop.contains(e.target)&&e.key!=='Tab'){e.stopPropagation();}}
@@ -291,39 +354,76 @@
     document.body.append(ov);open=ov;
     setTimeout(function(){var f=pop.querySelector('.tw-ans button')||go;try{f.focus();}catch(e){}},30);
   }
-  function gameKey(){
-    var s=document.querySelector('main .screen:not([hidden])')||document.querySelector('.screen:not([hidden])');if(!s)return null;
-    if(NO_CARD[s.id])return null;return s.id+(s.dataset&&s.dataset.g?':'+s.dataset.g:'');
+  function curGame(){try{return String(BR.game()||'');}catch(e){return '';}}
+  function shownScreen(){return document.querySelector('main .screen:not([hidden])')||document.querySelector('.screen:not([hidden])');}
+  /* what this game has from the teacher: the class note, this game's challenge, and the next unseen question */
+  function forGame(X,g,S){
+    var qs=Array.isArray(X.t.qs)?X.t.qs:[],own=-1,any=-1;
+    qs.forEach(function(q,i){
+      if(S.seen[i]||!q||!(q.c&&q.c.length>=2))return;
+      if(q.g){if(q.g===g&&own<0)own=i;}else if(any<0)any=i;
+    });
+    var qi=own>=0?own:any;
+    return {note:String(X.t.note||'').trim(),chal:String((X.t.gn&&X.t.gn[g])||'').trim(),qi:qi,q:qi>=0?qs[qi]:null};
   }
-  function onGameOpen(){
-    if(open||!document.body.classList.contains('ingame'))return;
-    var X=twistNow();if(!X)return;var k=gameKey();if(!k)return;
-    var S=seenGet(X),qs=Array.isArray(X.t.qs)?X.t.qs:[],day=new Date().toISOString().slice(0,10);
-    var q=S.i<qs.length?qs[S.i]:null,note=String(X.t.note||'').trim();
-    if(!q&&(!note||S.notes[k]===day))return;
-    if(q&&!(q.c&&q.c.length>=2)){S.i++;seenPut(X,S);return;}
-    card({note:note,q:q,teacher:X.teacher,done:function(){if(q)S.i++;S.notes[k]=day;seenPut(X,S);}});
+  function onGameOpen(setup){
+    if(open)return;
+    var s=shownScreen();if(!s)return;
+    if(setup){if(!SETUP_CARD[s.id])return;}
+    else if(!document.body.classList.contains('ingame')||NO_CARD[s.id])return;
+    var X=twistNow();if(!X)return;
+    var g=setup?SETUP_CARD[s.id]:(curGame()||s.id),k='g:'+g;
+    var S=seenGet(X),day=new Date().toISOString().slice(0,10),F=forGame(X,g,S);
+    if(!F.q&&((!F.note&&!F.chal)||S.notes[k]===day))return;
+    card({note:F.note,chal:F.chal,game:gameName(g),q:F.q,teacher:X.teacher,done:function(){if(F.q)S.seen[F.qi]=1;S.notes[k]=day;seenPut(X,S);}});
+  }
+  /* while a game is open: a button at the top that shows the teacher's note and challenge again */
+  function chip(){
+    var hd=document.querySelector('header'),uc=document.getElementById('userChip');if(!hd||!uc)return;
+    var b=document.getElementById('twChip'),X=null,g='',F=null;
+    if(document.body.classList.contains('ingame')){X=twistNow();
+      if(X){g=curGame();F=forGame(X,g,{seen:{}});if(!F.note&&!F.chal)X=null;}}
+    if(!X){if(b)b.remove();return;}
+    if(!b){b=h('button',{type:'button',class:'tw-chip',id:'twChip','aria-label':'\u2605 Teacher\u2019s twist'},'\u2605',h('span',{text:'Teacher\u2019s twist'}));uc.insertBefore(b,uc.firstChild);}
+    b.onclick=function(){card({note:F.note,chal:F.chal,game:gameName(g),q:null,teacher:X.teacher,again:true});};
+  }
+  /* menu: mark the games the teacher aimed something at */
+  function picks(X){var o={};if(!X)return o;Object.keys(X.t.gn||{}).forEach(function(k){o[k]=1;});(X.t.qs||[]).forEach(function(q){if(q&&q.g)o[q.g]=1;});return o;}
+  function menuPicks(m,X){
+    var P=picks(X),names={};Object.keys(P).forEach(function(k){var n=gameName(k);if(n)names[n]=1;});
+    Array.prototype.forEach.call(m.querySelectorAll('.mcard,.ptile[data-k]'),function(c){
+      var tile=c.classList.contains('ptile'),t=c.querySelector('.body > b'),n=t&&t.firstChild&&t.firstChild.nodeType===3?t.firstChild.nodeValue.trim():'';
+      var want=(tile?!!P[c.dataset.k]:!!names[n])&&!c.classList.contains('locked'),has=c.classList.contains('tw-pick');
+      if(want&&!has){c.classList.add('tw-pick');c.append(h('span',{class:'tw-badge',title:'Teacher\u2019s pick',text:tile?'\u2605':'Teacher\u2019s pick'}));}
+      else if(!want&&has){c.classList.remove('tw-pick');var x=c.querySelector('.tw-badge');if(x)x.remove();}
+    });
+    return Object.keys(names);
   }
   function menuBanner(){
     var m=document.getElementById('s-menu');if(!m)return;
     var X=m.hidden?null:twistNow(),note=X?String(X.t.note||'').trim():'',b=m.querySelector(':scope > .tw-menu');
-    if(!note){if(b)b.remove();return;}
+    var pk=menuPicks(m,X),all=Object.keys(picks(X)).map(gameName).filter(Boolean);
+    if(!note&&!all.length){if(b)b.remove();return;}
     var who=X.teacher&&X.teacher!=='Your teacher'?X.teacher+'\u2019s twist':'Teacher\u2019s twist';
-    if(b&&b.dataset.k===who+note&&m.firstElementChild===b)return;
+    var line=all.length?'Look for Teacher\u2019s pick: '+all.slice(0,6).join(', ')+(all.length>6?' and more':''):'';
+    if(b&&b.dataset.k===who+note+line&&m.firstElementChild===b)return;
     if(b)b.remove();
-    b=h('div',{class:'tw-menu'},h('b',{text:who}),h('span',{text:note}));b.dataset.k=who+note;m.insertBefore(b,m.firstChild);
+    b=h('div',{class:'tw-menu'},h('b',{text:who}),note?h('span',{text:note}):null,line?h('em',{text:line}):null);b.dataset.k=who+note+line;m.insertBefore(b,m.firstChild);
   }
   function start(){
     try{lqBuild();}catch(e){console.error(e);}
     var was=document.body.classList.contains('ingame'),t=0;
     new MutationObserver(function(){
       var now=document.body.classList.contains('ingame');
-      if(now&&!was){clearTimeout(t);t=setTimeout(onGameOpen,450);}
+      if(now&&!was){clearTimeout(t);t=setTimeout(function(){onGameOpen(false);},450);}
+      if(now!==was)setTimeout(function(){try{chip();}catch(e){}},500);
       was=now;
     }).observe(document.body,{attributes:true,attributeFilter:['class']});
+    Object.keys(SETUP_CARD).forEach(function(id){var e=document.getElementById(id);if(!e)return;
+      new MutationObserver(function(){if(!e.hidden)setTimeout(function(){onGameOpen(true);},350);}).observe(e,{attributes:true,attributeFilter:['hidden']});});
     var m=document.getElementById('s-menu');
     if(m){var mo=new MutationObserver(function(){try{menuBanner();}catch(e){}});
-      mo.observe(m,{attributes:true,attributeFilter:['hidden'],childList:true});
+      mo.observe(m,{attributes:true,attributeFilter:['hidden'],childList:true,subtree:true});
       setInterval(function(){if(!m.hidden)try{menuBanner();}catch(e){}},5000);}
   }
   window.TTTwist={mountDash:mountDash,preview:card,_clean:cleanQs,init:function(b){BR=b;try{b.wrapLive(lqWrap);}catch(e){console.error(e);}}};

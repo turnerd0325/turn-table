@@ -3976,7 +3976,7 @@ body.cfproj #s-ng[data-g="casefile"] .cfhead b{font-size:26px}
 <script src="tt-getting-started.js?v=2"></script>
 <script src="tt-teacher-help.js?v=3"></script>
 <script src="tt-game-fit.js?v=2"></script>
-<script src="tt-twist.js?v=1"></script>
+<script src="tt-twist.js?v=2"></script>
 <script>
 (function(){
 'use strict';
@@ -21549,7 +21549,7 @@ document.querySelectorAll('i[data-logo]').forEach(x=>{x.outerHTML=ART.logo(+x.da
 if(!storageOK)$('warn').hidden=false;
 if(me)goMenu();else{renderLogin();show('s-login');}
 /* Teacher Twist (tt-twist.js) reads the signed-in student or teacher and adds the teacher's Live Quiz questions through this bridge */
-try{if(window.TTTwist)TTTwist.init({prof:()=>prof(),teacherId:()=>(TA.me&&TA.me.teacher&&TA.me.teacher.id)||'',wrapLive:f=>{const g0=genLiveQs;genLiveQs=f(g0);}});}catch(e){console.error(e);}
+try{if(window.TTTwist)TTTwist.init({prof:()=>prof(),games:()=>SW_GAMES,game:()=>scGame,teacherId:()=>(TA.me&&TA.me.teacher&&TA.me.teacher.id)||'',wrapLive:f=>{const g0=genLiveQs;genLiveQs=f(g0);}});}catch(e){console.error(e);}
 /* links from the landing page: ?teacher (sign in) and ?teacher=new (create account) */
 ttSrcCapture(); /* save the visitor's source (utm/fbclid) whatever screen they land on */
 (()=>{const sp=new URLSearchParams(location.search),tq=sp.get('teacher');if(tq===null)return;
