@@ -157,7 +157,9 @@ const TSTD={game:null,rows:null,cls:null,busy:false};
 async function tstLoad(C){
   TSTD.cls=C.id;TSTD.busy=true;
   try{const r=await rpc('tt_a_tests',{p_class:C.id},10000);TSTD.rows=r&&r.ok?r.rows:[];}catch(e){TSTD.rows=null;}
-  TSTD.busy=false;if(TA&&TA.cls===C.id)renderDash();
+  TSTD.busy=false;
+  /* redraw only when scores arrived: redrawing after a failed load asks again at once, over and over */
+  if(TA&&TA.cls===C.id&&TSTD.rows!==null)renderDash();
 }
 async function tstSetWindow(C,g,v){
   const prev=Object.assign({},C.tests||{}),next=Object.assign({},prev);if(v)next[g]=v;else delete next[g];

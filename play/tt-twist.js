@@ -152,6 +152,18 @@
 .tw-lvl{display:flex;gap:4px;background:#e9eff5;border-radius:12px;padding:4px}
 .tw-lvl button{font:inherit;font-weight:750;font-size:14.5px;border:0;background:transparent;color:#42566a;border-radius:9px;padding:8px 16px;cursor:pointer}
 .tw-lvl button[aria-checked=true]{background:#1e8c74;color:#fff;box-shadow:0 4px 10px -6px rgba(8,60,48,.8)}
+body .card.tw-home{border:3px solid #e8833a;margin-top:10px;background:linear-gradient(180deg,#fff6ec,#fff 130px);padding:14px 18px 16px;box-shadow:0 14px 30px -18px rgba(232,131,58,.8)}
+.tw-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,520px);gap:8px 20px;align-items:center}
+.tw-home .tw-h{align-items:center;font-size:22px;margin:0}
+.tw-new{font:800 11.5px Inter,system-ui,sans-serif;letter-spacing:.09em;background:#b9530c;color:#fff;border-radius:999px;padding:4px 10px}
+.tw-home .tw-p{margin:2px 0 6px;font-size:14.5px}
+.tw-wip{margin:0;font-size:13px;line-height:1.45;color:#42566a}
+.tw-wip b{color:#8a3f06}
+.tw-wip a{color:#17705c;font-weight:700}
+.tw-home .tw-switch{margin:0;max-width:none;background:#fbe6d2}
+.tw-home .tw-panel:not([hidden]){margin:14px 0 0}
+.tw-home .tw-msg:empty{display:none}
+@media (max-width:900px){.tw-top{grid-template-columns:minmax(0,1fr)}}
 .tw-sep{height:1px;background:rgba(18,40,59,.1);margin:16px 0 12px}
 @media (max-width:640px){.tw-gnrow{grid-template-columns:1fr}}
 /* student side */
@@ -392,9 +404,14 @@
       else say(C.twist&&C.twist.on?'':'Fill it in, then tap Save twist to switch it on for this class.');
     });
     panel.hidden=!D.on;liveTxt();
-    node.className='card tw-card tw-box';
-    node.replaceChildren(h('div',{class:'tw-h'},'Teacher Twist for '+C.name,live),
-      h('p',{class:'tw-p',text:'Keep the standard games, or add your own touch for this class before students play on their own devices.'}),sw,panel,msg);
+    node.className='card tw-card tw-box tw-home';
+    node.replaceChildren(h('div',{class:'tw-top'},
+      h('div',{class:'tw-intro'},
+        h('div',{class:'tw-h'},h('span',{class:'tw-new',text:'NEW'}),h('span',{text:'Teacher Twist for '+C.name}),live),
+        h('p',{class:'tw-p',text:'Make the games yours: choose question difficulty, then add your own notes, goals and questions.'}),
+        h('p',{class:'tw-wip'},h('b',{text:'Work in progress. More to come.'}),' I want as much teacher input as possible. ',
+          h('a',{href:'mailto:dennisturner@thesciencehooklab.com?subject=Teacher%20Twist%20idea',text:'Email me your idea'}),' or text me at (518) 245-6916.')),
+      sw),panel,msg);
   }
 
   /* ================= 3. STUDENTS ================= */

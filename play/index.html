@@ -3012,7 +3012,7 @@ body.cfproj #s-ng[data-g="casefile"] .cfhead b{font-size:26px}
 .nickwarn{margin:6px 0 10px;padding:10px 12px;border-radius:12px;background:#fff4d6;border:2px solid #f0c24a;color:#5a3d00;font-size:14.5px;line-height:1.4}.nickwarn b{display:block;color:#3d2900}
 .tm{font-size:.5em;vertical-align:super;line-height:0;margin-left:.08em;font-weight:600;letter-spacing:0}
 </style>
-<link rel="stylesheet" href="tt-theme.css?v=4">
+<link rel="stylesheet" href="tt-theme.css?v=5">
 <link rel="stylesheet" href="tt-game-fit.css?v=1">
 <link rel="stylesheet" href="tt-game-look.css?v=1">
 </head>
@@ -3975,9 +3975,9 @@ body.cfproj #s-ng[data-g="casefile"] .cfhead b{font-size:26px}
 <div id="countdown" hidden><div id="cdNum"></div></div>
 
 <script src="tt-getting-started.js?v=2"></script>
-<script src="tt-teacher-help.js?v=3"></script>
+<script src="tt-teacher-help.js?v=4"></script>
 <script src="tt-game-fit.js?v=2"></script>
-<script src="tt-twist.js?v=3"></script>
+<script src="tt-twist.js?v=4"></script>
 <script>
 (function(){
 'use strict';
@@ -5734,15 +5734,28 @@ function renderDash(){
   const els=[];
   /* Getting started checklist (trial teachers only; the score server decides who sees it). */
   const gs=document.createElement('div');gs.id='gsMount';gs.hidden=true;
-  const navl=(txt,fn,cls)=>h('button',{class:'td-navl'+(cls?' '+cls:''),type:'button',onclick:fn},txt);
+  const tabIco={data:'<path d="M5 20V11M12 20V4M19 20v-6"/>',games:'<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/>',roster:'<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M16 5a3 3 0 0 1 0 6M18 14c2 .8 3 3 3 6"/>',chat:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',card:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/>',star:'<path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.2 6L12 16.7 6.5 19.6l1.2-6L3.2 9.4l6.1-.8z"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M4 7l8 6 8-6"/>'};
+  const tab=(txt,icon,tone,fn)=>{const i=h('span',{class:'td-tico','aria-hidden':'true'});i.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+tabIco[icon]+'</svg>';
+    return h('button',{class:'td-tab tone-'+tone,type:'button',onclick:fn},i,h('span',null,txt));};
+  const play=h('button',{class:'td-play',type:'button',onclick:teacherPlay},h('span',{class:'td-playico','aria-hidden':'true'},'▶'),
+    h('span',{class:'td-playtxt'},h('b',null,'Play the games'),h('small',null,'Try every game and test yourself. Nothing is saved to a class.')));
   els.push(h('div',{class:'td-head'},
-    h('div',{class:'td-hrow'},h('h2',{class:'td-hello'},`Hi, ${T.name}!`),
-      h('div',{class:'td-meta'},h('div',{class:'td-plan'+(T.expired?' bad':'')},planTxt),
-        T.limits&&!T.limits.unlimited?h('div',{class:'td-use'+(T.limits.students>=T.limits.max_students*.9||T.limits.classes>=T.limits.max_classes?' near':'')},
-          `Classes ${T.limits.classes} of ${T.limits.max_classes} · Students ${T.limits.students} of ${T.limits.max_students}`):null)),
-    h('nav',{class:'td-nav','aria-label':'Teacher pages'},h('button',{class:'btn good td-play',type:'button',onclick:teacherPlay},I('play'),' Play the games'),navl([I('chart'),' Progress & data'],()=>openProgress()),navl('Class Games',()=>{if(needWrite()){renderCG();showT('s-cg');}}),navl('Roster & scores',openRoster),navl('Student feedback',openTeacherFeedback),T.role!=='founder'&&!T.needs_card&&(T.plan==='paid'||(T.plan==='trial'&&!T.card_skipped))?navl('Manage billing',openBilling):null,T.role==='founder'?navl('Founder panel',openFounder):null,T.role==='founder'?navl('Inbox',()=>window.open('https://app.thesciencehooklab.com/admin/inbox','_blank','noopener')):null,navl('Sign out',taLogout,'out')),
-    h('p',{class:'td-trynote'},h('b',null,'Try every game yourself. '),'Play any game as a student would, including Review, Pre-Test and Post-Test. Nothing you do there is saved to a class.'),
-    h('p',{class:'sub',style:'margin:6px 0 0;font-size:13px'},'Need help setting up your class? Text me at ',h('a',{class:'tlink',href:'sms:+15182456916'},'(518) 245-6916'))));
+    h('div',{class:'td-hrow'},
+      h('div',{class:'td-id'},h('h2',{class:'td-hello'},`Hi, ${T.name}!`),
+        h('div',{class:'td-meta'},h('span',{class:'td-plan'+(T.expired?' bad':'')},planTxt),
+          T.limits&&!T.limits.unlimited?h('span',{class:'td-use'+(T.limits.students>=T.limits.max_students*.9||T.limits.classes>=T.limits.max_classes?' near':'')},
+            `Classes ${T.limits.classes} of ${T.limits.max_classes} · Students ${T.limits.students} of ${T.limits.max_students}`):null,
+          h('button',{class:'td-out',type:'button',onclick:taLogout},'Sign out')),
+        h('div',{class:'td-help'},'Need help setting up? Text me at ',h('a',{class:'tlink',href:'sms:+15182456916'},'(518) 245-6916'))),
+      play),
+    h('nav',{class:'td-tabs','aria-label':'Teacher pages'},
+      tab('Progress & data','data','blue',()=>openProgress()),
+      tab('Class Games','games','purple',()=>{if(needWrite()){renderCG();showT('s-cg');}}),
+      tab('Roster & scores','roster','teal',openRoster),
+      tab('Student feedback','chat','orange',openTeacherFeedback),
+      T.role!=='founder'&&!T.needs_card&&(T.plan==='paid'||(T.plan==='trial'&&!T.card_skipped))?tab('Manage billing','card','navy',openBilling):null,
+      T.role==='founder'?tab('Founder panel','star','rose',openFounder):null,
+      T.role==='founder'?tab('Inbox','mail','navy',()=>window.open('https://app.thesciencehooklab.com/admin/inbox','_blank','noopener')):null)));
   els.push(gs);
   els.push(
     T.expired&&T.free_lock?h('div',{class:'td-banner'},h('b',null,'Your free trial has ended. '),'Your students can still play the free version: Speed Find, Cell Shop and Moonwatch (first levels, 3 plays a day). Everything else, Pre-Test and Post-Test, and Class Games come with a membership. ',h('a',{href:'#',onclick:e=>{e.preventDefault();goCheckout({trial:0});}},'Upgrade now')):
@@ -5750,15 +5763,21 @@ T.expired?h('div',{class:'td-banner'},'Your free trial has ended. You can still 
     TT_CHECKOUT_LIVE&&T.card_skipped&&T.plan==='trial'?h('div',{class:'td-up'},h('div',null,h('b',null,'Free day pass. '),h('span',null,'Add a card any time to get your full 7-day free trial. No charge until it ends.')),h('div',{class:'td-upact'},h('a',{class:'btn sm good',href:'#',onclick:e=>{e.preventDefault();goCheckout();}},'Add my card'))):
     TT_CHECKOUT_LIVE&&T.plan==='trial'&&T.role!=='founder'?h('div',{class:'td-up'},h('div',null,h('b',null,'Founding price: $36 a year '),h('s',null,'$49'),h('b',{class:'td-save'},' You save $13 every year.'),h('span',null,' Locked in for as long as you stay, for the first 100 teachers. Turn-Table unlocks as soon as you check out.')),h('div',{class:'td-upact'},h('a',{class:'btn sm good',href:'#',onclick:e=>{e.preventDefault();goCheckout({trial:0});}},'Upgrade now'),h('a',{class:'td-month',href:'#',onclick:e=>{e.preventDefault();goCheckout({trial:0,billing:'monthly'});}},'or pay monthly, $7 a month'))):null
 );
+  const step=(n,...kids)=>h('li',null,h('i',null,n),h('span',null,...kids));
   els.push(h('div',{class:'card td-classes'},
-    h('h3',{class:'td-sec',style:'margin-top:0'},'Your classes'),
-    h('div',{class:'td-chips'},...K.map(c=>h('button',{class:'td-chip'+(C&&c.id===C.id?' on':'')+(c.archived?' arch':''),type:'button',onclick:()=>{TA.cls=c.id;store.set('tt_tcls',c.id);renderDash();}},c.name+(c.archived?' (archived)':''),h('small',null,` · ${c.students} student${c.students===1?'':'s'}`))),
+    h('div',{class:'td-chips'},h('h3',{class:'td-sec'},'Your classes'),
+      ...K.map(c=>h('button',{class:'td-chip'+(C&&c.id===C.id?' on':'')+(c.archived?' arch':''),type:'button',title:`${c.name}: ${c.students} student${c.students===1?'':'s'}`,onclick:()=>{TA.cls=c.id;store.set('tt_tcls',c.id);renderDash();}},c.name+(c.archived?' (archived)':''),c.archived&&!c.students?null:h('small',null,C&&c.id===C.id?` · ${c.students} student${c.students===1?'':'s'}`:` · ${c.students}`))),
       h('button',{class:'td-chip add',type:'button',onclick:newClass},'+ New class')),
     C?h('div',{class:'td-class'},
-      h('div',{class:'td-code'},h('div',{class:'lbl'},'Class code for '+C.name),h('div',{class:'big',id:'tdCode'},C.code),
-        h('div',{class:'how'},'Students open ',h('b',null,location.host||'Turn-Table'),', tap ',h('b',null,"I'm new here"),', and type this code. Remind them: a nickname, never their full name.')),
+      h('div',{class:'td-code'},h('div',{class:'lbl'},'Class code for '+C.name),
+        h('div',{class:'td-coderow'},h('div',{class:'big',id:'tdCode'},C.code),
+          h('button',{class:'td-copy',type:'button',onclick:async function(){const ok=await copyText(C.code);this.textContent=ok?'Copied!':'Select the code to copy';setTimeout(()=>{this.textContent='Copy code';},1800);}},'Copy code'))),
+      h('div',{class:'td-how'},h('b',null,'How students join'),
+        h('ol',null,
+          step('1','Open ',h('strong',null,location.host||'Turn-Table')),
+          step('2','Tap ',h('strong',null,"I'm new here")),
+          step('3','Type the class code and a nickname, never their full name'))),
       h('div',{class:'td-acts'},
-        act('Copy code',async function(){const ok=await copyText(C.code);this.textContent=ok?'Copied!':'Select the code to copy';setTimeout(()=>{this.textContent='Copy code';},1800);}),
         act('Rename class',()=>renameClass(C)),act('New code',()=>newCode(C)),act(C.archived?'Restore class':'Archive class',()=>archiveClass(C)),act('Student forgot their PIN?',()=>{try{TTTeacherHelp.pinFinder();}catch(e){openRoster();}}))):h('p',{class:'sub'},'Make your first class to get a code for your students.')));
   if(C){
     const off=new Set(C.games_off||[]);
@@ -21169,7 +21188,9 @@ const TSTD={game:null,rows:null,cls:null,busy:false};
 async function tstLoad(C){
   TSTD.cls=C.id;TSTD.busy=true;
   try{const r=await rpc('tt_a_tests',{p_class:C.id},10000);TSTD.rows=r&&r.ok?r.rows:[];}catch(e){TSTD.rows=null;}
-  TSTD.busy=false;if(TA&&TA.cls===C.id)renderDash();
+  TSTD.busy=false;
+  /* redraw only when scores arrived: redrawing after a failed load asks again at once, over and over */
+  if(TA&&TA.cls===C.id&&TSTD.rows!==null)renderDash();
 }
 async function tstSetWindow(C,g,v){
   const prev=Object.assign({},C.tests||{}),next=Object.assign({},prev);if(v)next[g]=v;else delete next[g];

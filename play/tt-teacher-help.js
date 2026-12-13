@@ -18,6 +18,16 @@
   /* ------------------------------------------------------------------ content */
   var CHANGELOG = [
     {
+      id: '2026-12-13', date: '2026-12-13', title: 'Teacher Twist (work in progress) and a new dashboard',
+      improvements: [
+        ['Teacher Twist: your own spin on the games', 'On your dashboard, under your class code. Add a note, a goal for any game or your own warm-up questions. Students see them while they play.'],
+        ['Ready-made ideas', 'Pick a game and tap one of three common goals for it, then edit it if you like.'],
+        ['Easier science questions', 'Switch a class to Easier and the typed Science Check gives helpful words and a sentence starter from the first try.'],
+        ['A clearer dashboard', 'Bigger Play the games button, colored tabs and a more compact class code area.'],
+        ['Still a work in progress', 'More is coming, and I want as much teacher input as possible. Email me your idea at dennisturner@thesciencehooklab.com or text me at (518) 245-6916.']
+      ]
+    },
+    {
       id: '2026-12-11', date: '2026-12-11', title: 'Clearer directions, fairer answers, one-screen games',
       improvements: [
         ['Step-by-step directions with a pointer', 'In the subject games, Separation Station, Laser Maze, Blackout!, Coaster Architect and Evidence Lab, the yellow direction bar now gives one numbered step at a time, says where to look (LEFT, RIGHT, BELOW), and an animated hand points to the exact spot whenever the next step moves to a different part of the screen.'],
