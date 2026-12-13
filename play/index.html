@@ -3013,6 +3013,7 @@ body.cfproj #s-ng[data-g="casefile"] .cfhead b{font-size:26px}
 </style>
 <link rel="stylesheet" href="tt-theme.css?v=4">
 <link rel="stylesheet" href="tt-game-fit.css?v=1">
+<link rel="stylesheet" href="tt-game-look.css?v=1">
 </head>
 <body>
 <header>
@@ -3974,7 +3975,8 @@ body.cfproj #s-ng[data-g="casefile"] .cfhead b{font-size:26px}
 
 <script src="tt-getting-started.js?v=2"></script>
 <script src="tt-teacher-help.js?v=3"></script>
-<script src="tt-game-fit.js?v=1"></script>
+<script src="tt-game-fit.js?v=2"></script>
+<script src="tt-twist.js?v=1"></script>
 <script>
 (function(){
 'use strict';
@@ -5760,6 +5762,8 @@ T.expired?h('div',{class:'td-banner'},'Your free trial has ended. You can still 
   if(C){
     const off=new Set(C.games_off||[]);
     const onN=SW_GAMES.filter(g=>!off.has(g[0])).length;
+    /* Teacher Twist (tt-twist.js): the teacher's note and warm-up questions for this class */
+    if(!C.archived){const tw=document.createElement('div');tw.id='twMount';els.push(tw);}
     els.push(h('div',{class:'card',style:'margin-top:14px'},
       h('h3',{class:'td-sec',style:'margin-top:0'},`Games for ${C.name}`),
       h('p',{class:'sub',style:'margin:0 0 6px'},`Flip a switch to open or lock a game for this class. Students see the change the next time they open their menu. ${onN} of ${SW_GAMES.length} are open. You can switch games on and off, but you can't change what is inside a game.`),
@@ -5771,6 +5775,7 @@ T.expired?h('div',{class:'td-banner'},'Your free trial has ended. You can still 
   if(T.role!=='founder'&&q.has('founder'))els.push(h('p',{style:'margin-top:14px'},act('Claim founder access',claimFounder)));
   body.replaceChildren(...els.filter(Boolean));
   try{if(window.TTTeacherHelp)TTTeacherHelp.afterDash();}catch(e){}
+  try{if(window.TTTwist&&C&&$('twMount'))TTTwist.mountDash($('twMount'),{rpc,cls:C,needWrite,teacher:T});}catch(e){console.error(e);}
   try{if(window.TTGettingStarted)TTGettingStarted.mount(gs,{rpc,me:M,classId:C?C.id:null,siteHost:location.host,actions:{
     newClass,
     classGames:()=>{if(needWrite()){renderCG();showT('s-cg');}},
@@ -21543,6 +21548,8 @@ document.querySelectorAll('i[data-logo]').forEach(x=>{x.outerHTML=ART.logo(+x.da
 /* ================= START ================= */
 if(!storageOK)$('warn').hidden=false;
 if(me)goMenu();else{renderLogin();show('s-login');}
+/* Teacher Twist (tt-twist.js) reads the signed-in student or teacher and adds the teacher's Live Quiz questions through this bridge */
+try{if(window.TTTwist)TTTwist.init({prof:()=>prof(),teacherId:()=>(TA.me&&TA.me.teacher&&TA.me.teacher.id)||'',wrapLive:f=>{const g0=genLiveQs;genLiveQs=f(g0);}});}catch(e){console.error(e);}
 /* links from the landing page: ?teacher (sign in) and ?teacher=new (create account) */
 ttSrcCapture(); /* save the visitor's source (utm/fbclid) whatever screen they land on */
 (()=>{const sp=new URLSearchParams(location.search),tq=sp.get('teacher');if(tq===null)return;

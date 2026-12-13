@@ -31,6 +31,7 @@
     var below=Math.max(0,mr.bottom-r.bottom);
     var h=Math.floor(window.innerHeight-(r.top+window.scrollY)-below-10);
     h=Math.max(220,e.classList.contains('evstage')?h:Math.min(h,Math.floor(room/ratio)));
+    var old=s.querySelector('.tt-stage');if(old!==e){if(old)old.classList.remove('tt-stage');e.classList.add('tt-stage');}
     if(Math.abs(h-(parseFloat(s.style.getPropertyValue('--tt-fit'))||0))>1){
       s.style.setProperty('--tt-fit',h+'px');s.style.setProperty('--tt-fit-w',Math.floor(h*ratio)+'px');}
   }
@@ -67,6 +68,14 @@
     /* a new level starts with the directions back above the controls */
     var nm=s.querySelector('.clue.cacl b');
     if(nm)new MutationObserver(function(){s.classList.remove('tt-tight');later();}).observe(nm,{childList:true,characterData:true,subtree:true});
+  });
+  /* new directions flash once so nobody misses that they changed */
+  Array.prototype.forEach.call(document.querySelectorAll('.coach'),function(c){
+    var t=0;new MutationObserver(function(){
+      if(!document.body.classList.contains('ingame'))return;
+      c.classList.remove('tt-new');void c.offsetWidth;c.classList.add('tt-new');
+      clearTimeout(t);t=setTimeout(function(){c.classList.remove('tt-new');},950);later();
+    }).observe(c,{childList:true});
   });
   fit();
 })();
