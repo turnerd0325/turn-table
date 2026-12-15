@@ -291,6 +291,29 @@ section{position:relative}
 .wins b{display:block;color:#fff;font-size:18px;font-weight:700;line-height:1.2}
 .wins span{display:block;color:#b3c0de;font-size:15px;line-height:1.5;margin-top:6px}
 @media(max-width:1100px){.wins{grid-template-columns:1fr 1fr}}
+.yours{background:linear-gradient(180deg,#fff7e8 0%,#ffeed3 100%);border-top:4px solid #e8832a;border-bottom:1px solid #f1d7ad}
+.yours .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.02fr);gap:56px;align-items:center}
+.ytag{display:inline-flex;align-items:center;gap:10px;margin:0 0 18px;font-size:15px;font-weight:700;color:#8a3d06;letter-spacing:.02em}
+.ytag b{background:#b4530a;color:#fff;border-radius:999px;padding:4px 11px;font-size:12.5px;letter-spacing:.08em}
+.yours h2{font-size:clamp(34px,3.8vw,52px);max-width:16ch}
+.yours .lede{margin:20px 0 26px;max-width:50ch}
+.ylist{list-style:none;margin:0 0 30px;padding:0;display:grid;gap:16px}
+.ylist li{display:flex;gap:14px;align-items:flex-start}
+.ylist i{flex:none;width:28px;height:28px;border-radius:50%;background:#e8832a;color:#fff;font:800 15px/28px var(--display);text-align:center;font-style:normal;margin-top:1px}
+.ylist b{display:block;color:var(--ink);font-size:18px;font-weight:700;line-height:1.25}
+.ylist span{display:block;color:#3b4a66;font-size:15.5px;line-height:1.5;margin-top:3px}
+.yours .ctas{display:flex;gap:14px;flex-wrap:wrap}
+.yfine{margin:18px 0 0;font-size:14.5px;color:#5a6785;max-width:56ch}
+.yours-shots{position:relative;padding-bottom:70px}
+.yours-shots figure{margin:0}
+.yours-shots img{display:block;width:100%;height:auto;border-radius:18px}
+.ypanel img{box-shadow:0 24px 60px -18px rgba(70,40,5,.35),0 0 0 1px rgba(232,131,42,.25)}
+.ycard{position:absolute;right:-14px;bottom:0;width:58%}
+.ycard img{box-shadow:0 22px 50px -12px rgba(7,19,48,.5)}
+.yours-shots figcaption{position:absolute;right:14px;top:-14px;background:#0c1630;color:#fff;font-size:13.5px;font-weight:700;border-radius:999px;padding:6px 13px}
+.ycard figcaption{left:auto;right:14px;top:-14px;background:#16784f}
+@media(max-width:1000px){.yours .wrap{grid-template-columns:1fr;gap:40px}.ycard{right:0}}
+@media(max-width:560px){.yours .wrap{gap:32px}.ylist b{font-size:17px}.ylist span{font-size:15px}.yours-shots{padding-bottom:56px}.ycard{width:70%;right:0}.yours-shots figcaption{font-size:12.5px}.yours .ctas .btn{width:100%}}
 .hero-ngss{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0 0;font-size:15px;font-weight:600;color:#cfd8ee}
 .hero-ngss b{background:#fff;color:#13235a;font-weight:900;letter-spacing:.08em;border-radius:999px;padding:3px 11px;font-size:12.5px}
 .el .tx small .org{font-weight:900;letter-spacing:.04em;margin-right:4px}
@@ -556,12 +579,34 @@ h2{background:linear-gradient(100deg,var(--ink) 0%,var(--ink) 60%,#2b3f86 100%);
     <ul class="wins" aria-label="What Turn-Table does for you">
       <li><i>1</i><div><b>Guessing doesn't pay.</b><span>Every point comes from using the science. Limited tries and a reason for every miss, so clicking until it works gets nothing.</span></div></li>
       <li><i>2</i><div><b>See who actually knows it.</b><span>Pre-Test and Post-Test growth for every student. Project it with names hidden, or download a CSV.</span></div></li>
-      <li><i>3</i><div><b>Make it yours.</b><span>Teacher Twist: set the question difficulty, add a note, give a game a goal and write your own warm-up questions.</span></div></li>
+      <li><i>3</i><div><b><a href="#yours" style="color:inherit;text-decoration:underline;text-decoration-color:rgba(255,255,255,.4);text-underline-offset:3px">Make it yours.</a></b><span>Teacher Twist: set the question difficulty, add a note, give a game a goal and write your own warm-up questions.</span></div></li>
       <li><i>4</i><div><b>Nothing to set up for students.</b><span>A class code, a nickname and a 4-digit PIN. No emails, no real names, nothing to install. Runs on any Chromebook.</span></div></li>
     </ul>
   </div>
   <div class="wrap strip-head"><b>All 30 games</b><a href="#games">See the full list</a></div>
   <div class="strip" aria-label="All 30 games"><div class="belt" id="belt"></div></div>
+</section>
+
+<section class="pad yours" id="yours">
+  <div class="wrap">
+    <div class="yours-copy">
+      <p class="ytag"><b>NEW</b>Teacher Twist</p>
+      <h2>Make every game fit your class.</h2>
+      <p class="lede">Set it once for each class. Students see your note, goal and question the moment they open a game, so the same 30 games can match what you're teaching this week.</p>
+      <ul class="ylist">
+        <li><i>1</i><div><b>Set the question difficulty.</b><span>Standard or Easier. Easier gives students words to use and a sentence starter on Science Check, and shows a model answer after 3 tries instead of 5.</span></div></li>
+        <li><i>2</i><div><b>Add a note to every game.</b><span>Type your own or tap a quick note, like "Read every hint before you guess again."</span></div></li>
+        <li><i>3</i><div><b>Give any game a goal.</b><span>Ready-made ideas for every game, like "Get your average under 4 seconds per element." Students can reread it while they play.</span></div></li>
+        <li><i>4</i><div><b>Write your own warm-up questions.</b><span>Up to 12. Each student gets one when they open a game, and Live Quiz can use them too. Warm-up answers aren't graded or saved.</span></div></li>
+      </ul>
+      <div class="ctas"><a class="btn sun" href="/play/?teacher=new">Try it free for 7 days</a><a class="btn line" href="#how">How the games work</a></div>
+      <p class="yfine">Prefer the games as built? Switch back to Standard games with one click, and flip any game on or off for each class.</p>
+    </div>
+    <div class="yours-shots" aria-label="Teacher Twist on the teacher dashboard and what students see">
+      <figure class="ypanel"><img src="welcome/img/twist-panel.webp" width="1500" height="1426" alt="The Teacher Twist panel on the teacher dashboard: question difficulty set to Easier, a note for every game, a Speed Find goal and a place to add your own questions." loading="lazy" decoding="async"><figcaption>What you set on your dashboard</figcaption></figure>
+      <figure class="ycard"><img src="welcome/img/twist-student.webp" width="900" height="779" alt="What a student sees before playing: the teacher's note and a warm-up question about the noble gases with four answers." loading="lazy" decoding="async"><figcaption>What students see before they play</figcaption></figure>
+    </div>
+  </div>
 </section>
 
 <section class="pad problem" id="how">
