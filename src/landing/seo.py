@@ -9,7 +9,7 @@ def ld_json(t,g):
     faq=[]
     for q,a in re.findall(r'<details><summary>(.*?)</summary><p>(.*?)</p></details>',t,re.S):
         a=html.unescape(re.sub(r'<[^>]+>','',a));faq.append({"@type":"Question","name":html.unescape(q),"acceptedAnswer":{"@type":"Answer","text":a}})
-    stds=sorted({s.strip() if s.strip().startswith(('MS-','HS-')) else 'MS-'+s.strip() for x in g for s in x['std'].split('·')})
+    stds=sorted({(s.strip() if s.strip().startswith(('MS-','HS-')) else 'MS-'+s.strip()) for x in g for s in x['std'].split('·') if re.match(r'^(MS-|HS-)?[A-Z]+\d-\d$',s.strip())})
     pub={"@type":"Organization","@id":"https://thesciencehooklab.com/#org","name":"The Science Hook Lab","url":"https://thesciencehooklab.com"}
     app={"@type":"WebApplication","@id":SITE+"/#app","name":"Turn-Table","url":SITE+"/",
       "applicationCategory":"EducationalApplication","operatingSystem":"Web browser, ChromeOS",
