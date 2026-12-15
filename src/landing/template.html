@@ -103,7 +103,7 @@ section{position:relative}
 .hero .wrap{position:relative;display:grid;grid-template-columns:1.08fr .92fr;gap:48px;align-items:center;padding-top:128px;padding-bottom:64px}
 .kicker{display:inline-flex;align-items:center;gap:10px;font-size:15px;font-weight:600;color:var(--sun2);margin-bottom:26px}
 .kicker i{width:8px;height:8px;border-radius:50%;background:var(--sun);box-shadow:0 0 12px var(--sun)}
-.hero h1{color:#fff;font-size:clamp(40px,4vw,58px);font-weight:760;letter-spacing:-.018em;line-height:1.02;font-stretch:94%}
+.hero h1{color:#fff;font-size:clamp(36px,3.5vw,50px);font-weight:760;letter-spacing:-.018em;line-height:1.02;font-stretch:94%}
 .hero h1 span{display:block;color:#8ea0cc;font-weight:560;margin-top:.12em}
 .hero .lede{color:#b3c0de;margin:26px 0 34px;font-size:20px;max-width:52ch}
 .hero .ctas{display:flex;gap:14px;flex-wrap:wrap}
@@ -285,6 +285,12 @@ section{position:relative}
 .nchip b{font-weight:900;color:#13235a;letter-spacing:.04em}.nchip.ny{color:#8a4b00;background:#fff4dc;border-color:#f3cf86}.nchip.ny b{color:#5a3500}
 .ntx{font-size:15.5px;line-height:1.4;color:var(--ink)}.ntx small{display:block;margin-top:3px;font-size:14px;color:var(--muted)}.ntx small b{color:var(--ink)}
 .ngss-foot{margin:18px 0 0;font-size:14px;line-height:1.55;color:var(--muted)}
+.wins{list-style:none;margin:8px 0 0;padding:0;grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.wins li{display:flex;flex-direction:column;gap:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:20px 20px 22px}
+.wins i{flex:none;width:28px;height:28px;border-radius:50%;background:var(--sun);color:#13235a;font:800 15px/28px var(--display);text-align:center;font-style:normal}
+.wins b{display:block;color:#fff;font-size:18px;font-weight:700;line-height:1.2}
+.wins span{display:block;color:#b3c0de;font-size:15px;line-height:1.5;margin-top:6px}
+@media(max-width:1100px){.wins{grid-template-columns:1fr 1fr}}
 .hero-ngss{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0 0;font-size:15px;font-weight:600;color:#cfd8ee}
 .hero-ngss b{background:#fff;color:#13235a;font-weight:900;letter-spacing:.08em;border-radius:999px;padding:3px 11px;font-size:12.5px}
 .el .tx small .org{font-weight:900;letter-spacing:.04em;margin-right:4px}
@@ -460,6 +466,10 @@ h2{background:linear-gradient(100deg,var(--ink) 0%,var(--ink) 60%,#2b3f86 100%);
   .hero h1{font-size:31px;line-height:1.06}
   .hero h1 span{font-size:.82em}
   .hero .lede{font-size:16.5px;line-height:1.5;margin:14px 0 16px}
+  .wins{grid-template-columns:1fr;gap:12px;margin-top:4px}
+  .wins li{padding:16px 16px 18px;flex-direction:row;align-items:flex-start;gap:12px}
+  .wins b{font-size:16.5px}
+  .wins span{font-size:14.5px;margin-top:4px}
   .deal{font-size:14px;padding:9px 12px;margin-bottom:12px;gap:4px 8px}
   .deal code{font-size:14px}
   .offer{font-size:15.5px;margin-bottom:14px}
@@ -522,8 +532,8 @@ h2{background:linear-gradient(100deg,var(--ink) 0%,var(--ink) 60%,#2b3f86 100%);
   <div class="wrap">
     <div>
       <p class="kicker"><i></i>Made by a 7th grade science teacher</p>
-      <h1>Science review kids can't guess their way through.<span>Every point comes from the science.</span></h1>
-      <p class="lede">No three questions and then a reward game that has nothing to do with science. In Turn-Table, the science <em>is</em> the game: build the atom, wire the circuit, rebuild Pangaea. {{N_GAMES}} NGSS games that run on any Chromebook.</p>
+      <h1>Review games kids can't guess their way through.<span>And you see who actually knows it.</span></h1>
+      <p class="lede">Most review games make science the ticket to a game that has nothing to do with science, so kids rush the questions. In Turn-Table, the science <em>is</em> the game: build the atom, wire the circuit, rebuild Pangaea. A wrong answer gets a reason, not a red X, and your dashboard shows who really gets it.</p>
       <p class="deal" id="heroDeal" hidden><b>Cyber Monday</b>Code <code>CYBORGMON</code> takes 30% off your first year. Ends Tue 10 am ET.</p>
       <p class="offer"><b>$36 a year</b> founding price for the first 100 teachers · <b>7 days free</b></p>
       <div class="ctas">
@@ -543,6 +553,12 @@ h2{background:linear-gradient(100deg,var(--ink) 0%,var(--ink) 60%,#2b3f86 100%);
       <figure class="shot back"><img src="{{BASE}}img/strata.webp" width="1600" height="833" alt="Deep Time: students read a cross-section of rock layers and put Earth's history in order."><figcaption><i style="background:#f0a64a"></i>Earth &amp; Space · Deep Time</figcaption></figure>
       <figure class="shot front"><img src="{{BASE}}img/atom.webp" width="1600" height="833" alt="Atom Builder: students add protons, neutrons and electrons to build oxygen-17."><figcaption><i style="background:#a77bff"></i>Chemistry · Atom Builder</figcaption></figure>
     </div>
+    <ul class="wins" aria-label="What Turn-Table does for you">
+      <li><i>1</i><div><b>Guessing doesn't pay.</b><span>Every point comes from using the science. Limited tries and a reason for every miss, so clicking until it works gets nothing.</span></div></li>
+      <li><i>2</i><div><b>See who actually knows it.</b><span>Pre-Test and Post-Test growth for every student. Project it with names hidden, or download a CSV.</span></div></li>
+      <li><i>3</i><div><b>Make it yours.</b><span>Teacher Twist: set the question difficulty, add a note, give a game a goal and write your own warm-up questions.</span></div></li>
+      <li><i>4</i><div><b>Nothing to set up for students.</b><span>A class code, a nickname and a 4-digit PIN. No emails, no real names, nothing to install. Runs on any Chromebook.</span></div></li>
+    </ul>
   </div>
   <div class="wrap strip-head"><b>All {{N_GAMES}} games</b><a href="#games">See the full list</a></div>
   <div class="strip" aria-label="All {{N_GAMES}} games"><div class="belt" id="belt"></div></div>
