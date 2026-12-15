@@ -5588,7 +5588,7 @@ function taHash(){
   const hs=location.hash.slice(1);
   if(!hs||!/access_token=|error_description=|error_code=/.test(hs))return false;
   const p=new URLSearchParams(hs);
-  try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}
+  try{history.replaceState(history.state,'',location.pathname+location.search);}catch(e){}
   if(p.get('error_description')){openTAuth(p.get('error_description').replace(/\+/g,' ')+' Sign in, or tap Forgot your password for a new link.');return true;}
   if(p.get('access_token')){
     TA.s={access_token:p.get('access_token'),refresh_token:p.get('refresh_token'),expires_at:+p.get('expires_at')||Math.floor(Date.now()/1000)+(+p.get('expires_in')||3600),user:null};taSave();
@@ -5980,6 +5980,61 @@ const PLAY_SCREENS=new Set(['s-speed','s-trivia','s-lab','s-explore','s-atom','s
 /* screens that use the Science Hook Lab theme (tt-theme.css) */
 const TT2_SCREENS=new Set(['s-tdash','s-tauth','s-trecover','s-tfound','s-teacher','s-progress','s-cg','s-tfb','s-thist','s-login','s-menu','s-stats','s-feedback','s-end']);
 const inGame=()=>document.body.classList.contains('ingame');
+/* ---------- BROWSER BACK BUTTON ----------
+   Turn-Table is one page, so without this the Back button leaves it (often to the login screen).
+   Every screen change adds a history entry; Back goes to the screen the person was just on.
+   - A signed-in person is never sent back to a login screen: the entry below the first screen is a "base" that just keeps them home.
+   - A game or live session in progress is left like its own Back/Quit button would: Back goes to that game's level picker or the menu.
+   - After logging out, Back never shows the last person's pages: it shows the login screen. */
+const NAV={pop:false,booted:false};
+const NAV_AUTH=new Set(['s-login','s-tauth','s-trecover']);
+const NAV_VOLATILE=new Set([...PLAY_SCREENS,'s-end','s-test','s-gtest','s-join','s-live','s-livet','s-jp','s-jpb','s-jpg']);
+const NAV_TEACHER=new Set(['s-tauth','s-trecover','s-tdash','s-tfound','s-teacher','s-progress','s-thist','s-tfb','s-cg','s-lset']);
+const navKey=()=>String(me||'')+'|'+(TA.s?'t':'');
+const navSigned=()=>!!(me||TA.s);
+const navSt=(id,b)=>({tt:1,id,u:navKey(),b:b||''});
+function navTrack(id){
+  if(NAV.pop)return;
+  const cur=history.state;
+  if(!NAV.booted){NAV.booted=true;
+    if(NAV_AUTH.has(id)||!navSigned()){history.replaceState(navSt(id),'');return;}
+    history.replaceState(navSt('__base'),'');history.pushState(navSt(id),'');return;}
+  if(!cur||!cur.tt){history.pushState(navSt(id),'');return;}
+  if(cur.id===id){history.replaceState(navSt(id,cur.b),'');return;}
+  if(NAV_AUTH.has(cur.id)&&!NAV_AUTH.has(id)){history.replaceState(navSt('__base'),'');history.pushState(navSt(id),'');return;}
+  const keep=NAV_VOLATILE.has(cur.id)||NAV_AUTH.has(cur.id)||cur.id==='__base';
+  history.pushState(navSt(id,keep?cur.b:cur.id),'');
+}
+function navShow(id){
+  if(id==='s-menu'){renderMenu();show('s-menu');refreshClassInfo();return;}
+  show(id);
+  if(NAV_TEACHER.has(id))$('userChip').hidden=true;
+}
+function navHome(){
+  const id=me?'s-menu':'s-tdash';
+  history.pushState(navSt(id),'');
+  if(me)navShow('s-menu');else{navShow('s-tdash');try{openDash();}catch(e){}}
+}
+window.addEventListener('popstate',e=>{
+  const st=e.state;if(!st||!st.tt)return;
+  NAV.pop=true;
+  try{
+    let id=st.id;
+    if(!navSigned()){
+      if(id==='__base'){NAV.pop=false;history.back();return;}
+      if(!NAV_AUTH.has(id)){id='s-login';history.replaceState(navSt(id),'');}
+      if(id==='s-login')renderLogin();
+      show(id);
+    }else if(id==='__base'||NAV_AUTH.has(id)||st.u!==navKey()){
+      history.replaceState(navSt('__base'),'');
+      navHome();
+    }else{
+      if(NAV_VOLATILE.has(id)){id=st.b||(me?'s-menu':'s-tdash');history.replaceState(navSt(id,''),'');}
+      navShow(id);
+    }
+  }catch(err){console.error(err);}
+  finally{NAV.pop=false;}
+});
 function show(id){
   if(me&&GAME_SCREENS[id]&&gameLocked(GAME_SCREENS[id])){stopAll();renderMenu();id='s-menu';}
   stopAll();$('fx').replaceChildren();
@@ -5993,6 +6048,7 @@ function show(id){
   try{$('btnInbox').hidden=!(TA.me&&TA.me.teacher&&TA.me.teacher.role==='founder');}catch(e){}
   try{if(window.TTTeacherHelp)TTTeacherHelp.screen(id);}catch(e){}
   window.scrollTo(0,0);
+  try{navTrack(id);}catch(e){console.error(e);}
 }
 function goMenu(){renderMenu();show('s-menu');refreshClassInfo();}
 async function refreshClassInfo(){
@@ -21591,7 +21647,7 @@ ttSrcCapture(); /* save the visitor's source (utm/fbclid) whatever screen they l
   const pl=sp.get('plan'),bi=sp.get('billing');
   if(pl||bi){try{sessionStorage.setItem('tt_copref',JSON.stringify({plan:pl==='bundle'?'bundle':'turntable',billing:bi==='monthly'?'monthly':'annual'}));}catch(e){}}
   if(sp.get('checkout')==='done')TA.coDone=true;if(sp.get('billing')==='1')TA.goBilling=true;
-  try{history.replaceState(null,'',location.pathname);}catch(e){}
+  try{history.replaceState(history.state,'',location.pathname);}catch(e){}
   if(TA.s)ensureTeacher('dash').then(ok=>{if(ok)openDash();});else{openTAuth();if(tq==='new')setTaMode('up');}})();
 taHash();window.addEventListener('hashchange',taHash);
 })();
