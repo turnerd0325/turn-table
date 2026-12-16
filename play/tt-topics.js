@@ -6,14 +6,17 @@
   var QB=window.TT_QB,KEY='tt_live_topics';if(!QB)return;
   var FIND={id:'find',g:'phys',name:'Find it on the periodic table',std:'PS1-1'};
   var GROUPS=[['phys','Physical Science','#2563eb'],['life','Life Science','#15803d'],['earth','Earth & Space','#b45309'],['eng','Engineering & Practices','#7c3aed']];
+  /* Modified level: the periodic table game only asks for common elements, by name and symbol */
+  var EASY_EL=[[1,'Hydrogen','H'],[2,'Helium','He'],[6,'Carbon','C'],[7,'Nitrogen','N'],[8,'Oxygen','O'],[10,'Neon','Ne'],[11,'Sodium','Na'],[12,'Magnesium','Mg'],[13,'Aluminum','Al'],[14,'Silicon','Si'],[16,'Sulfur','S'],[17,'Chlorine','Cl'],[19,'Potassium','K'],[20,'Calcium','Ca'],[26,'Iron','Fe'],[28,'Nickel','Ni'],[29,'Copper','Cu'],[30,'Zinc','Zn'],[47,'Silver','Ag'],[79,'Gold','Au']],elPool=[];
   var ALL=QB.topics.concat([FIND]),sel=['matter','rxn'],lv='std';
   try{var s=JSON.parse(localStorage.getItem(KEY)||'null');
-    if(s){if(Array.isArray(s.t))sel=s.t.filter(function(id){return ALL.some(function(t){return t.id===id;});});if(s.lv==='easy')lv='easy';}}catch(e){}
+    if(s){if(Array.isArray(s.t))sel=s.t.filter(function(id){return ALL.some(function(t){return t.id===id;});});if(s.lv==='easy'||s.lv==='mod')lv=s.lv;}}catch(e){}
   function save(){try{localStorage.setItem(KEY,JSON.stringify({t:sel,lv:lv}));}catch(e){}}
   function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),x=a[i];a[i]=a[j];a[j]=x;}return a;}
   function make(n,g0){
     var picked=shuf(sel.length?sel:['matter']),pools={},out=[],seen={},guard=0,i=0;
     function next(id){
+      if(id==='find'&&lv==='mod'){if(!elPool.length)elPool=shuf(EASY_EL);var e=elPool.pop();return {type:'find',label:'Find this element:',text:e[1]+' ('+e[2]+')',answer:e[0]};}
       if(id==='find'){var f=g0(1,'find');return f&&f[0];}
       if(!pools[id]||!pools[id].length)pools[id]=shuf(QB.q[id][lv]);
       var q=pools[id].pop(),ch=shuf(q.slice(1)),t=ALL.filter(function(t){return t.id===id;})[0];
@@ -47,7 +50,7 @@
     var mixEl=document.getElementById('tlMix');if(mixEl)mixEl.parentElement.hidden=true,mixEl.parentElement.style.display='none';
     var tp=el('div','tp'),top=el('div','tp-top'),seg=el('div','tp-lv'),n=el('span','tp-n'),grid=el('div','tp-grid'),msg=el('p','tp-msg');
     msg.setAttribute('role','alert');seg.setAttribute('role','group');seg.setAttribute('aria-label','Difficulty');
-    [['std','Standard','grades 7–8'],['easy','Easier','grade 6 or extra support']].forEach(function(d){
+    [['std','Standard','grades 7–8'],['easy','More basic','grade 6'],['mod','Modified','grade 3–4 reading']].forEach(function(d){
       var b=el('button');b.type='button';b.dataset.lv=d[0];b.append(d[1]+' ');b.appendChild(el('small',null,'('+d[2]+')'));
       b.onclick=function(){lv=d[0];save();draw();};seg.appendChild(b);});
     var all=el('button','tp-all','All topics'),none=el('button','tp-all','Clear');all.type=none.type='button';
