@@ -9,7 +9,7 @@
 - 30 games across life science, physics, chemistry and Earth and space, each tagged to NGSS / NY (NYSSLS) middle school standards
 - Class codes, per-class switches for each game, and a dashboard of every student's scores
 - Pre-Test and Post-Test mode with a growth report per student and class
-- Live Quiz: 4-choice trivia on the projector that students answer on their Chromebooks
+- Live Quiz: 4-choice trivia on the projector that students answer on their Chromebooks. 680 built-in questions across 17 middle school NGSS topics (physical, life, Earth & space, engineering and science practices); teachers combine any topics and choose Standard (grades 7-8) or Easier (grade 6 or extra support)
 - Quiz Board Maker: a game-show review board that builds itself from 36 NY science standards; 2 to 6 teams, no devices needed
 - My saved games: every Live Quiz and Quiz Board a teacher makes is saved to their account, to replay with any class on any computer
 - Runs in any browser, built for school Chromebooks; nothing to install
