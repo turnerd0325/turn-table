@@ -1419,6 +1419,24 @@ body.stage main{max-width:none;padding:0;margin:0;width:100%;flex:1 1 auto}
 .cg-sub{max-width:760px;font-size:17px}
 .cg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;margin-top:16px}
 .cg-grid .mcard .art{aspect-ratio:16/9}
+.sg{background:#fff;border:1px solid #e1e6f1;border-radius:18px;box-shadow:0 2px 10px rgba(16,21,54,.07);padding:12px 14px;margin-top:10px}
+.sg[hidden],.sg-h[hidden],.sg-pick[hidden]{display:none}
+.sg h2,.sg-h{margin:0;font-size:22px;color:var(--navy)}
+.sg-h{margin-top:18px}
+.sg .sg-sub{margin:2px 0 8px;font-size:14px;color:var(--muted)}
+.sg-list{display:flex;flex-direction:column;gap:8px;max-height:310px;overflow-y:auto}
+.sg-row{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:12px;background:#f6f8fc;flex-wrap:wrap}
+.sg-kind{font-size:11.5px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:#fff;border-radius:999px;padding:4px 10px;min-width:92px;text-align:center}
+.sg-kind.live{background:#4a3fbf}.sg-kind.board{background:#1d4f9f}
+.sg-name{flex:1;min-width:180px;display:flex;flex-direction:column;line-height:1.25}
+.sg-name b{color:var(--navy);font-size:17px;overflow-wrap:anywhere}
+.sg-name span{font-size:13px;color:var(--muted)}
+.sg-btns{display:flex;gap:6px;flex-wrap:wrap}
+.sg-pick{position:fixed;inset:0;z-index:60;background:rgba(11,13,34,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.sg-panel{background:#fff;border-radius:20px;padding:20px;width:min(440px,100%);display:flex;flex-direction:column;gap:10px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.sg-panel h3{margin:0;font-size:23px;color:var(--navy)}
+.sg-panel p{margin:0 0 4px;color:var(--muted)}
+.sg-panel .btn{width:100%;justify-content:center}
 .cg-grid .mcard b{font-size:22px}
 .cg-grid .mcard span{font-size:15.5px}
 /* ---- animated teacher + speech bubble ---- */
@@ -3650,8 +3668,11 @@ body.cfproj #s-ng[data-g="casefile"] .cfhead b{font-size:26px}
   <h1 class="cg-h1">Class Games</h1>
   <p class="sub cg-sub">Teacher-led games for the whole class. Put your screen on the projector. Students join on their own Chromebooks.</p>
   <div class="tbar cg-class" id="cgClassBar"></div>
+  <div class="sg" id="cgSaved" hidden></div>
+  <h2 class="sg-h" id="cgNewH" hidden>Make a new game</h2>
   <div class="cg-grid" id="cgGrid"></div>
 </section>
+<div class="sg-pick" id="sgPick" hidden></div>
 
 <!-- ===== LIVE QUIZ SETUP (teacher) ===== -->
 <section class="screen" id="s-lset" hidden>
@@ -3985,7 +4006,7 @@ body.cfproj #s-ng[data-g="casefile"] .cfhead b{font-size:26px}
 <script src="tt-getting-started.js?v=2"></script>
 <script src="tt-teacher-help.js?v=4"></script>
 <script src="tt-game-fit.js?v=2"></script>
-<script src="tt-twist.js?v=5"></script>
+<script src="tt-twist.js?v=6"></script>
 <script>
 (function(){
 'use strict';
@@ -10869,6 +10890,7 @@ const CLASS_GAMES=[
 ];
 async function cgEnter(){if(await ensureTeacher('cg')){renderCG();showT('s-cg');}}
 function renderCG(){
+  sgLoad();
   const K=((TA.me&&TA.me.classes)||[]).filter(c=>!c.archived);
   $('cgClassBar').replaceChildren(K.length?h('label',{for:'cgClassSel',style:'font-weight:700'},'Running games for:'):h('span',{class:'sub'},'Make a class on your dashboard first.'),
     ...(K.length?[(()=>{const sel=h('select',{id:'cgClassSel','aria-label':'Class'},...K.map(c=>h('option',{value:c.id},c.name)));const C=curClass();if(C&&!C.archived)sel.value=C.id;sel.onchange=()=>{TA.cls=sel.value;store.set('tt_tcls',sel.value);};return sel;})()]:[]));
@@ -10877,6 +10899,60 @@ function renderCG(){
     return h('button',{class:'mcard',type:'button',onclick:g.go,'aria-label':g.title+'. '+g.desc},art,
       h('div',{class:'body'},h('b',null,g.title),h('span',null,g.desc),h('div',{class:'best'},g.pill)));
   }));
+}
+/* ---------- My saved games: every Live Quiz and Quiz Board this teacher has made ---------- */
+let sgRun=0;
+async function sgLoad(){
+  const box=$('cgSaved'),my=++sgRun,T=window.TTTwist&&TTTwist.lq;if(!box)return;
+  const head=body=>{box.replaceChildren(h('h2',null,'My saved games'),body);box.hidden=false;$('cgNewH').hidden=false;};
+  if(box.hidden)head(h('p',{class:'sg-sub'},'Loading your saved games\u2026'));
+  if(T)await T.sync();
+  let rows=null;try{const r=await rpc('tt_a_jb_list',{},12000);if(r&&r.ok)rows=r.rows||[];}catch(e){}
+  if(my!==sgRun)return;
+  if(!rows)return head(h('p',{class:'sg-sub'},'Couldn\u2019t load your saved games. Check the Wi-Fi. ',h('button',{class:'btn sm ghost',type:'button',onclick:sgLoad},'Try again')));
+  const items=rows.filter(x=>x.data&&(x.data.kind==='livequiz2'||(x.data.kind!=='livequiz'&&jpClean(x.data))));
+  if(!items.length)return head(h('p',{class:'sg-sub'},'Nothing here yet. Any Live Quiz or Quiz Board you make saves here by itself, ready for your next class.'));
+  head(h('div',null,h('p',{class:'sg-sub'},'These save by themselves. Play any of them with any class, this year or next.'),
+    h('div',{class:'sg-list'},...items.map(it=>{
+      const live=it.data.kind==='livequiz2',b=live?null:jpClean(it.data),n=live?(T?T.count(it.data):0):jpFilled(b);
+      const btn=(t,c,f)=>h('button',{class:'btn sm '+c,type:'button',onclick:f},t);
+      return h('div',{class:'sg-row'},h('span',{class:'sg-kind '+(live?'live':'board')},live?'Live Quiz':'Quiz Board'),
+        h('div',{class:'sg-name'},h('b',null,it.title),h('span',null,(live?n+(n===1?' question':' questions'):b.cols.length+' categories \u00b7 '+n+' clues')+(it.at?' \u00b7 '+jpDate(it.at):''))),
+        h('div',{class:'sg-btns'},btn('\u25b6 Play','good',()=>live?sgPlay(it):sgBoard(it,true)),btn('Edit','',()=>live?sgEdit(it):sgBoard(it,false)),
+          btn('Copy','ghost',()=>sgCopy(it)),btn('Delete','danger',()=>sgDelete(it))));
+    }))));
+}
+const sgOffline=()=>modal({title:"That didn't work",text:'Check the Wi-Fi and try again.',cancel:false});
+function sgPlay(it){
+  const K=((TA.me&&TA.me.classes)||[]).filter(c=>!c.archived),P=$('sgPick');
+  if(!K.length)return modal({title:'Pick a class',text:'Make or restore a class on your dashboard first.',cancel:false});
+  const close=()=>{P.hidden=true;P.replaceChildren();};
+  P.replaceChildren(h('div',{class:'sg-panel',role:'dialog','aria-modal':'true','aria-label':'Choose a class'},
+    h('h3',null,'Which class is playing?'),h('p',null,it.title),
+    ...K.map(c=>h('button',{class:'btn',type:'button',onclick:async()=>{close();
+      TA.cls=c.id;store.set('tt_tcls',c.id);
+      if(!await TTTwist.lq.open(it.id,it.data))return sgOffline();
+      $('tlTitle').value=it.data.title||it.title;if(it.data.lim)$('tlLim').value=String(it.data.lim);
+      tlCreate();}},c.name)),
+    h('button',{class:'btn ghost',type:'button',onclick:close},'Cancel')));
+  P.hidden=false;
+}
+async function sgEdit(it){if(!await TTTwist.lq.open(it.id,it.data))return sgOffline();show('s-lset');}
+async function sgBoard(it,play){
+  const b=jpClean(it.data);if(!b)return;
+  if(play){await jpHome();jpSetup(b);}else jpOpenBuilder(b,it.id,false);
+}
+async function sgCopy(it){
+  const live=it.data.kind==='livequiz2',t=String(it.title).slice(0,live?33:53)+' (copy)';
+  try{const r=await rpc('tt_a_jb_save',{p_id:null,p_title:t,p_data:{...it.data,title:t}},12000);
+    if(r&&r.error==='expired')return needWrite();if(!r||!r.ok)throw 0;}catch(e){return sgOffline();}
+  sgLoad();
+}
+async function sgDelete(it){
+  if(!await modal({title:'Delete this game?',text:`"${it.title}" will be deleted. This cannot be undone.`,ok:'Delete'}))return;
+  try{const r=await rpc('tt_a_jb_delete',{p_id:it.id},12000);if(!r||!r.ok)throw 0;}catch(e){return sgOffline();}
+  if(it.data.kind!=='livequiz2')jpCachePut(jpCacheGet().filter(x=>String(x.id)!==String(it.id)));
+  sgLoad();
 }
 $('cgBack').onclick=openDash;
 $('cgPanel').onclick=openRoster;
@@ -10922,7 +10998,7 @@ async function jpHome(){
   show('s-jp');jpRenderHome();
   $('jpStatus').textContent='Loading…';
   let rows=null;
-  try{const r=await rpc('tt_a_jb_list',{},12000);if(r&&r.ok)rows=(r.rows||[]).filter(x=>!(x.data&&x.data.kind==='livequiz'));}catch(e){} /* the Live Quiz questions share this storage; they are not a board */
+  try{const r=await rpc('tt_a_jb_list',{},12000);if(r&&r.ok)rows=(r.rows||[]).filter(x=>!(x.data&&/^livequiz/.test(x.data.kind||'')));}catch(e){} /* the Live Quiz questions share this storage; they are not a board */
   if(rows){
     const locals=jpCacheGet().filter(x=>x.local);
     for(const L of locals){ /* push boards that were saved while offline */
