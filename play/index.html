@@ -3985,7 +3985,7 @@ body.cfproj #s-ng[data-g="casefile"] .cfhead b{font-size:26px}
 <script src="tt-getting-started.js?v=2"></script>
 <script src="tt-teacher-help.js?v=4"></script>
 <script src="tt-game-fit.js?v=2"></script>
-<script src="tt-twist.js?v=4"></script>
+<script src="tt-twist.js?v=5"></script>
 <script>
 (function(){
 'use strict';
@@ -10922,7 +10922,7 @@ async function jpHome(){
   show('s-jp');jpRenderHome();
   $('jpStatus').textContent='Loading…';
   let rows=null;
-  try{const r=await rpc('tt_a_jb_list',{},12000);if(r&&r.ok)rows=r.rows||[];}catch(e){}
+  try{const r=await rpc('tt_a_jb_list',{},12000);if(r&&r.ok)rows=(r.rows||[]).filter(x=>!(x.data&&x.data.kind==='livequiz'));}catch(e){} /* the Live Quiz questions share this storage; they are not a board */
   if(rows){
     const locals=jpCacheGet().filter(x=>x.local);
     for(const L of locals){ /* push boards that were saved while offline */
@@ -21627,7 +21627,7 @@ document.querySelectorAll('i[data-logo]').forEach(x=>{x.outerHTML=ART.logo(+x.da
 if(!storageOK)$('warn').hidden=false;
 if(me)goMenu();else{renderLogin();show('s-login');}
 /* Teacher Twist (tt-twist.js) reads the signed-in student or teacher and adds the teacher's Live Quiz questions through this bridge */
-try{if(window.TTTwist)TTTwist.init({prof:()=>prof(),games:()=>SW_GAMES,game:()=>scGame,teacherId:()=>(TA.me&&TA.me.teacher&&TA.me.teacher.id)||'',wrapLive:f=>{const g0=genLiveQs;genLiveQs=f(g0);}});}catch(e){console.error(e);}
+try{if(window.TTTwist)TTTwist.init({prof:()=>prof(),games:()=>SW_GAMES,game:()=>scGame,teacherId:()=>(TA.me&&TA.me.teacher&&TA.me.teacher.id)||'',rpc:(f,a,t)=>rpc(f,a,t),wrapLive:f=>{const g0=genLiveQs;genLiveQs=f(g0);}});}catch(e){console.error(e);}
 /* links from the landing page: ?teacher (sign in) and ?teacher=new (create account) */
 ttSrcCapture(); /* save the visitor's source (utm/fbclid) whatever screen they land on */
 (()=>{const sp=new URLSearchParams(location.search),tq=sp.get('teacher');if(tq===null)return;

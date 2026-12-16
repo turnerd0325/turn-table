@@ -257,11 +257,43 @@ body .card.tw-home{border:3px solid #e8833a;margin-top:10px;background:linear-gr
   }
 
   /* ================= 1. LIVE QUIZ ================= */
-  var LQ={on:false,mode:'only',shuffle:true,qs:[]},lqUI=null;
+  var LQ={on:false,mode:'only',shuffle:true,qs:[],at:0,title:'',lim:0},lqUI=null;
   function lqKey(){var id='';try{id=BR.teacherId();}catch(e){}return 'tt_twist_live_'+id;}
-  function lqLoad(){try{var o=JSON.parse(localStorage.getItem(lqKey())||'null');if(o&&Array.isArray(o.qs)){LQ.on=!!o.on;LQ.mode=o.mode==='mix'?'mix':'only';LQ.shuffle=o.shuffle!==false;LQ.qs=o.qs.slice(0,LIVE_MAX).map(function(q){return {q:String(q.q||''),c:[0,1,2,3].map(function(i){return String((q.c||[])[i]||'');}),a:+q.a||0};});return;}}catch(e){}
-    LQ.on=false;LQ.mode='only';LQ.shuffle=true;LQ.qs=[];}
-  function lqSave(){try{localStorage.setItem(lqKey(),JSON.stringify(LQ));}catch(e){}}
+  function lqLoad(){try{var o=JSON.parse(localStorage.getItem(lqKey())||'null');if(o&&Array.isArray(o.qs)){LQ.at=+o.at||0;LQ.title=String(o.title||'');LQ.lim=+o.lim||0;LQ.on=!!o.on;LQ.mode=o.mode==='mix'?'mix':'only';LQ.shuffle=o.shuffle!==false;LQ.qs=o.qs.slice(0,LIVE_MAX).map(function(q){return {q:String(q.q||''),c:[0,1,2,3].map(function(i){return String((q.c||[])[i]||'');}),a:+q.a||0};});return;}}catch(e){}
+    LQ.on=false;LQ.mode='only';LQ.shuffle=true;LQ.qs=[];LQ.at=0;LQ.title='';LQ.lim=0;}
+  function lqStore(){try{localStorage.setItem(lqKey(),JSON.stringify(LQ));}catch(e){}}
+  function lqSave(){LQ.at=Date.now();lqStore();clearTimeout(lqT);lqT=setTimeout(lqSync,900);}
+  /* Account copy, so the questions follow the teacher to any computer. Kept as one row (kind:'livequiz')
+     in the same per-teacher storage as Quiz Boards. Newest copy wins; an empty set is never uploaded. */
+  var lqT=0,lqBusy=false,lqQueued=false;
+  function lqNote(t){var e=document.getElementById('twLqSync');if(e)e.textContent=t;}
+  async function lqSync(){
+    var key=lqKey();
+    if(!BR||!BR.rpc||key==='tt_twist_live_')return;
+    if(lqBusy){lqQueued=true;return;}
+    lqBusy=true;
+    try{
+      var r=await BR.rpc('tt_a_jb_list',{},12000);if(!r||!r.ok)throw 0;
+      var row=(r.rows||[]).filter(function(x){return x.data&&x.data.kind==='livequiz';})[0]||null;
+      if(lqKey()!==key)return;
+      var mine=cleanQs(LQ.qs).length,c=row&&row.data;
+      if(c&&Array.isArray(c.qs)&&cleanQs(c.qs).length&&(!mine||(+c.at||0)>LQ.at)){
+        LQ.on=!!c.on;LQ.mode=c.mode==='mix'?'mix':'only';LQ.shuffle=c.shuffle!==false;LQ.qs=c.qs;LQ.at=+c.at||0;LQ.title=String(c.title||'');LQ.lim=+c.lim||0;
+        lqStore();if(lqUI)lqUI.fill(true);
+      }else if(mine&&(!c||LQ.at>(+c.at||0)||!(+c.at))){
+        if(!LQ.at){LQ.at=Date.now();lqStore();}
+        var s=await BR.rpc('tt_a_jb_save',{p_id:row?row.id:null,p_title:'Live Quiz questions',p_data:{kind:'livequiz',v:1,at:LQ.at,on:LQ.on,mode:LQ.mode,shuffle:LQ.shuffle,title:LQ.title,lim:LQ.lim,qs:LQ.qs}},12000);
+        if(!s||!s.ok)throw 0;
+      }
+      lqNote(cleanQs(LQ.qs).length?'Saved to your account. Sign in on any computer and they\u2019ll be here.':'Your questions save to your account as you type.');
+    }catch(e){lqNote('Couldn\u2019t reach your account. Your questions are only on this computer for now.');}
+    finally{lqBusy=false;if(lqQueued){lqQueued=false;lqSync();}}
+  }
+  function lqForm(){
+    var t=document.getElementById('tlTitle'),l=document.getElementById('tlLim');
+    if(t&&LQ.on&&LQ.title)t.value=LQ.title;
+    if(l&&LQ.on&&LQ.lim)l.value=String(LQ.lim);
+  }
   function lqBuild(){
     var box=document.querySelector('#s-lset .livebox');if(!box||box.querySelector('.tw-box'))return;
     var wrap=h('div',{class:'tw-box'}),panel=h('div',{class:'tw-panel',hidden:true}),msg=h('p',{class:'tw-msg',role:'status'});
@@ -277,19 +309,22 @@ body .card.tw-home{border:3px solid #e8833a;margin-top:10px;background:linear-gr
     shuf.onchange=function(){LQ.shuffle=shuf.checked;lqSave();};
     var sw=modeSwitch(false,['Standard game','The built-in questions, ready to go.','Add your own questions for this class.'],function(v){
       LQ.on=v;if(v&&!LQ.qs.length){LQ.qs.push(blankQ());if(ed)ed.redraw();}lqSave();sync();});
-    function fill(){
-      lqLoad();sw.set(LQ.on);
+    function fill(synced){
+      if(!synced)lqLoad();sw.set(LQ.on);lqForm();
       ed=editor(LQ,LIVE_MAX,changed);
       panel.replaceChildren(ed,
         h('div',{class:'tw-row'},h('label',null,only,'Only my questions'),h('label',null,mix,'Mix mine with the built-in questions')),
         h('div',{class:'tw-row'},h('label',null,shuf,'Shuffle the question and answer order')),
-        h('p',{class:'tw-hint',text:'Your questions stay on this computer, ready for your next class. Students see them marked "Your teacher\u2019s question".'}));
-      sync();
+        h('p',{class:'tw-hint',id:'twLqSync',text:'Your questions save to your account as you type.'}),
+        h('p',{class:'tw-hint',text:'Students see them marked "Your teacher\u2019s question".'}));
+      sync();if(!synced&&!sec.hidden)lqSync();
     }
     wrap.append(sw,panel,msg);box.insertBefore(wrap,box.firstChild);
+    var sec=document.getElementById('s-lset');
     lqUI={fill:fill,msg:msg};fill();
     /* refill for whoever is signed in each time the setup screen opens */
-    var sec=document.getElementById('s-lset');
+    ['tlTitle','tlLim'].forEach(function(id){var e=document.getElementById(id);if(e)e.addEventListener('change',function(){
+      if(!LQ.on)return;LQ.title=document.getElementById('tlTitle').value;LQ.lim=+document.getElementById('tlLim').value;lqSave();});});
     new MutationObserver(function(){if(!sec.hidden)fill();}).observe(sec,{attributes:true,attributeFilter:['hidden']});
     /* a twist with no finished question cannot start */
     box.addEventListener('click',function(e){
