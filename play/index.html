@@ -10701,17 +10701,23 @@ $('lvQuit').onclick=()=>{LV=null;goMenu();};
 
 /* ================= TEACHER / PROJECTOR SIDE ================= */
 let TL=null;
+/* the last game this browser made, kept so Restart still works after a refresh or a reopen by code */
+const tlLastKey=()=>'tt_live_last_'+((TA.me&&TA.me.teacher&&TA.me.teacher.id)||'');
+function tlLastGet(){try{const o=JSON.parse(localStorage.getItem(tlLastKey())||'null');return o&&Array.isArray(o.questions)&&o.questions.length?o:null;}catch(e){return null;}}
+async function tlLaunch(title,questions,lim){
+  try{
+    const C=curClass();if(!C||C.archived)return modal({title:'Pick a class',text:'Make or restore a class on your dashboard first.',cancel:false});
+    const r=await rpc('tt_a_live_create',{p_class:C.id,p_title:title,p_questions:questions,p_limit:lim});
+    if(r&&r.error==='expired')return needWrite();
+    if(!r||!r.ok)return modal({title:"Couldn't start",text:'Something went wrong. Try again.',cancel:false});
+    try{localStorage.setItem(tlLastKey(),JSON.stringify({title,questions,lim}));}catch(e){}
+    tlOpen(r.code);
+  }catch(e){modal({title:'No connection',text:"Can't reach the server.",cancel:false});}
+}
 async function tlCreate(){
   const title=$('tlTitle').value.trim()||'Class game',n=+$('tlN').value,lim=+$('tlLim').value,mix=$('tlMix').value;
   $('tlMake').disabled=true;
-  try{
-    const C=curClass();if(!C||C.archived)return modal({title:'Pick a class',text:'Make or restore a class on your dashboard first.',cancel:false});
-    const r=await rpc('tt_a_live_create',{p_class:C.id,p_title:title,p_questions:genLiveQs(n,mix),p_limit:lim});
-    if(r&&r.error==='expired')return needWrite();
-    if(!r||!r.ok)return modal({title:"Couldn't start",text:'Something went wrong. Try again.',cancel:false});
-    tlOpen(r.code);TL.own=true; /* made from the setup screen, so Restart can reuse its questions and settings */
-  }catch(e){modal({title:'No connection',text:"Can't reach the server.",cancel:false});}
-  finally{$('tlMake').disabled=false;}
+  try{await tlLaunch(title,genLiveQs(n,mix),lim);}finally{$('tlMake').disabled=false;}
 }
 function tlAgainFill(){
   const sel=$('tlAgainCls'),K=((TA.me&&TA.me.classes)||[]).filter(c=>!c.archived),C=curClass();
@@ -10722,10 +10728,21 @@ function tlAgainFill(){
 async function tlRestart(){
   const b=$('tlAgain'),sel=$('tlAgainCls');if(b.disabled||!TL)return;
   if(sel.value){TA.cls=sel.value;store.set('tt_tcls',sel.value);}
-  /* a board reopened by code has no questions loaded here: go to the setup screen instead */
-  if(!TL.own){TL=null;stopAll();lgSnd.musicStop();show('s-lset');return;}
   b.disabled=true;
-  try{await tlCreate();}finally{b.disabled=false;}
+  try{
+    let g=tlLastGet();
+    if(!g){
+      /* game made before Restart existed: rebuild it from the questions saved on this computer */
+      let tw=null;try{tw=JSON.parse(localStorage.getItem('tt_twist_live_'+((TA.me&&TA.me.teacher&&TA.me.teacher.id)||''))||'null');}catch(e){}
+      const qs=(tw&&tw.on&&Array.isArray(tw.qs)?tw.qs:[]).map(q=>{
+        const c=(q.c||[]).map(x=>String(x||'').trim()),keep=c.map((x,i)=>i).filter(i=>c[i]);
+        return {type:'mc',label:'Your teacher’s question',text:String(q.q||'').trim(),choices:keep.map(i=>c[i]),answer:keep.indexOf(+q.a||0),tw:1};
+      }).filter(q=>q.text&&q.choices.length>=2&&q.answer>=0);
+      if(qs.length)g={title:(TL.v&&TL.v.title)||'Class game',questions:qs.slice(0,40),lim:30};
+    }
+    if(!g)return await modal({title:"Can't restart from this computer",text:'The questions for this game aren\u2019t saved in this browser. Start it from the computer you built it on.',cancel:false});
+    await tlLaunch(g.title,g.questions,g.lim);
+  }finally{b.disabled=false;}
 }
 async function tlResume(){const c=$('tlResumeCode').value.trim();if(!/^\d{4}$/.test(c))return;tlOpen(c);}
 function tlOpen(code){
