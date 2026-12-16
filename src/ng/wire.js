@@ -136,7 +136,9 @@ function ptBuild(P,meta){
       if(n*10>ptList().length)fin();else tm=setTimeout(fin,800);e.preventDefault();return;}
     const D={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
     if(D){move(D[0],D[1]);e.preventDefault();}});})();
+let ttOpenGame=null;
 renderMenu=function(){
+  try{window.TTAssign&&setTimeout(TTAssign.menu);}catch(e){}
   try{$('btnLogout').textContent=isPreview()?'Exit preview':'Log out';}catch(e){}
   const P=prof(),S=menuSubj&&SUBJECTS.find(s=>s.id===menuSubj);
   const TV=!S&&menuView==='table';
@@ -171,6 +173,7 @@ renderMenu=function(){
     evidence:()=>mc('m13','evidence','Evidence Lab','Run tests on mystery samples and name each one. Fewer tests earns a higher detective rank.',starLine(P,'evidence',EV_N),()=>{renderEvidenceSetup();show('s-evidence-setup');}),
     coaster:()=>mc('m14','coaster','Coaster Architect','Design a roller coaster. Watch potential energy turn into kinetic energy as the cart rolls.',starLine(P,'coaster',CA_N),()=>{renderCoasterSetup();show('s-coaster-setup');})
   };
+  ttOpenGame=k=>{const was=metaOnly;metaOnly=true;try{if(cards[k])cards[k]();}finally{metaOnly=was;}const m=meta[k];if(m&&!gameLocked(k))ttGate(k,m.fn);};
   NG_ORDER.forEach(k=>{const d=NGS[k];cards[k]=()=>mc('mng m-'+d.subj,k,d.name,d.menuDesc,starLine(P,k,d.n),()=>ngSetup(k));});
   const join=()=>mc('m8','class','Join a Class Game','Your teacher is running a live game? Enter the code and join!','',openLiveJoin);
   const tail=[mc('m5','stats','My Profile','See your badges, rank, best scores and the levels you have solved.','',()=>{renderStats();show('s-stats');}),
@@ -228,7 +231,7 @@ function dashGameGroups(C,off){
         h('span',{class:'tdsubjbtn'},h('button',{class:'btn sm ghost',type:'button',onclick:()=>saveGames(C,[...off].filter(x=>!ids.includes(x)))},'Open all'),h('button',{class:'btn sm ghost',type:'button',onclick:()=>saveGames(C,[...new Set([...off,...ids])])},'Lock all'))),
       h('div',{class:'td-games'},...ids.map(id=>{const name=(SW_GAMES.find(g=>g[0]===id)||[id,id])[1],on1=!off.has(id),art=h('div',{class:'art'});art.innerHTML=ART.thumb(id);
         const sw=h('button',{class:'sw',type:'button',role:'switch','aria-checked':on1?'true':'false','aria-label':`${name}: ${on1?'open':'locked'} for ${C.name}`,onclick:()=>toggleGame(C,id,!on1)});
-        return h('div',{class:'swt '+(on1?'on':'off')},art,h('div',{class:'row'},h('div',null,h('div',{class:'nm'},name),STD[id]?stdTag(STD[id][0],STD[id][1]?'sup':''):null,h('div',{class:'st'},on1?'Open':'Locked')),sw));})));});
+        return h('div',{class:'swt '+(on1?'on':'off')},art,h('div',{class:'row'},h('div',null,h('div',{class:'nm'},name),STD[id]?stdTag(STD[id][0],STD[id][1]?'sup':''):null,h('div',{class:'st'},on1?'Open':'Locked'),window.TTAssign&&!C.archived?h('button',{class:'btn sm ghost',type:'button',style:'margin-top:4px;padding:3px 10px;font-size:.78rem','aria-label':'Assign '+name,onclick:()=>TTAssign.assignGame(id)},'Assign'):null),sw));})));});
 }
 /* test hook: only with ?ngtest in the address (used by the automated tests) */
 if(/[?&]ngtest\b/.test(location.search))window.__ng=s=>eval(s);
