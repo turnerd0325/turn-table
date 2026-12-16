@@ -231,7 +231,7 @@ function dashGameGroups(C,off){
         h('span',{class:'tdsubjbtn'},h('button',{class:'btn sm ghost',type:'button',onclick:()=>saveGames(C,[...off].filter(x=>!ids.includes(x)))},'Open all'),h('button',{class:'btn sm ghost',type:'button',onclick:()=>saveGames(C,[...new Set([...off,...ids])])},'Lock all'))),
       h('div',{class:'td-games'},...ids.map(id=>{const name=(SW_GAMES.find(g=>g[0]===id)||[id,id])[1],on1=!off.has(id),art=h('div',{class:'art'});art.innerHTML=ART.thumb(id);
         const sw=h('button',{class:'sw',type:'button',role:'switch','aria-checked':on1?'true':'false','aria-label':`${name}: ${on1?'open':'locked'} for ${C.name}`,onclick:()=>toggleGame(C,id,!on1)});
-        return h('div',{class:'swt '+(on1?'on':'off')},art,h('div',{class:'row'},h('div',null,h('div',{class:'nm'},name),STD[id]?stdTag(STD[id][0],STD[id][1]?'sup':''):null,h('div',{class:'st'},on1?'Open':'Locked'),window.TTAssign&&!C.archived?h('button',{class:'btn sm ghost',type:'button',style:'margin-top:4px;padding:3px 10px;font-size:.78rem','aria-label':'Assign '+name,onclick:()=>TTAssign.assignGame(id)},'Assign'):null),sw));})));});
+        return h('div',{class:'swt '+(on1?'on':'off')},art,h('div',{class:'row'},h('div',null,h('div',{class:'nm'},name),STD[id]?stdTag(STD[id][0],STD[id][1]?'sup':''):null,h('div',{class:'st'},on1?'Open':'Locked'),window.TTAssign&&!C.archived&&id!=='explore'?h('button',{class:'btn sm ghost',type:'button',style:'margin-top:4px;padding:3px 10px;font-size:.78rem','aria-label':'Assign '+name,onclick:()=>TTAssign.assignGame(id)},'Assign'):null),sw));})));});
 }
 /* test hook: only with ?ngtest in the address (used by the automated tests) */
 if(/[?&]ngtest\b/.test(location.search))window.__ng=s=>eval(s);
