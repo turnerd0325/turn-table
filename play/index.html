@@ -1334,6 +1334,10 @@ body.stage main{max-width:none;padding:0;margin:0;width:100%;flex:1 1 auto}
 .lt-codemini b{color:#ffe28a;letter-spacing:.12em;font-size:1.1em;flex:none}
 .lt-stage{flex:1;display:flex;flex-direction:column;padding:6px clamp(18px,3vw,56px) 10px;min-height:0;animation:lgin .4s ease-out}
 .lt-foot{display:flex;justify-content:center;align-items:center;gap:18px;padding:10px 18px 18px}
+.lt-again{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:30;width:max-content;max-width:calc(100vw - 24px);display:flex;justify-content:center;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 14px;border-radius:18px;background:rgba(10,14,46,.94);box-shadow:0 8px 28px rgba(0,0,0,.5)}
+.lt-again[hidden]{display:none}
+.lt-again label{display:flex;align-items:center;gap:10px;margin:0;color:#fff;font-weight:700}
+.lt-again select{width:auto;margin:0;padding:12px 14px;border-radius:12px;border:2px solid #fff;background:#fff;color:#1b2559;font:inherit;font-weight:700}
 .lt-lobby{margin:auto;text-align:center;width:100%}
 .lt-joinline{font-size:clamp(22px,3.2vw,48px);font-weight:700;opacity:.95}
 .lt-joinline b{color:#ffe28a}
@@ -3708,6 +3712,10 @@ body.cfproj #s-ng[data-g="casefile"] .cfhead b{font-size:26px}
   <div class="lt-foot">
     <button class="lg-btn big" id="tlMain" type="button">▶ Start the game</button>
     <button class="lg-btn ghost" id="tlEnd" type="button">End game</button>
+    <div class="lt-again" id="tlAgainBox" hidden>
+      <label><span>Next class</span><select id="tlAgainCls"></select></label>
+      <button class="lg-btn big" id="tlAgain" type="button">↻ Restart</button>
+    </div>
   </div>
 </section>
 
@@ -10701,13 +10709,29 @@ async function tlCreate(){
     const r=await rpc('tt_a_live_create',{p_class:C.id,p_title:title,p_questions:genLiveQs(n,mix),p_limit:lim});
     if(r&&r.error==='expired')return needWrite();
     if(!r||!r.ok)return modal({title:"Couldn't start",text:'Something went wrong. Try again.',cancel:false});
-    tlOpen(r.code);
+    tlOpen(r.code);TL.own=true; /* made from the setup screen, so Restart can reuse its questions and settings */
   }catch(e){modal({title:'No connection',text:"Can't reach the server.",cancel:false});}
   finally{$('tlMake').disabled=false;}
 }
+function tlAgainFill(){
+  const sel=$('tlAgainCls'),K=((TA.me&&TA.me.classes)||[]).filter(c=>!c.archived),C=curClass();
+  sel.replaceChildren(...K.map(c=>h('option',{value:c.id},c.name)));
+  if(C&&!C.archived)sel.value=C.id;
+  sel.parentElement.hidden=!K.length;
+}
+async function tlRestart(){
+  const b=$('tlAgain'),sel=$('tlAgainCls');if(b.disabled||!TL)return;
+  if(sel.value){TA.cls=sel.value;store.set('tt_tcls',sel.value);}
+  /* a board reopened by code has no questions loaded here: go to the setup screen instead */
+  if(!TL.own){TL=null;stopAll();lgSnd.musicStop();show('s-lset');return;}
+  b.disabled=true;
+  try{await tlCreate();}finally{b.disabled=false;}
+}
 async function tlResume(){const c=$('tlResumeCode').value.trim();if(!/^\d{4}$/.test(c))return;tlOpen(c);}
 function tlOpen(code){
+  clearInterval(liveTimer);clearInterval(liveTick);
   show('s-livet');lgBg($('s-livet'));lgSnd.load(true);
+  $('tlAgainBox').hidden=true;
   TL={code,v:null,busy:false,auto:-9,deadline:0,limit:20000,polling:false,key:'',names:new Set()};
   $('tlCodeMini').textContent=code;$('tlStage').replaceChildren();
   tlPoll();liveTimer=setInterval(tlPoll,1000);liveTick=setInterval(tlTick,200);
@@ -10732,6 +10756,7 @@ function tlRender(v){
   tlUpdate(v);
   const st=v.status,main=$('tlMain'),end=$('tlEnd');
   main.hidden=st==='ended';end.hidden=st==='ended';
+  const ag=$('tlAgainBox');if(st==='ended'&&ag.hidden)tlAgainFill();ag.hidden=st!=='ended';
   if(st==='lobby'){main.textContent='▶ Start the game';main.dataset.a='start';}
   else if(st==='question'){main.textContent='Show the answer';main.dataset.a='reveal';}
   else if(st==='reveal'){main.textContent=v.q_index+1>=v.total?'Finish game ▶':'Next question ▶';main.dataset.a='next';}
@@ -10817,6 +10842,7 @@ document.addEventListener('keydown',e=>{
   if(e.key==='f'||e.key==='F')$('tlFull').click();
 });
 $('tlMake').onclick=tlCreate;
+$('tlAgain').onclick=tlRestart;
 $('tlResume').onclick=tlResume;
 
 /* ================= CLASS GAMES HUB ================= */
