@@ -1334,7 +1334,9 @@ body.stage main{max-width:none;padding:0;margin:0;width:100%;flex:1 1 auto}
 .lt-codemini{font-size:clamp(18px,2.2vw,28px);font-weight:700;background:rgba(0,0,0,.3);padding:8px 18px;border-radius:999px}
 .lt-codemini b{color:#ffe28a;letter-spacing:.12em;font-size:1.1em;flex:none}
 .lt-stage{flex:1;display:flex;flex-direction:column;padding:6px clamp(18px,3vw,56px) 10px;min-height:0;animation:lgin .4s ease-out}
-.lt-foot{display:flex;justify-content:center;align-items:center;gap:18px;padding:10px 18px 18px}
+.lt-foot{display:flex;justify-content:center;align-items:center;gap:18px;padding:10px 18px 18px;flex:none}
+/* the projector screen is exactly one screen tall, so the control buttons are always visible; tlFit() scales the stage to fit above them */
+@media (min-width:761px){#s-livet{height:100vh;height:100dvh;min-height:0!important;overflow-x:hidden;overflow-y:auto}#s-livet .lt-top,#s-livet .lt-foot{flex:none}#s-livet .lt-rev,#s-livet .lt-revL,#s-livet .lt-chart{min-height:auto}}
 .lt-again{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:30;width:max-content;max-width:calc(100vw - 24px);display:flex;justify-content:center;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 14px;border-radius:18px;background:rgba(10,14,46,.94);box-shadow:0 8px 28px rgba(0,0,0,.5)}
 .lt-again[hidden]{display:none}
 .lt-again label{display:flex;align-items:center;gap:10px;margin:0;color:#fff;font-weight:700}
@@ -10809,7 +10811,8 @@ function tlRender(v){
   if(v.status==='question'){L.deadline=Date.now()+v.limit_s*1000-v.elapsed_ms;L.limit=v.limit_s*1000;}
   $('tlTitleShow').textContent=v.title||'Class game';
   const key=v.status+'|'+v.q_index;
-  if(key!==L.key){L.key=key;tlBuild(v);}
+  const fresh=key!==L.key;
+  if(fresh){L.key=key;tlBuild(v);}
   tlUpdate(v);
   const st=v.status,main=$('tlMain'),end=$('tlEnd');
   main.hidden=st==='ended';end.hidden=st==='ended';
@@ -10817,8 +10820,15 @@ function tlRender(v){
   if(st==='lobby'){main.textContent='▶ Start the game';main.dataset.a='start';}
   else if(st==='question'){main.textContent='Show the answer';main.dataset.a='reveal';}
   else if(st==='reveal'){main.textContent=v.q_index+1>=v.total?'Finish game ▶':'Next question ▶';main.dataset.a='next';}
+  if(fresh||L.fitN!==v.players){L.fitN=v.players;tlFit();setTimeout(tlFit,750);setTimeout(tlFit,1600);}
   if(st==='question'&&v.players>0&&v.answered>=v.players&&L.auto!==v.q_index){L.auto=v.q_index;setTimeout(()=>{if(TL&&TL.v&&TL.v.status==='question'&&TL.v.q_index===v.q_index)tlCtl('reveal');},1500);}
 }
+function tlFit(){
+  const S=$('tlStage');S.style.zoom='';
+  if(innerWidth<=760||$('s-livet').hidden)return;
+  for(let z=1;z>.5&&S.scrollHeight>S.clientHeight+4;){z-=.03;S.style.zoom=z.toFixed(2);}
+}
+addEventListener('resize',()=>{if(TL&&!$('s-livet').hidden)tlFit();});
 function tlBuild(v){
   const S=$('tlStage'),q=v.question;S.className='lt-stage st-'+v.status;
   if(v.status!=='question')lgSnd.musicStop();
