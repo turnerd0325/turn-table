@@ -148,7 +148,7 @@
   }
   /* **bold**, [text](/path) and {host} only. Everything else is plain text. */
   function rich(str) {
-    var out = document.createDocumentFragment(), host = (C && C.host) || location.host || 'Turn-Table';
+    var out = document.createDocumentFragment(), host = (C && C.host) || (location.host || 'turntable.thesciencehooklab.com') + '/play';
     str = String(str).replace(/\{host\}/g, host);
     str.split(/(\*\*[^*]+\*\*|\[[^\]]+\]\(\/[^)]*\))/).forEach(function (p) {
       var m;

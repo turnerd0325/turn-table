@@ -6,7 +6,7 @@
      rpc(fn, args)  the page's existing rpc() helper
      me             TA.me (teacher + classes, from tt_a_me)
      classId        the class currently selected on the dashboard
-     siteHost       address students type, for the poster (defaults to location.host)
+     siteHost       address students type, for the poster (defaults to location.host + /play; the site root is the teacher landing page)
      actions        { newClass(), classGames(), showCode() }  existing dashboard functions                     */
 (function (global) {
   'use strict';
@@ -133,7 +133,7 @@
     printBtn.focus();
   }
   function poster(o, cls) {
-    var host = o.siteHost || global.location.host;
+    var host = o.siteHost || global.location.host + '/play';
     sheet('Class join-code poster', el('div', { class: 'gs-poster' },
       el('h1', null, cls.name),
       el('p', { class: 'gs-meta' }, 'Join our class on Turn-Table'),
@@ -144,7 +144,8 @@
         el('li', null, 'Open ' + host),
         el('li', null, 'Choose "I\'m new here"'),
         el('li', null, 'Type the class code'),
-        el('li', null, 'Pick a nickname, never your full name'))));
+        el('li', null, 'Pick a nickname, never your full name'),
+        el('li', null, 'Pick a 4-digit PIN you will remember'))));
   }
   function summary(o, onErr) {
     o.rpc('tt_a_gs_summary', {}).then(function (r) {

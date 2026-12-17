@@ -4022,8 +4022,8 @@ body.cfproj #s-ng[data-g="casefile"] .cfhead b{font-size:26px}
 <div id="fx" aria-hidden="true"></div>
 <div id="countdown" hidden><div id="cdNum"></div></div>
 
-<script src="tt-getting-started.js?v=2"></script>
-<script src="tt-teacher-help.js?v=4"></script>
+<script src="tt-getting-started.js?v=3"></script>
+<script src="tt-teacher-help.js?v=5"></script>
 <script src="tt-game-fit.js?v=2"></script>
 <script src="tt-quizbank.js?v=2"></script>
 <script src="tt-topics.js?v=2"></script>
@@ -5681,7 +5681,7 @@ tlinkKey('loginTeacher2',$('loginTeacher').onclick);
 tlinkKey('loginTeacherNew',()=>{TA.next='dash';openTAuth();setTaMode('up');});
 tlinkKey('loginTeacherForgot',()=>{TA.next='dash';openTAuth('Type your email address, then tap \u201cForgot your password?\u201d to get a reset link.',true);});
 /* teacher-only help button, PIN finder and What's new window (tt-teacher-help.js) */
-try{if(window.TTTeacherHelp)TTTeacherHelp.init({ta:()=>TA,student:()=>me,rpc,authCall,taSave,openDash:()=>openDash(),openRoster:()=>openRoster(),host:location.host});}catch(e){console.error(e);}
+try{if(window.TTTeacherHelp)TTTeacherHelp.init({ta:()=>TA,student:()=>me,rpc,authCall,taSave,openDash:()=>openDash(),openRoster:()=>openRoster(),host:(location.host||'turntable.thesciencehooklab.com')+'/play'});}catch(e){console.error(e);}
 
 /* ---- teacher dashboard: classes, join code, game switches ---- */
 const SW_GAMES=[['speed','Speed Find'],['trivia','Element Trivia'],['explore','Explore the Table'],['lab','Compound Lab'],['atom','Atom Builder'],['balance','Balance It'],['diner','Atom Diner'],['sep','Separation Station'],['laser','Laser Maze'],['blackout','Blackout!'],['evidence','Evidence Lab'],['coaster','Coaster Architect']];
@@ -5828,9 +5828,9 @@ T.expired?h('div',{class:'td-banner'},'Your free trial has ended. You can still 
           h('button',{class:'td-copy',type:'button',onclick:async function(){const ok=await copyText(C.code);this.textContent=ok?'Copied!':'Select the code to copy';setTimeout(()=>{this.textContent='Copy code';},1800);}},'Copy code'))),
       h('div',{class:'td-how'},h('b',null,'How students join'),
         h('ol',null,
-          step('1','Open ',h('strong',null,location.host||'Turn-Table')),
+          step('1','Open ',h('strong',null,(location.host||'turntable.thesciencehooklab.com')+'/play')),
           step('2','Tap ',h('strong',null,"I'm new here")),
-          step('3','Type the class code and a nickname, never their full name'))),
+          step('3','Type the class code, a nickname (never their full name) and a 4-digit PIN they’ll remember'))),
       h('div',{class:'td-acts'},
         act('Rename class',()=>renameClass(C)),act('New code',()=>newCode(C)),act(C.archived?'Restore class':'Archive class',()=>archiveClass(C)),act('Student forgot their PIN?',()=>{try{TTTeacherHelp.pinFinder();}catch(e){openRoster();}}))):h('p',{class:'sub'},'Make your first class to get a code for your students.')));
   if(C){
@@ -5850,7 +5850,7 @@ T.expired?h('div',{class:'td-banner'},'Your free trial has ended. You can still 
   body.replaceChildren(...els.filter(Boolean));
   try{if(window.TTTeacherHelp)TTTeacherHelp.afterDash();}catch(e){}
   try{if(window.TTTwist&&C&&$('twMount'))TTTwist.mountDash($('twMount'),{rpc,cls:C,needWrite,teacher:T});}catch(e){console.error(e);}
-  try{if(window.TTGettingStarted)TTGettingStarted.mount(gs,{rpc,me:M,classId:C?C.id:null,siteHost:location.host,actions:{
+  try{if(window.TTGettingStarted)TTGettingStarted.mount(gs,{rpc,me:M,classId:C?C.id:null,siteHost:(location.host||'turntable.thesciencehooklab.com')+'/play',actions:{
     newClass,
     classGames:()=>{if(needWrite()){renderCG();showT('s-cg');}},
     showCode:()=>{const e=$('tdCode');if(e)e.scrollIntoView({behavior:'smooth',block:'center'});}}});}catch(e){console.error(e);}
@@ -10837,7 +10837,7 @@ function tlBuild(v){
   const S=$('tlStage'),q=v.question;S.className='lt-stage st-'+v.status;
   if(v.status!=='question')lgSnd.musicStop();
   if(v.status==='lobby'||(!q&&v.status!=='ended')){
-    const host=location.host||'turntable.thesciencehooklab.com';
+    const host=(location.host||'turntable.thesciencehooklab.com')+'/play';
     TL.names=new Set();
     S.replaceChildren(h('div',{class:'lt-lobby'},
       h('div',{class:'lt-joinline'},'Go to ',h('b',null,host),' → ',h('b',null,'Class Game'),' → type this code'),
