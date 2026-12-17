@@ -416,6 +416,7 @@
       step();
       function step(){
         var q=qs[i],fb=el('div',{class:'asg-fb','aria-live':'polite'}),sent=false;
+        var pp=P.body.closest('.asg-p');if(pp)pp.classList.remove('has-wy');
         var chs=el('div',{class:'asg-chs'},q.ch.map(function(t,k){return el('button',{type:'button',class:'asg-ch',onclick:function(){pick(k);}},t);}));
         P.body.replaceChildren(el('div',{class:'asg-prog'},el('i',{style:'width:'+Math.round(100*i/qs.length)+'%'})),
           el('div',{class:'asg-n'},'Question '+(i+1)+' of '+qs.length),el('div',{class:'asg-q'},q.t),chs,fb);
@@ -433,6 +434,7 @@
             bs[x.answer].classList.add('ok');if(!x.right&&bs[k]&&k!==x.answer)bs[k].classList.add('bad');
             fb.textContent=x.right?'Correct!':'Not quite. The right answer is in green.';
             fb.style.color=x.right?'#0f766e':'#a11';
+            if(window.TTWhy)TTWhy.assigned(P.body,fb,q.t,q.ch,x.answer);
             var nb=btn(x.done?'See my score':'Next question','pri',function(){if(x.done)end();else{i++;step();}});
             P.show(nb);nb.focus();
           });

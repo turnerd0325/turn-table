@@ -4027,7 +4027,8 @@ body.cfproj #s-ng[data-g="casefile"] .cfhead b{font-size:26px}
 <script src="tt-game-fit.js?v=2"></script>
 <script src="tt-quizbank.js?v=2"></script>
 <script src="tt-topics.js?v=2"></script>
-<script src="tt-assign.js?v=1"></script>
+<script src="tt-why.js?v=1"></script>
+<script src="tt-assign.js?v=2"></script>
 <script src="tt-twist.js?v=6"></script>
 <script>
 (function(){
@@ -10685,6 +10686,7 @@ function lvReveal(v,q){
     bonus?h('div',{class:'lg-bonus'},lgIcon('flame'),` ${me.streak} in a row! +${bonus} streak bonus`):null,
     h('div',{class:'lg-resans'},h('span',null,'The answer'),h('b',null,ansText(q,v.answer))),
     me?h('div',{class:'lg-resrank'},h('div',{class:'lg-rank'},'#',h('b',null,me.rank),' ',arrow),h('div',{class:'lg-rscore'},me.score.toLocaleString()+' points'),ahead):null));
+  if(window.TTWhy)TTWhy.student($('lvStage').firstElementChild,q,v.answer);
   if(ok){lgCount(ptsEl,0,me.points,900);lgSnd.good();fx.confetti(me.points>=800?70:30,undefined,innerHeight*.3);}
   else lgSnd.bad();
   if(me)LV.lastRank=me.rank;
@@ -10836,6 +10838,7 @@ addEventListener('resize',()=>{if(TL&&!$('s-livet').hidden)tlFit();});
 function tlBuild(v){
   const S=$('tlStage'),q=v.question;S.className='lt-stage st-'+v.status;
   if(v.status!=='question')lgSnd.musicStop();
+  if(window.TTWhy){if(v.status==='reveal'&&q)TTWhy.teacher(q,v.answer);else TTWhy.clear();}
   if(v.status==='lobby'||(!q&&v.status!=='ended')){
     const host=(location.host||'turntable.thesciencehooklab.com')+'/play';
     TL.names=new Set();
@@ -10904,7 +10907,7 @@ function tlTick(){
 }
 $('tlMain').onclick=()=>{const a=$('tlMain').dataset.a;if(a)tlCtl(a);};
 $('tlEnd').onclick=async()=>{if(await modal({title:'End the game?',text:'Everyone will see the final leaderboard.',ok:'End game'}))tlCtl('end');};
-$('tlLeave').onclick=()=>{TL=null;lgSnd.musicStop();renderCG();show('s-cg');};
+$('tlLeave').onclick=()=>{TL=null;if(window.TTWhy)TTWhy.clear();lgSnd.musicStop();renderCG();show('s-cg');};
 $('tlFull').onclick=()=>{try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen();}catch(e){}};
 document.addEventListener('keydown',e=>{
   if(!TL||$('s-livet').hidden||!$('modal').hidden)return;
