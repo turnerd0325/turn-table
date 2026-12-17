@@ -4026,7 +4026,8 @@ body.cfproj #s-ng[data-g="casefile"] .cfhead b{font-size:26px}
 <script src="tt-teacher-help.js?v=5"></script>
 <script src="tt-game-fit.js?v=2"></script>
 <script src="tt-quizbank.js?v=2"></script>
-<script src="tt-topics.js?v=2"></script>
+<script src="tt-topics.js?v=3"></script>
+<script src="tt-qpick.js?v=1"></script>
 <script src="tt-why.js?v=1"></script>
 <script src="tt-assign.js?v=2"></script>
 <script src="tt-twist.js?v=6"></script>
@@ -21743,6 +21744,7 @@ if(!storageOK)$('warn').hidden=false;
 if(me)goMenu();else{renderLogin();show('s-login');}
 /* Teacher Twist (tt-twist.js) reads the signed-in student or teacher and adds the teacher's Live Quiz questions through this bridge */
 try{if(window.TTTopics)genLiveQs=TTTopics.wrap(genLiveQs);}catch(e){console.error(e);}
+try{if(window.TTQPick&&window.TTTopics)TTQPick.init({gen:()=>genLiveQs(+$('tlN').value,$('tlMix').value),launch:qs=>tlLaunch($('tlTitle').value.trim()||'Class game',qs,+$('tlLim').value)});}catch(e){console.error(e);}
 try{if(window.TTAssign)TTAssign.init({rpc:(f,a,t)=>rpc(f,a,t),prof:()=>(me?prof():null),TA,curClass:()=>curClass(),needWrite:()=>needWrite(),games:()=>SW_GAMES.filter(g=>g[0]!=='explore'),jpClean:o=>jpClean(o),saveAll:()=>saveAll(),renderMenu:()=>renderMenu(),onMenu:()=>!$('s-menu').hidden,subjHome:()=>!menuSubj,openGame:k=>{if(ttOpenGame)ttOpenGame(k);}});}catch(e){console.error(e);}
 try{if(window.TTTwist)TTTwist.init({prof:()=>prof(),games:()=>SW_GAMES,game:()=>scGame,teacherId:()=>(TA.me&&TA.me.teacher&&TA.me.teacher.id)||'',rpc:(f,a,t)=>rpc(f,a,t),wrapLive:f=>{const g0=genLiveQs;genLiveQs=f(g0);}});}catch(e){console.error(e);}
 /* links from the landing page: ?teacher (sign in) and ?teacher=new (create account) */

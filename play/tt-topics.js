@@ -88,6 +88,23 @@
       if(!tp.hidden&&!sel.length){e.stopImmediatePropagation();e.preventDefault();msg.textContent='Pick at least one topic first.';}
     },true);
   }
-  window.TTTopics={wrap:function(g0){try{build();}catch(e){console.error(e);return g0;}
+  /* for the preview screen: other questions that could take q's place (same topic, current difficulty, not already in the set) */
+  var G0=null;
+  function pool(q,used){
+    if(q.type==='find'){
+      for(var k=0;k<40;k++){var f=lv==='mod'?null:G0&&(G0(1,'find')||[])[0];
+        if(lv==='mod'){var e=shuf(EASY_EL)[0];f={type:'find',label:'Find this element:',text:e[1]+' ('+e[2]+')',answer:e[0]};}
+        if(f&&used.indexOf('find:'+f.answer)<0)return [f];}
+      return [];
+    }
+    var t=QB.topics.filter(function(t){return t.name===q.label;})[0];if(!t)return [];
+    return QB.q[t.id][lv].filter(function(x){return used.indexOf(x[0])<0;}).map(function(x){
+      var ch=shuf(x.slice(1));return {type:'mc',label:t.name,text:x[0],choices:ch,answer:ch.indexOf(x[1])};});
+  }
+  function ready(){
+    var tp=document.querySelector('#s-lset .tp');if(!tp||sel.length)return true;
+    tp.querySelector('.tp-msg').textContent='Pick at least one topic first.';return false;
+  }
+  window.TTTopics={pool:pool,ready:ready,wrap:function(g0){G0=g0;try{build();}catch(e){console.error(e);return g0;}
     return function(n,mix){return make(n,g0);};}};
 })();
