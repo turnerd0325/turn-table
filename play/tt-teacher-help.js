@@ -18,6 +18,15 @@
   /* ------------------------------------------------------------------ content */
   var CHANGELOG = [
     {
+      id: '2026-12-17', date: '2026-12-17', title: 'Live Quiz: explanations, question swapping and 510 new questions',
+      improvements: [
+        ['Why the answer is correct', 'Every built-in question now comes with an explanation. It pops up on the projector after the answer is revealed, and students see it on their own screens in live and assigned quizzes.'],
+        ['Common misconceptions', 'When one of the wrong choices is something students commonly believe, a second box appears next to the explanation and clears it up.'],
+        ['Preview and swap questions', 'Before a Live Quiz, tap Preview & swap questions. Swap any question, choose a specific one from the bank, or deal a whole new set.'],
+        ['A bigger question bank', '510 new questions, so there are now 1,530: 30 for every topic at each of the three levels.']
+      ]
+    },
+    {
       id: '2026-12-13', date: '2026-12-13', title: 'Teacher Twist (work in progress) and a new dashboard',
       improvements: [
         ['Teacher Twist: your own spin on the games', 'On your dashboard, under your class code. Add a note, a goal for any game or your own warm-up questions. Students see them while they play.'],

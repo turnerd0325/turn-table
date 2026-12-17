@@ -9,7 +9,7 @@
     if(window.TT_QW)return Promise.resolve();
     if(loading)return loading;
     loading=new Promise(function(res,rej){
-      var s=document.createElement('script');s.src='tt-quizwhy.js?v=1';
+      var s=document.createElement('script');s.src='tt-quizwhy.js?v=2';
       s.onload=function(){res();};s.onerror=function(){loading=null;s.remove();rej(new Error('why'));};
       document.head.appendChild(s);});
     return loading;
