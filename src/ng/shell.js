@@ -114,6 +114,9 @@ function ngStart(key,i){
   if(!ngT()&&freeMode()&&!(G&&G.key===key&&G.i===i)&&!ngStart.ok){freePlay(key).then(ok=>{if(!ok)return ngSetup(key);ngStart.ok=1;try{ngStart(key,i);}finally{ngStart.ok=0;}});return;}
   const keep=G&&G.key===key&&G.i===i?G.rec:0;NG_MIX.clear();
   G={key,i,L:d.levels[i],hint:0,rec:keep,tries:0,miss:0,done:false,detail:{},t:{n:0,right:0}};
+  /* hidden level (tt-levels.js): a miss may open the next hint, exactly as if the student tapped it */
+  const mine=G,lvOn=!ngT()&&!!window.TTLevels,openHint=()=>{if(G===mine)ngHintOpen();};
+  if(lvOn){let m=0;Object.defineProperty(G,'miss',{enumerable:true,get:()=>m,set:v=>{const up=v>m;m=v;if(up&&!mine.done)TTLevels.missed(key,m,mine.hint,openHint);}});}
   show('s-ng');scGame=key;$('s-ng').classList.toggle('testing',ngT());
   const r=$('ngResult');r.hidden=true;r.classList.remove('sciwait');
   const hb=$('ngHintBox');hb.hidden=true;hb.dataset.closed='';
@@ -127,6 +130,7 @@ function ngStart(key,i){
   d.start(G);
   ngRender();
   ngBrief(false);
+  if(lvOn)TTLevels.begin(key,openHint);
 }
 function ngRender(){
   if(!G)return;const d=ngD();
@@ -139,18 +143,18 @@ function ngRender(){
   ngHintUI();
 }
 function ngHintUI(){
-  const d=ngD(),n=G.hint,b=$('ngHintBox');
-  $('ngHintTxt').textContent=['Need a hint?','Another hint','Show me more','No more hints'][n];
-  $('ngHint').disabled=n>=3||G.done;
+  const d=ngD(),n=G.hint,b=$('ngHintBox'),max=!ngT()&&window.TTLevels?TTLevels.most(G.key,3):3;
+  $('ngHintTxt').textContent=['Need a hint?','Another hint','Show me more','No more hints'][n>=max?3:n];
+  $('ngHint').disabled=n>=max||G.done;
   const hs=d.hints(G)||[];
   b.hidden=n===0;
   ngRC(b,...hs.slice(0,n).map((t,k)=>h('div',null,I(['bulb','lens','eye'][k]),' ',h('b',null,['Clue: ','Tip: ','Big help: '][k]),...ngRich(t))),
-    n>=3&&d.cap3?h('div',{class:'ngcap'},'Hint 3 gives a lot away, so this try can earn at most 2 ★.'):null);
+    n>=3&&d.cap3&&!(!ngT()&&window.TTLevels&&TTLevels.free(G.key))?h('div',{class:'ngcap'},'Hint 3 gives a lot away, so this try can earn at most 2 ★.'):null);
 }
 /* finish a level. stars 1..3 */
 function ngWin(stars,line){
   if(ngT())return ngTDone(G.t.n?G.t.right/G.t.n:1);
-  const d=ngD();if(G.hint>=3&&d.cap3)stars=Math.min(stars,2);stars=Math.max(1,Math.min(3,stars));
+  const d=ngD();if(G.hint>=3&&d.cap3&&!(window.TTLevels&&TTLevels.free(G.key)))stars=Math.min(stars,2);stars=Math.max(1,Math.min(3,stars));
   G.done=true;ngHintUI();
   if(!(G.rec>=stars)){G.rec=stars;recordStars(G.key,G.i+1,stars,Object.assign({tries:G.tries,miss:G.miss},G.detail||{}));}
   fx.pop({icon:d.ic,text:stars===3?pick(d.cheer||['Brilliant!','Nailed it!','Science star!']):'Level complete!',kind:'great',size:'big'});fx.confetti(stars===3?90:50);
@@ -170,7 +174,8 @@ function ngRetry(line){
       h('div',{style:'display:flex;gap:8px;justify-content:center;flex-wrap:wrap'},ngBtn('Look at my answers',()=>{box.hidden=true;},'ghost'),ngBtn('Try again',()=>ngStart(k,i),'good'),ngBtn('Levels',()=>ngSetup(k),'ghost')));
     box.hidden=false;},700);
 }
-$('ngHint').onclick=()=>{if(!G||G.hint>=3||G.done)return;G.hint++;const d=ngD();if(d.onHint)d.onHint(G);$('ngHintBox').dataset.closed='';ngRender();};
+function ngHintOpen(){if(!G||G.hint>=3||G.done)return;G.hint++;const d=ngD();if(d.onHint)d.onHint(G);$('ngHintBox').dataset.closed='';ngRender();}
+$('ngHint').onclick=()=>{if(!G||G.done)return;if(!ngT()&&window.TTLevels&&TTLevels.hold(G.key,G.miss,G.hint,$('ngHint')))return;ngHintOpen();};
 $('ngBack').onclick=()=>{if(ngT())return tstQuit();if(G)ngSetup(G.key);else goMenu();};
 
 /* ---- Pre-Test / Post-Test mode for the subject games ----

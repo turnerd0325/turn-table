@@ -159,6 +159,8 @@ const lzMini=d=>{const L=d.L,s=11;let t=`<svg viewBox="0 0 ${L.W*s} ${L.H*s}" wi
 function renderLaserSetup(){renderLevelPicker($('lzLevels'),$('lzTotal'),'laser',LZ_LEVELS,LZ_PACKS,lzStart,lzMini);}
 function lzStart(i){
   LZ={i,placed:{},tool:null,hint:0,solved:false};
+  /* hidden level (tt-levels.js): a hint may open by itself, exactly like a tapped one */
+  if(window.TTLevels){const me=LZ;TTLevels.begin('laser',()=>{if(LZ===me&&LZ.hint<1){LZ.hint++;lzRender();}});}
   show('s-laser');$('lzMsg').textContent='';$('lzResult').hidden=true;lzRender();
 }
 function lzPiece(t,o,cx,cy,cls){
@@ -254,7 +256,7 @@ function lzPlace(c,t,o){
 }
 function lzHintUI(){
   const d=lzCur(),n=LZ.hint;
-  $('lzHintTxt').textContent=['Need a hint?','Another hint','Show me the answer','Answer shown'][n];$('lzHint').disabled=n>=3;
+  $('lzHintTxt').textContent=['Need a hint?','Another hint','Show me the answer','Answer shown'][n];$('lzHint').disabled=n>=(window.TTLevels?TTLevels.most('laser',3):3);
   const b=$('lzHintBox'),cnt={};d.sol.forEach(q=>{cnt[q[2]]=(cnt[q[2]]||0)+1;});
   const names=LZ_ORDER.filter(t=>cnt[t]).map(t=>cnt[t]+' '+LZT[t][0].toLowerCase()+(cnt[t]>1&&t!=='B'?'s':cnt[t]>1?'s':''));
   b.hidden=n===0;b.replaceChildren(...[n>=1?h('div',null,I('bulb'),' ',h('b',null,'Clue: '),d.clue):null,
@@ -270,7 +272,7 @@ function lzWin(){
     line:['You used ',h('b',null,n),` piece${n>1?'s':''}. The 3-star target is `,h('b',null,d.par),'.',stars<3?' Can you do it with fewer?':' You found the cheapest way!'],
     fact:d.fact,onNext:()=>lzStart(LZ.i+1),onRetry:()=>{$('lzResult').hidden=true;},onLevels:()=>{renderLaserSetup();show('s-laser-setup');}});
 }
-$('lzHint').onclick=()=>{if(LZ.hint<3){LZ.hint++;lzRender();}};
+$('lzHint').onclick=()=>{if(LZ.hint<(window.TTLevels?TTLevels.most('laser',3):3)){LZ.hint++;lzRender();}};
 $('lzClear').onclick=()=>{LZ.placed={};LZ.solved=false;$('lzResult').hidden=true;lzRender();};
 $('lzBack').onclick=()=>{renderLaserSetup();show('s-laser-setup');};
 (()=>{const sv=$('lzBoard');

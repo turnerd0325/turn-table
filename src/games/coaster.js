@@ -132,7 +132,9 @@ const caMini=L=>{const n=L.pts.length,w=44,hh=30,hs=L.solHs,mx=Math.max(...hs,8)
 function renderCoasterSetup(){renderLevelPicker($('caLevels'),$('caTotal'),'coaster',CA_LEVELS,CA_PACKS,caStart,caMini);}
 function caStart(i){
   const L=CA_LEVELS[i];
-  CAS={i,pieces:{},steel:[],Hs:L.pts.map((p,k)=>k===0?Math.min(p.hi,L.par+3<p.hi?Math.max(p.lo,5):p.lo+2):p.h!==undefined?p.h:p.build?0:p.lo),sel:0,hint:0,raf:0,pos:0,run:false,fail:-1,rec:CAS&&CAS.i===i?CAS.rec:0};
+  CAS={i,pieces:{},steel:[],Hs:L.pts.map((p,k)=>k===0?Math.min(p.hi,L.par+3<p.hi?Math.max(p.lo,5):p.lo+2):p.h!==undefined?p.h:p.build?0:p.lo),sel:0,hint:0,miss:0,raf:0,pos:0,run:false,fail:-1,rec:CAS&&CAS.i===i?CAS.rec:0};
+  /* hidden level (tt-levels.js): a hint may open by itself, exactly like a tapped one */
+  if(window.TTLevels){const me=CAS;TTLevels.begin('coaster',()=>{if(CAS===me&&CAS.hint<3){CAS.hint++;caRender();}});}
   show('s-coaster');$('caResult').hidden=true;caRender(true);
 }
 const caCtxNow=()=>caCtx(caLvl(),CAS.pieces,CAS.steel);
@@ -276,6 +278,7 @@ function caLaunch(){
     const c=caCartMove(S,CAS.pos);caBars(c);$('caScrub').value=Math.round(CAS.pos);
     if(CAS.pos>=end){CAS.run=false;CAS.raf=0;
       const fin=()=>{if(CAS!==my)return;
+        if(G.f>=0||!G.ok){CAS.miss++;if(window.TTLevels){const me=CAS;TTLevels.missed('coaster',CAS.miss,CAS.hint,()=>{if(CAS===me&&CAS.hint<3){CAS.hint++;caRender();}});}}
         if(G.f>=0){CAS.fail=G.f;CAS.pos=G.f;fx.pop({icon:'question',text:'Stalled!',kind:'oops'});}
         caRender();
         if(G.f<0&&G.ok)caWin();
@@ -305,13 +308,13 @@ function caWin(){
 }
 function caHintUI(){
   const L=caLvl(),n=CAS.hint,sp=Object.entries(L.solPieces||{}).map(([i,k])=>`${CA_PIECES[k].n.toLowerCase()} at ${L.pts[i].name}`),st=(L.solSteel||[]).length?` Steel on stretch ${L.solSteel.map(j=>j+1).join(' and ')}.`:'';
-  $('caHintTxt').textContent=['Need a hint?','Another hint','Show me the answer','Answer shown'][n];$('caHint').disabled=n>=3;
+  $('caHintTxt').textContent=['Need a hint?','Another hint','Show me the answer','Answer shown'][n];$('caHint').disabled=n>=(window.TTLevels?TTLevels.most('coaster',3):3);
   const b=$('caHintBox');b.hidden=n===0;
   b.replaceChildren(...[n>=1?h('div',null,I('bulb'),' ',h('b',null,'Clue: '),L.clue):null,
     n>=2?h('div',null,I('lens'),' ',h('b',null,'Tip: '),`The best start hill is between ${Math.max(L.pts[0].lo,L.par-2)} and ${L.par+2} m tall.`):null,
     n>=3?h('div',null,I('eye'),' ',h('b',null,'Answer: '),`Start at ${L.par} m.${sp.length?' Use a '+sp.join(', ')+'.':''}${st} The teal marks show where.`):null]);
 }
-$('caHint').onclick=()=>{if(CAS.hint<3){CAS.hint++;caRender();}};
+$('caHint').onclick=()=>{if(window.TTLevels&&TTLevels.hold('coaster',CAS.miss,CAS.hint,$('caHint')))return;if(CAS.hint<3){CAS.hint++;caRender();}};
 $('caLaunch').onclick=caLaunch;
 $('caReset').onclick=()=>{caStop();CAS.pos=0;CAS.fail=-1;$('caResult').hidden=true;caRender();};
 $('caUp').onclick=()=>caAdjust(1);$('caDown').onclick=()=>caAdjust(-1);

@@ -191,13 +191,15 @@ function lbScr(x,y){const s=$('lbSvg'),m=s&&s.getScreenCTM();if(!m)return {x:-99
 function lbInside(cx,cy){const r=$('lbChamber').getBoundingClientRect();return cx>=r.left&&cx<=r.right&&cy>=r.top&&cy<=r.bottom;}
 
 function lbRound(){
-  const c=LB.queue[LB.i];Object.assign(LB,{c,hints:0,wrong:0,done:false,atoms:new Map(),bonds:[],order:[],sel:null,formed:new Set(),rush:null});
+  const c=LB.queue[LB.i];Object.assign(LB,{c,hints:0,free:0,wrong:0,done:false,atoms:new Map(),bonds:[],order:[],sel:null,formed:new Set(),rush:null});
   $('lbQ').textContent=LB.i+1;$('lbScore').textContent=LB.score;$('lbKicker').textContent='Build this compound';
   $('lbName').textContent=c.name;$('lbClue').textContent=c.clue;$('lbMade').hidden=true;$('lbOver').hidden=true;
   $('lbHintBox').hidden=true;$('lbMsg').textContent='';$('lbMsg').className='msg';$('lbNext').hidden=true;
   $('lbCombine').disabled=false;$('lbHint').disabled=false;$('lbClear').disabled=false;
   Object.values(lbCells).forEach(b=>{b.classList.remove('lbneed','lboff');b.disabled=false;});
   $('lbAtoms').classList.remove('lbwin');lbRelayout();
+  /* hidden level (tt-levels.js): a hint may open by itself, exactly like a tapped one */
+  if(!LB.test&&window.TTLevels)TTLevels.begin('lab',()=>{if(LB&&LB.c===c&&!LB.done&&!LB.rush)$('lbHint').onclick(true);});
 }
 /* ---- structure ---- */
 const lbDeg=id=>LB.bonds.reduce((t,[a,b])=>t+(a===id||b===id?1:0),0);
@@ -357,12 +359,14 @@ function lbCard(){
   /* animated pointer when the next step moves to a different part of the screen */
   const step=!n?'#lbTable':(n>1&&loose)?'#lbChamber':cls==='ok'?'#lbCombine':null;
   if(step&&step!==LB.ptr&&!LB.done&&!(typeof TST!=='undefined'&&TST)){LB.ptr=step;setTimeout(()=>Guide.point(step),60);}
-  $('lbWorth').textContent=LB.done?0:Math.max(1,3-LB.hints-LB.wrong);
+  $('lbWorth').textContent=LB.done?0:Math.max(1,3-(LB.hints-(LB.free||0))-LB.wrong);
 }
 /* ---- buttons ---- */
 $('lbClear').onclick=()=>{if(!lbCanPlay())return;LB.atoms.forEach(a=>a.el&&a.el.remove());LB.atoms=new Map();LB.bonds=[];LB.order=[];LB.sel=null;lbClearMsg();lbRelayout();};
-$('lbHint').onclick=()=>{
-  if(LB.done||LB.hints>=2||LB.test)return;LB.hints++;const f=LB.c.f,box=$('lbHintBox');box.hidden=false;
+$('lbHint').onclick=auto=>{
+  if(LB.done||LB.hints>=2||LB.test)return;
+  if(auto!==true&&window.TTLevels&&TTLevels.hold('lab',LB.wrong,LB.hints,$('lbHint')))return;
+  if(auto===true||(window.TTLevels&&TTLevels.free('lab')))LB.free=(LB.free||0)+1;LB.hints++;const f=LB.c.f,box=$('lbHintBox');box.hidden=false;
   Object.keys(f).forEach(s=>lbCells[s]&&lbCells[s].classList.add('lbneed'));
   box.textContent=LB.hints===1?'You need: '+Object.keys(f).map(s=>BYSYM[s].name).join(', ')+'. They glow on the table.':'The formula is '+fmtFormula(f)+'. The small number tells how many atoms of that element!';
   if(LB.hints>=2)$('lbHint').disabled=true;lbCard();
@@ -378,13 +382,14 @@ $('lbCombine').onclick=()=>{
     setTimeout(()=>{if(!LB||!LB.test)return;if(LB.i>=LB.queue.length)return TST&&TST.finish();lbRound();},300);return;}
   if(same)return lbSuccess();
   LB.wrong++;msg.className='msg bad';fx.pop({icon:'burst',text:'Almost!',kind:'oops'});
+  if(window.TTLevels){const c0=LB.c;TTLevels.missed('lab',LB.wrong,LB.hints,()=>{if(LB&&LB.c===c0&&!LB.done)$('lbHint').onclick(true);});}
   const at=$('lbAtoms');at.classList.remove('lbjig');void at.getBBox();at.classList.add('lbjig');
   msg.textContent=missing?"Not yet: you're missing a type of element.":extra?"Not yet: one of your elements doesn't belong.":"Right elements! Now check how many atoms of each.";
   if(LB.wrong>=3&&LB.hints<2){LB.hints=2;$('lbHint').disabled=true;const b=$('lbHintBox');b.hidden=false;b.textContent='The formula is '+fmtFormula(t)+'.';msg.textContent+=' (Formula revealed.)';}
   lbCard();
 };
 function lbSuccess(){
-  LB.done=true;const pts=Math.max(1,3-LB.hints-LB.wrong);LB.score+=pts;LB.results.push({c:LB.c,pts});
+  LB.done=true;const pts=Math.max(1,3-(LB.hints-(LB.free||0))-LB.wrong);LB.score+=pts;LB.results.push({c:LB.c,pts});
   $('lbScore').textContent=LB.score;lbRelayout();$('lbFormula').textContent=fmtFormula(LB.c.f);
   const at=$('lbAtoms');at.classList.remove('lbjig');at.classList.add('lbwin');
   const G=LB.groups||[];G.forEach(g=>{const p=lbScr(g.ax,g.ay);Art.burst(p.x,p.y,{n:30,colors:['#7dffb5','#ffd23f','#ffffff','#8fb6ff'],speed:300,gravity:200});});

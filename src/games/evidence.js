@@ -555,7 +555,7 @@ function evStampShow(text,good){const s=$('evStamp');s.className='evstamp'+(good
 function evNamePowder(c){
   if(EVS.busy||EVS.caseOK)return;const cs=evCase();
   if(c===cs.secret){EVS.caseOK=true;evStampShow('IDENTIFIED: '+EV_SUBS[c].n.toUpperCase(),true);fx.pop({icon:'flask',text:'Case solved!',kind:'great'});fx.confetti(30);evCaseDone();return;}
-  EVS.wrong.push(c);EVS.used+=2;Art.count($('evUsed'),EVS.used,{dur:400});fx.pop({icon:'question',text:'Not that one (+2)',kind:'oops'});
+  EVS.wrong.push(c);if(evLvOn()){const k=EVS.tok,ci=EVS.ci;TTLevels.missed('evidence',EVS.wrong.length,EVS.hint,()=>{if(EVS&&EVS.tok===k&&EVS.ci===ci)evHintOpen();});}EVS.used+=2;Art.count($('evUsed'),EVS.used,{dur:400});fx.pop({icon:'question',text:'Not that one (+2)',kind:'oops'});
   const why=EVS.done.find(t=>EV_SUBS[c][t]!==EV_SUBS[cs.secret][t]);
   evRender();
   evSay(why?[h('b',null,EV_SUBS[c].n),' does not match: your sample gave "',EV_SUBS[cs.secret][why],'" for ',EV_TOOL[why][1].toLowerCase(),', but ',EV_SUBS[c].n,' gives "',EV_SUBS[c][why],'". A wrong answer costs 2 tests.']
@@ -580,9 +580,13 @@ function evWin(){
     line:['You ran ',h('b',null,EVS.used),` test${EVS.used===1?'':'s'} (counting penalties). 3 stars needs `,h('b',null,allow),' or fewer.',stars<3?' Can you spot the best test sooner?':' Sharp detective work!'],
     fact:L.fact,onNext:()=>evStart(EVS.i+1),onRetry:()=>evStart(EVS.i),onLevels:()=>{renderEvidenceSetup();show('s-evidence-setup');}});
 }
+/* hidden level (tt-levels.js): never in a Pre-/Post-Test; hints that open by themselves look like tapped ones */
+const evLvOn=()=>!(typeof TST!=='undefined'&&TST)&&!!window.TTLevels;
+function evHintOpen(){if(EVS&&EVS.hint<3&&!EVS.caseOK){EVS.hint++;evRender();}}
+function evLvBegin(){if(!evLvOn())return;const k=EVS.tok,c=EVS.ci;TTLevels.begin('evidence',()=>{if(EVS&&EVS.tok===k&&EVS.ci===c)evHintOpen();});}
 function evHintUI(){
-  const L=evLv(),cs=evCase(),n=EVS.hint;
-  $('evHintTxt').textContent=['Need a hint?','Another hint','Show me the best tests','Answer shown'][n];$('evHint').disabled=n>=3||EVS.caseOK;
+  const L=evLv(),cs=evCase(),n=EVS.hint,max=evLvOn()?TTLevels.most('evidence',3):3;
+  $('evHintTxt').textContent=['Need a hint?','Another hint','Show me the best tests','Answer shown'][n];$('evHint').disabled=n>=max||EVS.caseOK;
   const nm=t=>EV_TOOL[t][0],b=$('evHintBox');
   b.hidden=n===0;
   b.replaceChildren(...[n>=1?h('div',null,I('bulb'),' ',h('b',null,'Clue: '),L.clue):null,
@@ -598,10 +602,10 @@ function evStart(i){
   if(!EV_DRAG)EV_DRAG=Art.drag({root:$('s-evidence'),items:'.evtool',targets:'#evStage',
     accept:it=>!!(EVS&&!EVS.busy&&!EVS.caseOK&&!EVS.done.includes(it.dataset.t)),
     label:it=>it.getAttribute('aria-label')||'tool',onDrop:it=>evRunTest(it.dataset.t)});
-  evDrawStage();evRender();
+  evDrawStage();evRender();evLvBegin();
 }
-$('evHint').onclick=()=>{if(EVS.hint<3){EVS.hint++;evRender();}};
+$('evHint').onclick=()=>{if(evLvOn()&&TTLevels.hold('evidence',EVS.wrong.length,EVS.hint,$('evHint')))return;evHintOpen();};
 $('evBack').onclick=()=>{EVS.tok=0;renderEvidenceSetup();show('s-evidence-setup');};
 $('evIntro').onclick=()=>{EVS.introOff=true;$('evIntro').hidden=true;};
-$('evNextCase').onclick=()=>{EVS.ci++;EVS.done=[];EVS.out={};EVS.wrong=[];EVS.caseOK=false;EVS.hint=0;$('evResult').hidden=true;evDrawStage();evRender();};
+$('evNextCase').onclick=()=>{EVS.ci++;EVS.done=[];EVS.out={};EVS.wrong=[];EVS.caseOK=false;EVS.hint=0;$('evResult').hidden=true;evDrawStage();evRender();evLvBegin();};
 /*EVUI>>*/

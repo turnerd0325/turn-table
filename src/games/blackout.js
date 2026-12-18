@@ -174,7 +174,9 @@ const boMini=L=>{const s=14,w=(L.cols-1)*s+12,h2=(L.rows-1)*s+12;let t=`<svg vie
   return svgEl(t+'</svg>');};
 function renderBlackoutSetup(){renderLevelPicker($('boLevels'),$('boTotal'),'blackout',BO_LEVELS,BO_PACKS,boStart,boMini);}
 function boStart(i){
-  const L=BO_LEVELS[i];BO={i,parts:{},tool:null,hint:0,results:null,view:null,swn:0,solved:false,testing:false};
+  const L=BO_LEVELS[i];BO={i,parts:{},tool:null,hint:0,miss:0,results:null,view:null,swn:0,solved:false,testing:false};
+  /* hidden level (tt-levels.js): a hint may open by itself, exactly like a tapped one */
+  if(window.TTLevels){const me=BO;TTLevels.begin('blackout',()=>{if(BO===me&&BO.hint<3){BO.hint++;boRender();}});}
   Object.keys(L.fixed).forEach(k=>{BO.parts[k]=Object.assign({fixed:true,open:false},L.fixed[k]);});
   show('s-blackout');$('boMsg').textContent='';$('boResult').hidden=true;boCityBuild();boRender();
 }
@@ -313,7 +315,7 @@ async function boRunTests(){
     await sleep(750);if(my!==runId||!BO)return;
     BO.results=all.map((r,j)=>j<=i?r:null);BO.view=null;boRender();await sleep(280);if(my!==runId||!BO)return;}
   BO.testing=false;BO.view=null;BO.results=all;boRender();
-  if(all.every(r=>r.ok))boWin();else{fx.pop({icon:'question',text:'Not yet',kind:'oops'});boSay(all.find(r=>!r.ok).why||'One of the tests failed. Read the red note.','alert');}
+  if(all.every(r=>r.ok))boWin();else{BO.miss++;if(window.TTLevels){const me=BO;TTLevels.missed('blackout',BO.miss,BO.hint,()=>{if(BO===me&&!BO.solved&&BO.hint<3){BO.hint++;boRender();}});}fx.pop({icon:'question',text:'Not yet',kind:'oops'});boSay(all.find(r=>!r.ok).why||'One of the tests failed. Read the red note.','alert');}
 }
 function boWin(){
   const d=boCur(),n=boPlacedCount(),par=Object.keys(d.sol.parts).length,stars=n<=par?3:n<=par+2?2:1;
@@ -326,14 +328,14 @@ function boWin(){
 }
 function boHintUI(){
   const d=boCur(),n=BO.hint;
-  $('boHintTxt').textContent=['Need a hint?','Another hint','Show me the answer','Answer shown'][n];$('boHint').disabled=n>=3;
+  $('boHintTxt').textContent=['Need a hint?','Another hint','Show me the answer','Answer shown'][n];$('boHint').disabled=n>=(window.TTLevels?TTLevels.most('blackout',3):3);
   const b=$('boHintBox'),cnt={};Object.values(d.sol.parts).forEach(p=>{cnt[p.t]=(cnt[p.t]||0)+1;});
   const nm={w:'wire',S:'switch',B:'battery',L:'bulb'},list=Object.keys(cnt).map(t=>cnt[t]+' '+nm[t]+(cnt[t]>1?'s':''));
   b.hidden=n===0;b.replaceChildren(...[n>=1?h('div',null,I('bulb'),' ',h('b',null,'Clue: '),d.clue):null,
     n>=2?h('div',null,I('lens'),' ',h('b',null,'Pieces: '),'This level can be solved with '+Object.keys(d.sol.parts).length+' pieces: '+andList(list)+'.'+(d.sol.flip?' You will also need to flip a battery.':'')):null,
     n>=3?h('div',null,I('eye'),' ',h('b',null,'Answer: '),'The teal dashes on the board show where the pieces go.'+(d.sol.flip?' The teal box shows which battery to flip.':'')):null]);
 }
-$('boHint').onclick=()=>{if(BO.hint<3){BO.hint++;boRender();}};
+$('boHint').onclick=()=>{if(window.TTLevels&&TTLevels.hold('blackout',BO.miss,BO.hint,$('boHint')))return;if(BO.hint<3){BO.hint++;boRender();}};
 $('boTest').onclick=boRunTests;
 $('boClear').onclick=()=>{const L=boCur();BO.parts={};Object.keys(L.fixed).forEach(k=>{BO.parts[k]=Object.assign({fixed:true,open:false},L.fixed[k]);});BO.swn=0;boChanged();};
 $('boBack').onclick=()=>{renderBlackoutSetup();show('s-blackout-setup');};
