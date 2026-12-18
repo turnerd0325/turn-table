@@ -39,10 +39,12 @@ function startBalance(){
   bcBuildStage();bcRound();
 }
 function bcRound(){
-  const rx=BL.queue[BL.i];Object.assign(BL,{rx,coefs:rx.terms.map(()=>1),prev:rx.terms.map(()=>0),hints:0,wrong:0,done:false});
+  const rx=BL.queue[BL.i];Object.assign(BL,{rx,coefs:rx.terms.map(()=>1),prev:rx.terms.map(()=>0),hints:0,free:0,wrong:0,done:false});
   $('bcQ').textContent=BL.i+1;$('bcScore').textContent=BL.score;$('bcClue').textContent=rx.clue;
   $('bcHintBox').hidden=true;$('bcMsg').textContent='';$('bcMsg').className='msg';$('bcNext').hidden=true;
   $('bcCheck').disabled=false;$('bcHint').disabled=false;$('bcStage').classList.remove('bcwin');
+  /* hidden level (tt-levels.js): a hint may open by itself, exactly like a tapped one */
+  if(!BL.test&&window.TTLevels){const r0=BL.rx;TTLevels.begin('balance',()=>{if(BL&&BL.rx===r0&&!BL.done)$('bcHint').onclick(true);});}
   BL.mols=rx.terms.map(f=>mkMolSVG(f,{tight:true}));
   bcRenderEq();bcRender();
 }
@@ -126,7 +128,7 @@ function bcRender(){
     h('div',{class:'bchead '+(bal?'okr':'badr')},I(bal?'check':'scale'),bal?'Both sides match!':'Match every element on both pans'),
     ...t.syms.map(s=>{const l=t.L[s]||0,r=t.R[s]||0,ok=l===r,ic=h('span',{class:'bcball'});ic.innerHTML=`<svg viewBox="-17 -17 34 34">${mkBall(s,15)}</svg>`;
       return h('div',{class:'bctal '+(ok?'okr':'badr'),title:`${mkName(s)}: ${l} on the left, ${r} on the right`},ic,h('b',null,l),h('span',{class:'bcvs'},ok?'=':'≠'),h('b',null,r));}));
-  $('bcWorth').textContent=BL.done?0:Math.max(1,3-BL.hints-BL.wrong);
+  $('bcWorth').textContent=BL.done?0:Math.max(1,3-(BL.hints-(BL.free||0))-BL.wrong);
 }
 function bcSay(t,bad){const el=$('bcToast');el.textContent=t;el.className='bctoast on'+(bad?' bad':'');clearTimeout(bcSay.t);bcSay.t=setTimeout(()=>{el.className='bctoast';},2600);}
 function bcChange(k,d){
@@ -154,8 +156,10 @@ function bcDragEnd(e){const d=bcDragS;if(!d||e.pointerId!==d.pid)return;bcDragS=
   if(p===side)return;if(p){bcSay(`${nm} belongs on the ${side==='L'?'left':'right'} pan.`,true);return;}bcChange(d.k,-1);}
 document.addEventListener('pointerup',bcDragEnd);document.addEventListener('pointercancel',bcDragEnd);
 /* ---- buttons ---- */
-$('bcHint').onclick=()=>{
-  if(BL.done||BL.hints>=2)return;BL.hints++;const b=$('bcHintBox');b.hidden=false;
+$('bcHint').onclick=auto=>{
+  if(BL.done||BL.hints>=2)return;
+  if(auto!==true&&!BL.test&&window.TTLevels&&TTLevels.hold('balance',BL.wrong,BL.hints,$('bcHint')))return;
+  if(!BL.test&&(auto===true||(window.TTLevels&&TTLevels.free('balance'))))BL.free=(BL.free||0)+1;BL.hints++;const b=$('bcHintBox');b.hidden=false;
   b.textContent=BL.hints===1?'Count each kind of atom on both pans. Change the big numbers (coefficients) in front of the formulas, never the small subscripts.'
     :'Answer: '+BL.rx.terms.map((f,k)=>BL.rx.c[k]+' '+fmtStr(f)).join(' + ').replace(' + '+BL.rx.c[BL.rx.nL]+' ',' → '+BL.rx.c[BL.rx.nL]+' ');
   if(BL.hints>=2)$('bcHint').disabled=true;bcRender();
@@ -164,11 +168,11 @@ $('bcCheck').onclick=()=>{
   if(BL.done)return;const m=$('bcMsg');
   if(BL.test){BL.res.push(bcBalanced()?(BL.coefs.reduce(gcd)>1?.5:1):0);BL.done=true;tstSaved();BL.i++;
     setTimeout(()=>{if(!BL||!BL.test)return;if(BL.i>=BL.queue.length)return TST&&TST.finish();bcRound();},300);return;}
-  if(!bcBalanced()){BL.wrong++;m.className='msg bad';const t=bcCounts(),off=t.syms.filter(s=>(t.L[s]||0)!==(t.R[s]||0));
+  if(!bcBalanced()){BL.wrong++;if(window.TTLevels){const r0=BL.rx;TTLevels.missed('balance',BL.wrong,BL.hints,()=>{if(BL&&BL.rx===r0&&!BL.done)$('bcHint').onclick(true);});}m.className='msg bad';const t=bcCounts(),off=t.syms.filter(s=>(t.L[s]||0)!==(t.R[s]||0));
     m.textContent=`Not yet. ${off.map(mkName).join(' and ')} ${off.length>1?"don't":"doesn't"} match on both pans.`;fx.pop({icon:'burst',text:'Almost!',kind:'oops'});
     document.querySelectorAll('#bcTally .bctal.badr').forEach(x=>Art.shake(x));bcRender();return;}
   if(BL.coefs.reduce(gcd)>1){m.className='msg bad';m.textContent='Balanced! But can you use smaller numbers? Divide them all by the same number.';fx.pop({icon:'down',text:'Smaller numbers!',kind:'try'});return;}
-  BL.done=true;const pts=Math.max(1,3-BL.hints-BL.wrong);BL.score+=pts;BL.results.push(BL.rx);
+  BL.done=true;const pts=Math.max(1,3-(BL.hints-(BL.free||0))-BL.wrong);BL.score+=pts;BL.results.push(BL.rx);
   $('bcScore').textContent=BL.score;fx.pop({icon:'scale',text:'Balanced! +'+pts,kind:'great',size:'big'});fx.confetti(pts===3?80:45);
   $('bcStage').classList.add('bcwin');['L','R'].forEach(sd=>{const r=$('bcPan'+sd).getBoundingClientRect();Art.burst(r.left+r.width/2,r.top+r.height*.6,{n:22,colors:['#7dffb5','#ffd23f','#ffffff'],speed:240,gravity:260});});
   m.className='msg good';m.textContent=`Balanced! Atoms are never lost or made, only rearranged. +${pts} pt${pts===1?'':'s'}`;

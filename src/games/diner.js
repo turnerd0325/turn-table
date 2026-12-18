@@ -57,7 +57,7 @@ function renderDinerSetup(){
 }
 async function startDiner(lv){
   lv=String(lv);const L=DN_LEVELS[lv];
-  DN={lv,coins:0,streak:0,bestStreak:0,served:0,lost:0,atoms:0,queue:[],last:null,t:null,len:L[2]*1000,pat:L[3]*1000,tEnd:0,iv:null};
+  DN={lv,coins:0,streak:0,bestStreak:0,served:0,lost:0,atoms:0,queue:[],last:null,t:null,len:L[2]*1000,pat:L[3]*1000*(window.TTLevels?TTLevels.time('diner'):1),tEnd:0,iv:null};
   $('dnShift').textContent=L[0];$('dnCoins').textContent='0';$('dnStreak').textContent='0';$('dnServed').textContent='0';
   $('dnTime').textContent=fmtClock(DN.len);$('dnTime').parentElement.classList.remove('low');
   ['dnIngr','dnDishes','dnTray','dnPlate','dnCounter','dnScale','dnServeBtns'].forEach(id=>$(id).replaceChildren());

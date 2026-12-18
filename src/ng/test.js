@@ -64,7 +64,9 @@ async function tstPush(P,g,kind){
 }
 
 /* ---- the gate every game card goes through ---- */
-async function ttGate(g,fn){
+async function ttGate(g,fn,lvSeen){
+  /* teacher preview: the Modifications pop-up (tt-levels.js) comes first, then the game */
+  if(!lvSeen&&window.TTLevels&&TTLevels.gate(g,()=>ttGate(g,fn,true)))return;
   if(!tstHas(g)||freeMode())return fn();
   const P=prof(),own=isOwner();
   if(!own&&!tstWindow(g)&&!(P&&P.cloud))return fn();

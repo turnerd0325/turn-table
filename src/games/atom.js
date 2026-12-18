@@ -211,7 +211,7 @@ function atRound(){
   if(AT.rush&&!AT.queue[AT.i])AT.queue.push(atRushQ());
   const q=AT.queue[AT.i],st=q.start||{p:0,n:0,e:0},mode=AT.test?'build':(q.mode||'build');
   atDisarm();atCancelDrag();
-  Object.assign(AT,{q,mode,p:st.p,n:st.n,sh:atShellsFor(st.e),hints:0,wrong:0,done:false,lastZ:-1});
+  Object.assign(AT,{q,mode,p:st.p,n:st.n,sh:atShellsFor(st.e),hints:0,free:0,wrong:0,done:false,lastZ:-1});
   AT.e=atSum(AT.sh);
   $('atQ').textContent=AT.rush?AT.score:AT.i+1;$('atScore').textContent=AT.score;$('atStars').textContent=AT.stars;
   const md=$('atMode');md.textContent=AT_MODE[mode];md.className='atmode m-'+mode;
@@ -221,6 +221,8 @@ function atRound(){
   $('atHintBox').hidden=true;$('atMsg').textContent='';$('atMsg').className='msg';
   $('atNext').hidden=!AT.rush;$('atNext').textContent='Skip ▶';
   ['atCheck','atHint','atReset'].forEach(id=>$(id).disabled=false);
+  /* hidden level (tt-levels.js): a hint may open by itself, exactly like a tapped one */
+  if(!AT.test&&!AT.rush&&window.TTLevels){const q0=AT.q;TTLevels.begin('atom',()=>{if(AT&&AT.q===q0&&!AT.done)$('atHint').onclick(true);});}
   $('atStage').classList.remove('atwin');
   atClearNodes();atSync(null);atRender();
 }
@@ -243,7 +245,7 @@ function atRender(){
     e&&!ordered?h('span',{class:'atwarn'},'Fill inner shells first'):null].filter(Boolean));
   AT_RAD.forEach((r,i)=>{const lab=$('atSLab'+i);lab.querySelector('text').textContent=`${sh[i]}/${AT_CAPS[i]}`;lab.classList.toggle('full',sh[i]>=AT_CAPS[i]);lab.classList.toggle('some',sh[i]>0);});
   $('atEmpty').style.display=p+n?'none':'';
-  $('atWorth').textContent=AT.done?0:Math.max(1,3-AT.hints-AT.wrong);
+  $('atWorth').textContent=AT.done?0:Math.max(1,3-(AT.hints-(AT.free||0))-AT.wrong);
 }
 function atRenderStab(){
   const {p,n}=AT,box=$('atStab');
@@ -432,8 +434,10 @@ function atHint1(){
   if(q.kind==='isotope')return 'The number after the name is the mass number. Neutrons = mass number − protons. Neutral means electrons = protons.';
   return 'Protons = the atomic number on the card. Mass number = the atomic mass, rounded. Neutrons = mass number − protons. Neutral means electrons = protons.';
 }
-$('atHint').onclick=()=>{
-  if(!AT||AT.done||AT.hints>=2||AT.rush)return;AT.hints++;const q=AT.q,b=$('atHintBox');b.hidden=false;
+$('atHint').onclick=auto=>{
+  if(!AT||AT.done||AT.hints>=2||AT.rush)return;
+  if(auto!==true&&!AT.test&&window.TTLevels&&TTLevels.hold('atom',AT.wrong,AT.hints,$('atHint')))return;
+  if(!AT.test&&(auto===true||(window.TTLevels&&TTLevels.free('atom'))))AT.free=(AT.free||0)+1;AT.hints++;const q=AT.q,b=$('atHintBox');b.hidden=false;
   b.textContent=AT.hints===1?atHint1():`Answer: ${q.Z} protons, ${q.N} neutrons, ${q.E} electrons.`;
   if(AT.hints>=2)$('atHint').disabled=true;atRender();
 };
@@ -445,6 +449,7 @@ $('atCheck').onclick=()=>{
     setTimeout(()=>{if(!AT||!AT.test)return;if(AT.i>=AT.queue.length)return TST&&TST.finish();atRound();},300);return;}
   if(ok)return atSuccess();
   AT.wrong++;m.className='msg bad';fx.pop({icon:'burst',text:'Almost!',kind:'oops'});
+  if(!AT.rush&&window.TTLevels){const q0=AT.q;TTLevels.missed('atom',AT.wrong,AT.hints,()=>{if(AT&&AT.q===q0&&!AT.done)$('atHint').onclick(true);});}
   const el=AT.p>=1&&AT.p<=20?EL[AT.p-1]:null,need=BYSYM[q.sym],C=q.Z-q.E,ch=AT.p-AT.e;
   if(AT.p!==q.Z){
     m.textContent=AT.mode==='mystery'?(q.clue==='an'?'Not that element yet. Protons = mass number − neutrons.':'Not that element yet. Protons = electrons + charge.')
@@ -465,7 +470,7 @@ function atWinFx(big){
   if(big)Art.pop($('atLiveCard'),1.12);
 }
 function atSuccess(){
-  AT.done=true;const pts=Math.max(1,3-AT.hints-AT.wrong);AT.score+=pts;
+  AT.done=true;const pts=Math.max(1,3-(AT.hints-(AT.free||0))-AT.wrong);AT.score+=pts;
   const star=AT.e>0&&atInOrder(AT.sh);if(star)AT.stars++;
   $('atScore').textContent=AT.score;$('atStars').textContent=AT.stars;
   atWinFx(true);fx.pop({icon:'atom',text:'Atom built! +'+pts,kind:'great',size:'big'});fx.confetti(pts===3?80:45);

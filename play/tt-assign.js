@@ -20,6 +20,8 @@
   function late(d){if(!d)return false;var p=String(d).split('-');return new Date(+p[0],+p[1]-1,+p[2],23,59,59)<new Date();}
   var KIND={game:'Game',quiz:'Quiz',board:'Quiz Board'};
   var LV=[['std','Standard'],['easy','More basic'],['mod','Modified']];
+  /* the 4 hidden levels (tt-levels.js). Quizzes: Challenge takes the Standard questions */
+  var LV4=[['mod','Extra support'],['easy','Building'],['std','Standard'],['chal','Challenge']];
 
   var css=`
 .asg-ov{position:fixed;inset:0;z-index:9000;background:rgba(9,20,34,.55);display:flex;align-items:center;justify-content:center;padding:14px;font-family:Inter,system-ui,sans-serif}
@@ -201,7 +203,7 @@
   function openLevels(cid){
     var K=classes(),c=K.filter(function(k){return k.id===cid;})[0];
     var P=panel('Student levels'+(c?': '+c.name:''),{back:function(){openHome(cid);}});
-    P.body.append(el('p',{class:'asg-sub'},'Set this once. When you assign a quiz, each student automatically gets the version at their level. Students never see their level or anyone else\u2019s.'));
+    P.body.append(el('p',{class:'asg-sub'},'Set this once. It applies to every game, and when you assign a quiz each student gets the version at their level (Challenge gets the Standard quiz). To set one game only, open that game from Play games. Students never see their level or anyone else\u2019s.'));
     var box=el('div',null,el('p',{class:'asg-sub'},'Loading\u2026'));P.body.append(box);
     call('tt_a_levels',{p_class:cid}).then(function(r){
       if(!r.ok){box.replaceChildren(el('div',{class:'asg-empty'},say(r)));return;}
@@ -209,7 +211,7 @@
       var err=el('p',{class:'asg-err'});
       box.replaceChildren(el('table',{class:'asg-tbl'},el('tbody',null,r.students.map(function(s){
         var seg=el('div',{class:'asg-seg',role:'group','aria-label':'Level for '+s.name});
-        var draw=function(){seg.replaceChildren.apply(seg,LV.map(function(l){return el('button',{type:'button',class:s.level===l[0]?'on':'','aria-pressed':s.level===l[0]?'true':'false',onclick:function(){
+        var draw=function(){seg.replaceChildren.apply(seg,LV4.map(function(l){return el('button',{type:'button',class:s.level===l[0]?'on':'','aria-pressed':s.level===l[0]?'true':'false',onclick:function(){
           var was=s.level;s.level=l[0];draw();err.textContent='';
           call('tt_a_set_level',{p_student:s.id,p_level:l[0]}).then(function(x){if(!x.ok){s.level=was;draw();err.textContent=say(x);}});}},l[1]);}));};
         draw();

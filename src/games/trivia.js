@@ -21,12 +21,14 @@ function startTrivia(){
 }
 $('trColor').onchange=()=>{const on=$('trColor').checked;trGrid.classList.toggle('mono',!on);legend($('trLegend'),on);};
 function trQuestion(){
-  T.target=T.queue[T.i];T.hints=hintsFor(T.target);T.shown=1;T.ruled=new Set();T.done=false;T.lastTries=0;
+  T.target=T.queue[T.i];T.hints=hintsFor(T.target);T.shown=1;T.free=0;T.wrong=0;T.ruled=new Set();T.done=false;T.lastTries=0;
   clearCells(trCells);
   $('trQ').textContent=T.i+1;$('trScore').textContent=T.score;
   $('trMsg').textContent='';$('trMsg').className='msg';$('trNext').hidden=true;
   $('trGuess').disabled=false;$('trGo').disabled=false;$('trGuess').value='';
   renderHints(false);
+  /* hidden level (tt-levels.js): an extra hint may open by itself, free of charge, like a tapped one */
+  if(!T.test&&window.TTLevels){const q=T.target;TTLevels.begin('trivia',()=>{if(T.target===q&&!T.done&&T.shown<4){T.shown++;T.free++;renderHints(true);}});}
   if(!matchMedia('(pointer:coarse)').matches)$('trGuess').focus();
 }
 function renderHints(animate){
@@ -35,7 +37,7 @@ function renderHints(animate){
     return h('li',{class:'hint h'+(i+1)+' '+(open?'shown':'locked')+(open&&!T.done&&i===T.shown-1?' fresh':''),style:animate&&i===T.shown-1&&!T.done?'':'animation:none'},
       h('b',null,`Hint ${i+1} · ${HINT_LABELS[i]}`),open?txt:[I('lock'),' Locked']);
   }));
-  $('trWorth').textContent=T.done?0:5-T.shown;
+  $('trWorth').textContent=T.done?0:5-T.shown+(T.free||0);
   $('trHintBtn').disabled=T.done||T.shown>=4;
   trCardFill(animate);
 }
@@ -56,7 +58,7 @@ function trSolved(ok){
   tile.replaceChildren(h('i',{class:'trn'},e.n),h('b',{class:'trs'},e.sym),h('span',{class:'trnm'},e.name),h('span',{class:'trm'},e.mass.toFixed(e.mass<10?3:2)));
   if(ok&&!Art.reduced())setTimeout(()=>{if(tile.isConnected)Art.burstAt(tile,{n:T.shown<=2?30:18,colors:['#ffd23f','#ff7a59','#4fc3f7','#a5e86b','#c792ea']});},380);
 }
-function trReveal(){if(T.done||T.shown>=4)return;T.shown++;renderHints(true);}
+function trReveal(){if(T.done||T.shown>=4)return;if(!T.test&&window.TTLevels&&TTLevels.hold('trivia',T.wrong,0,$('trHintBtn')))return;T.shown++;renderHints(true);}
 $('trHintBtn').onclick=trReveal;
 function lookup(str){
   const s=str.trim().toLowerCase();if(!s)return null;
@@ -80,20 +82,20 @@ function trGuess(n){
   if(T.test){const ok=n===T.target.n,pts=ok?5-T.shown:0;T.score+=pts;T.results.push({e:T.target,pts,hints:T.shown,ok});T.done=true;tstSaved();T.i++;
     setTimeout(()=>{if(!T||!T.test)return;if(T.i>=T.queue.length)return TST&&TST.finish();trQuestion();},300);return;}
   if(n===T.target.n)return trFinishQ(true);
-  T.ruled.add(n);const c=trCells[n];c.classList.add('out','bad');setTimeout(()=>c.classList.remove('bad'),350);
+  T.ruled.add(n);T.wrong++;const c=trCells[n];c.classList.add('out','bad');setTimeout(()=>c.classList.remove('bad'),350);
   msg.className='msg bad';fx.pop({icon:'question',text:'Not quite!',kind:'try',at:c});
   if(T.shown<4){T.shown++;msg.textContent=`Not ${g.name}. Here's another hint!`;renderHints(true);}
   else{T.lastTries++;if(T.lastTries>=2)return trFinishQ(false);msg.textContent=`Not ${g.name}. One more try!`;}
 }
 function trFinishQ(ok){
-  T.done=true;const e=T.target,pts=ok?5-T.shown:0;T.score+=pts;
+  T.done=true;const e=T.target,pts=ok?5-T.shown+(T.free||0):0;T.score+=pts;
   T.results.push({e,pts,hints:T.shown,ok});bdTriviaQ(e.sym,ok,T.shown);
   if(!ok)bumpMissed(e.sym);
   trCells[e.n].classList.remove('out');trCells[e.n].classList.add('hit');
   $('trScore').textContent=T.score;renderHints(false);trSolved(ok);
   const m=$('trMsg');m.className='msg '+(ok?'good':'bad');
   m.textContent=ok?`Yes! It's ${e.name} (${e.sym}). +${pts} point${pts===1?'':'s'}!`:`The answer was ${e.name} (${e.sym}). Study its spot on the table!`;
-  if(ok){const k=T.shown,P=[null,['bulb','Genius! +4','great'],['star','Awesome! +3','great'],['check','Nice! +2','good'],['check','Phew! +1','good']][k];
+  if(ok){const k=T.shown-(T.free||0),P=[null,['bulb','Genius! +4','great'],['star','Awesome! +3','great'],['check','Nice! +2','good'],['check','Phew! +1','good']][k];
     fx.pop({icon:P[0],text:P[1],kind:P[2],size:'big'});if(k<=3)fx.confetti(k===1?80:45);}
   else fx.pop({icon:'book',text:'Study its spot!',kind:'try',size:'big'});
   $('trGuess').disabled=true;$('trGo').disabled=true;

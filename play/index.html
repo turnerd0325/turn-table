@@ -4029,8 +4029,9 @@ body.cfproj #s-ng[data-g="casefile"] .cfhead b{font-size:26px}
 <script src="tt-topics.js?v=3"></script>
 <script src="tt-qpick.js?v=1"></script>
 <script src="tt-why.js?v=2"></script>
-<script src="tt-assign.js?v=2"></script>
+<script src="tt-assign.js?v=3"></script>
 <script src="tt-twist.js?v=6"></script>
+<script src="tt-levels.js?v=1"></script>
 <script>
 (function(){
 'use strict';
@@ -5842,7 +5843,7 @@ T.expired?h('div',{class:'td-banner'},'Your free trial has ended. You can still 
     if(!C.archived){const tw=document.createElement('div');tw.id='twMount';els.push(tw);}
     els.push(h('div',{class:'card',style:'margin-top:14px'},
       h('h3',{class:'td-sec',style:'margin-top:0'},`Games for ${C.name}`),
-      h('p',{class:'sub',style:'margin:0 0 6px'},`Flip a switch to open or lock a game for this class. Students see the change the next time they open their menu. ${onN} of ${SW_GAMES.length} are open. You can switch games on and off, but you can't change what is inside a game.`),
+      h('p',{class:'sub',style:'margin:0 0 6px'},`Flip a switch to open or lock a game for this class. Students see the change the next time they open their menu. ${onN} of ${SW_GAMES.length} are open. To set a student's difficulty, tap Play games and open any game: the Modifications window comes up first. Students never see their level.`),
       h('div',{class:'tbar'},act('Open all',()=>setAllGames(C,true)),act('Lock all',()=>setAllGames(C,false))),
       ...dashGameGroups(C,off)));
     try{els.push(tstDashCard(C));}catch(e){console.error(e);}
@@ -6468,12 +6469,14 @@ function startTrivia(){
 }
 $('trColor').onchange=()=>{const on=$('trColor').checked;trGrid.classList.toggle('mono',!on);legend($('trLegend'),on);};
 function trQuestion(){
-  T.target=T.queue[T.i];T.hints=hintsFor(T.target);T.shown=1;T.ruled=new Set();T.done=false;T.lastTries=0;
+  T.target=T.queue[T.i];T.hints=hintsFor(T.target);T.shown=1;T.free=0;T.wrong=0;T.ruled=new Set();T.done=false;T.lastTries=0;
   clearCells(trCells);
   $('trQ').textContent=T.i+1;$('trScore').textContent=T.score;
   $('trMsg').textContent='';$('trMsg').className='msg';$('trNext').hidden=true;
   $('trGuess').disabled=false;$('trGo').disabled=false;$('trGuess').value='';
   renderHints(false);
+  /* hidden level (tt-levels.js): an extra hint may open by itself, free of charge, like a tapped one */
+  if(!T.test&&window.TTLevels){const q=T.target;TTLevels.begin('trivia',()=>{if(T.target===q&&!T.done&&T.shown<4){T.shown++;T.free++;renderHints(true);}});}
   if(!matchMedia('(pointer:coarse)').matches)$('trGuess').focus();
 }
 function renderHints(animate){
@@ -6482,7 +6485,7 @@ function renderHints(animate){
     return h('li',{class:'hint h'+(i+1)+' '+(open?'shown':'locked')+(open&&!T.done&&i===T.shown-1?' fresh':''),style:animate&&i===T.shown-1&&!T.done?'':'animation:none'},
       h('b',null,`Hint ${i+1} · ${HINT_LABELS[i]}`),open?txt:[I('lock'),' Locked']);
   }));
-  $('trWorth').textContent=T.done?0:5-T.shown;
+  $('trWorth').textContent=T.done?0:5-T.shown+(T.free||0);
   $('trHintBtn').disabled=T.done||T.shown>=4;
   trCardFill(animate);
 }
@@ -6503,7 +6506,7 @@ function trSolved(ok){
   tile.replaceChildren(h('i',{class:'trn'},e.n),h('b',{class:'trs'},e.sym),h('span',{class:'trnm'},e.name),h('span',{class:'trm'},e.mass.toFixed(e.mass<10?3:2)));
   if(ok&&!Art.reduced())setTimeout(()=>{if(tile.isConnected)Art.burstAt(tile,{n:T.shown<=2?30:18,colors:['#ffd23f','#ff7a59','#4fc3f7','#a5e86b','#c792ea']});},380);
 }
-function trReveal(){if(T.done||T.shown>=4)return;T.shown++;renderHints(true);}
+function trReveal(){if(T.done||T.shown>=4)return;if(!T.test&&window.TTLevels&&TTLevels.hold('trivia',T.wrong,0,$('trHintBtn')))return;T.shown++;renderHints(true);}
 $('trHintBtn').onclick=trReveal;
 function lookup(str){
   const s=str.trim().toLowerCase();if(!s)return null;
@@ -6527,20 +6530,20 @@ function trGuess(n){
   if(T.test){const ok=n===T.target.n,pts=ok?5-T.shown:0;T.score+=pts;T.results.push({e:T.target,pts,hints:T.shown,ok});T.done=true;tstSaved();T.i++;
     setTimeout(()=>{if(!T||!T.test)return;if(T.i>=T.queue.length)return TST&&TST.finish();trQuestion();},300);return;}
   if(n===T.target.n)return trFinishQ(true);
-  T.ruled.add(n);const c=trCells[n];c.classList.add('out','bad');setTimeout(()=>c.classList.remove('bad'),350);
+  T.ruled.add(n);T.wrong++;const c=trCells[n];c.classList.add('out','bad');setTimeout(()=>c.classList.remove('bad'),350);
   msg.className='msg bad';fx.pop({icon:'question',text:'Not quite!',kind:'try',at:c});
   if(T.shown<4){T.shown++;msg.textContent=`Not ${g.name}. Here's another hint!`;renderHints(true);}
   else{T.lastTries++;if(T.lastTries>=2)return trFinishQ(false);msg.textContent=`Not ${g.name}. One more try!`;}
 }
 function trFinishQ(ok){
-  T.done=true;const e=T.target,pts=ok?5-T.shown:0;T.score+=pts;
+  T.done=true;const e=T.target,pts=ok?5-T.shown+(T.free||0):0;T.score+=pts;
   T.results.push({e,pts,hints:T.shown,ok});bdTriviaQ(e.sym,ok,T.shown);
   if(!ok)bumpMissed(e.sym);
   trCells[e.n].classList.remove('out');trCells[e.n].classList.add('hit');
   $('trScore').textContent=T.score;renderHints(false);trSolved(ok);
   const m=$('trMsg');m.className='msg '+(ok?'good':'bad');
   m.textContent=ok?`Yes! It's ${e.name} (${e.sym}). +${pts} point${pts===1?'':'s'}!`:`The answer was ${e.name} (${e.sym}). Study its spot on the table!`;
-  if(ok){const k=T.shown,P=[null,['bulb','Genius! +4','great'],['star','Awesome! +3','great'],['check','Nice! +2','good'],['check','Phew! +1','good']][k];
+  if(ok){const k=T.shown-(T.free||0),P=[null,['bulb','Genius! +4','great'],['star','Awesome! +3','great'],['check','Nice! +2','good'],['check','Phew! +1','good']][k];
     fx.pop({icon:P[0],text:P[1],kind:P[2],size:'big'});if(k<=3)fx.confetti(k===1?80:45);}
   else fx.pop({icon:'book',text:'Study its spot!',kind:'try',size:'big'});
   $('trGuess').disabled=true;$('trGo').disabled=true;
@@ -6754,13 +6757,15 @@ function lbScr(x,y){const s=$('lbSvg'),m=s&&s.getScreenCTM();if(!m)return {x:-99
 function lbInside(cx,cy){const r=$('lbChamber').getBoundingClientRect();return cx>=r.left&&cx<=r.right&&cy>=r.top&&cy<=r.bottom;}
 
 function lbRound(){
-  const c=LB.queue[LB.i];Object.assign(LB,{c,hints:0,wrong:0,done:false,atoms:new Map(),bonds:[],order:[],sel:null,formed:new Set(),rush:null});
+  const c=LB.queue[LB.i];Object.assign(LB,{c,hints:0,free:0,wrong:0,done:false,atoms:new Map(),bonds:[],order:[],sel:null,formed:new Set(),rush:null});
   $('lbQ').textContent=LB.i+1;$('lbScore').textContent=LB.score;$('lbKicker').textContent='Build this compound';
   $('lbName').textContent=c.name;$('lbClue').textContent=c.clue;$('lbMade').hidden=true;$('lbOver').hidden=true;
   $('lbHintBox').hidden=true;$('lbMsg').textContent='';$('lbMsg').className='msg';$('lbNext').hidden=true;
   $('lbCombine').disabled=false;$('lbHint').disabled=false;$('lbClear').disabled=false;
   Object.values(lbCells).forEach(b=>{b.classList.remove('lbneed','lboff');b.disabled=false;});
   $('lbAtoms').classList.remove('lbwin');lbRelayout();
+  /* hidden level (tt-levels.js): a hint may open by itself, exactly like a tapped one */
+  if(!LB.test&&window.TTLevels)TTLevels.begin('lab',()=>{if(LB&&LB.c===c&&!LB.done&&!LB.rush)$('lbHint').onclick(true);});
 }
 /* ---- structure ---- */
 const lbDeg=id=>LB.bonds.reduce((t,[a,b])=>t+(a===id||b===id?1:0),0);
@@ -6920,12 +6925,14 @@ function lbCard(){
   /* animated pointer when the next step moves to a different part of the screen */
   const step=!n?'#lbTable':(n>1&&loose)?'#lbChamber':cls==='ok'?'#lbCombine':null;
   if(step&&step!==LB.ptr&&!LB.done&&!(typeof TST!=='undefined'&&TST)){LB.ptr=step;setTimeout(()=>Guide.point(step),60);}
-  $('lbWorth').textContent=LB.done?0:Math.max(1,3-LB.hints-LB.wrong);
+  $('lbWorth').textContent=LB.done?0:Math.max(1,3-(LB.hints-(LB.free||0))-LB.wrong);
 }
 /* ---- buttons ---- */
 $('lbClear').onclick=()=>{if(!lbCanPlay())return;LB.atoms.forEach(a=>a.el&&a.el.remove());LB.atoms=new Map();LB.bonds=[];LB.order=[];LB.sel=null;lbClearMsg();lbRelayout();};
-$('lbHint').onclick=()=>{
-  if(LB.done||LB.hints>=2||LB.test)return;LB.hints++;const f=LB.c.f,box=$('lbHintBox');box.hidden=false;
+$('lbHint').onclick=auto=>{
+  if(LB.done||LB.hints>=2||LB.test)return;
+  if(auto!==true&&window.TTLevels&&TTLevels.hold('lab',LB.wrong,LB.hints,$('lbHint')))return;
+  if(auto===true||(window.TTLevels&&TTLevels.free('lab')))LB.free=(LB.free||0)+1;LB.hints++;const f=LB.c.f,box=$('lbHintBox');box.hidden=false;
   Object.keys(f).forEach(s=>lbCells[s]&&lbCells[s].classList.add('lbneed'));
   box.textContent=LB.hints===1?'You need: '+Object.keys(f).map(s=>BYSYM[s].name).join(', ')+'. They glow on the table.':'The formula is '+fmtFormula(f)+'. The small number tells how many atoms of that element!';
   if(LB.hints>=2)$('lbHint').disabled=true;lbCard();
@@ -6941,13 +6948,14 @@ $('lbCombine').onclick=()=>{
     setTimeout(()=>{if(!LB||!LB.test)return;if(LB.i>=LB.queue.length)return TST&&TST.finish();lbRound();},300);return;}
   if(same)return lbSuccess();
   LB.wrong++;msg.className='msg bad';fx.pop({icon:'burst',text:'Almost!',kind:'oops'});
+  if(window.TTLevels){const c0=LB.c;TTLevels.missed('lab',LB.wrong,LB.hints,()=>{if(LB&&LB.c===c0&&!LB.done)$('lbHint').onclick(true);});}
   const at=$('lbAtoms');at.classList.remove('lbjig');void at.getBBox();at.classList.add('lbjig');
   msg.textContent=missing?"Not yet: you're missing a type of element.":extra?"Not yet: one of your elements doesn't belong.":"Right elements! Now check how many atoms of each.";
   if(LB.wrong>=3&&LB.hints<2){LB.hints=2;$('lbHint').disabled=true;const b=$('lbHintBox');b.hidden=false;b.textContent='The formula is '+fmtFormula(t)+'.';msg.textContent+=' (Formula revealed.)';}
   lbCard();
 };
 function lbSuccess(){
-  LB.done=true;const pts=Math.max(1,3-LB.hints-LB.wrong);LB.score+=pts;LB.results.push({c:LB.c,pts});
+  LB.done=true;const pts=Math.max(1,3-(LB.hints-(LB.free||0))-LB.wrong);LB.score+=pts;LB.results.push({c:LB.c,pts});
   $('lbScore').textContent=LB.score;lbRelayout();$('lbFormula').textContent=fmtFormula(LB.c.f);
   const at=$('lbAtoms');at.classList.remove('lbjig');at.classList.add('lbwin');
   const G=LB.groups||[];G.forEach(g=>{const p=lbScr(g.ax,g.ay);Art.burst(p.x,p.y,{n:30,colors:['#7dffb5','#ffd23f','#ffffff','#8fb6ff'],speed:300,gravity:200});});
@@ -7216,7 +7224,7 @@ function atRound(){
   if(AT.rush&&!AT.queue[AT.i])AT.queue.push(atRushQ());
   const q=AT.queue[AT.i],st=q.start||{p:0,n:0,e:0},mode=AT.test?'build':(q.mode||'build');
   atDisarm();atCancelDrag();
-  Object.assign(AT,{q,mode,p:st.p,n:st.n,sh:atShellsFor(st.e),hints:0,wrong:0,done:false,lastZ:-1});
+  Object.assign(AT,{q,mode,p:st.p,n:st.n,sh:atShellsFor(st.e),hints:0,free:0,wrong:0,done:false,lastZ:-1});
   AT.e=atSum(AT.sh);
   $('atQ').textContent=AT.rush?AT.score:AT.i+1;$('atScore').textContent=AT.score;$('atStars').textContent=AT.stars;
   const md=$('atMode');md.textContent=AT_MODE[mode];md.className='atmode m-'+mode;
@@ -7226,6 +7234,8 @@ function atRound(){
   $('atHintBox').hidden=true;$('atMsg').textContent='';$('atMsg').className='msg';
   $('atNext').hidden=!AT.rush;$('atNext').textContent='Skip ▶';
   ['atCheck','atHint','atReset'].forEach(id=>$(id).disabled=false);
+  /* hidden level (tt-levels.js): a hint may open by itself, exactly like a tapped one */
+  if(!AT.test&&!AT.rush&&window.TTLevels){const q0=AT.q;TTLevels.begin('atom',()=>{if(AT&&AT.q===q0&&!AT.done)$('atHint').onclick(true);});}
   $('atStage').classList.remove('atwin');
   atClearNodes();atSync(null);atRender();
 }
@@ -7248,7 +7258,7 @@ function atRender(){
     e&&!ordered?h('span',{class:'atwarn'},'Fill inner shells first'):null].filter(Boolean));
   AT_RAD.forEach((r,i)=>{const lab=$('atSLab'+i);lab.querySelector('text').textContent=`${sh[i]}/${AT_CAPS[i]}`;lab.classList.toggle('full',sh[i]>=AT_CAPS[i]);lab.classList.toggle('some',sh[i]>0);});
   $('atEmpty').style.display=p+n?'none':'';
-  $('atWorth').textContent=AT.done?0:Math.max(1,3-AT.hints-AT.wrong);
+  $('atWorth').textContent=AT.done?0:Math.max(1,3-(AT.hints-(AT.free||0))-AT.wrong);
 }
 function atRenderStab(){
   const {p,n}=AT,box=$('atStab');
@@ -7437,8 +7447,10 @@ function atHint1(){
   if(q.kind==='isotope')return 'The number after the name is the mass number. Neutrons = mass number − protons. Neutral means electrons = protons.';
   return 'Protons = the atomic number on the card. Mass number = the atomic mass, rounded. Neutrons = mass number − protons. Neutral means electrons = protons.';
 }
-$('atHint').onclick=()=>{
-  if(!AT||AT.done||AT.hints>=2||AT.rush)return;AT.hints++;const q=AT.q,b=$('atHintBox');b.hidden=false;
+$('atHint').onclick=auto=>{
+  if(!AT||AT.done||AT.hints>=2||AT.rush)return;
+  if(auto!==true&&!AT.test&&window.TTLevels&&TTLevels.hold('atom',AT.wrong,AT.hints,$('atHint')))return;
+  if(!AT.test&&(auto===true||(window.TTLevels&&TTLevels.free('atom'))))AT.free=(AT.free||0)+1;AT.hints++;const q=AT.q,b=$('atHintBox');b.hidden=false;
   b.textContent=AT.hints===1?atHint1():`Answer: ${q.Z} protons, ${q.N} neutrons, ${q.E} electrons.`;
   if(AT.hints>=2)$('atHint').disabled=true;atRender();
 };
@@ -7450,6 +7462,7 @@ $('atCheck').onclick=()=>{
     setTimeout(()=>{if(!AT||!AT.test)return;if(AT.i>=AT.queue.length)return TST&&TST.finish();atRound();},300);return;}
   if(ok)return atSuccess();
   AT.wrong++;m.className='msg bad';fx.pop({icon:'burst',text:'Almost!',kind:'oops'});
+  if(!AT.rush&&window.TTLevels){const q0=AT.q;TTLevels.missed('atom',AT.wrong,AT.hints,()=>{if(AT&&AT.q===q0&&!AT.done)$('atHint').onclick(true);});}
   const el=AT.p>=1&&AT.p<=20?EL[AT.p-1]:null,need=BYSYM[q.sym],C=q.Z-q.E,ch=AT.p-AT.e;
   if(AT.p!==q.Z){
     m.textContent=AT.mode==='mystery'?(q.clue==='an'?'Not that element yet. Protons = mass number − neutrons.':'Not that element yet. Protons = electrons + charge.')
@@ -7470,7 +7483,7 @@ function atWinFx(big){
   if(big)Art.pop($('atLiveCard'),1.12);
 }
 function atSuccess(){
-  AT.done=true;const pts=Math.max(1,3-AT.hints-AT.wrong);AT.score+=pts;
+  AT.done=true;const pts=Math.max(1,3-(AT.hints-(AT.free||0))-AT.wrong);AT.score+=pts;
   const star=AT.e>0&&atInOrder(AT.sh);if(star)AT.stars++;
   $('atScore').textContent=AT.score;$('atStars').textContent=AT.stars;
   atWinFx(true);fx.pop({icon:'atom',text:'Atom built! +'+pts,kind:'great',size:'big'});fx.confetti(pts===3?80:45);
@@ -7559,10 +7572,12 @@ function startBalance(){
   bcBuildStage();bcRound();
 }
 function bcRound(){
-  const rx=BL.queue[BL.i];Object.assign(BL,{rx,coefs:rx.terms.map(()=>1),prev:rx.terms.map(()=>0),hints:0,wrong:0,done:false});
+  const rx=BL.queue[BL.i];Object.assign(BL,{rx,coefs:rx.terms.map(()=>1),prev:rx.terms.map(()=>0),hints:0,free:0,wrong:0,done:false});
   $('bcQ').textContent=BL.i+1;$('bcScore').textContent=BL.score;$('bcClue').textContent=rx.clue;
   $('bcHintBox').hidden=true;$('bcMsg').textContent='';$('bcMsg').className='msg';$('bcNext').hidden=true;
   $('bcCheck').disabled=false;$('bcHint').disabled=false;$('bcStage').classList.remove('bcwin');
+  /* hidden level (tt-levels.js): a hint may open by itself, exactly like a tapped one */
+  if(!BL.test&&window.TTLevels){const r0=BL.rx;TTLevels.begin('balance',()=>{if(BL&&BL.rx===r0&&!BL.done)$('bcHint').onclick(true);});}
   BL.mols=rx.terms.map(f=>mkMolSVG(f,{tight:true}));
   bcRenderEq();bcRender();
 }
@@ -7646,7 +7661,7 @@ function bcRender(){
     h('div',{class:'bchead '+(bal?'okr':'badr')},I(bal?'check':'scale'),bal?'Both sides match!':'Match every element on both pans'),
     ...t.syms.map(s=>{const l=t.L[s]||0,r=t.R[s]||0,ok=l===r,ic=h('span',{class:'bcball'});ic.innerHTML=`<svg viewBox="-17 -17 34 34">${mkBall(s,15)}</svg>`;
       return h('div',{class:'bctal '+(ok?'okr':'badr'),title:`${mkName(s)}: ${l} on the left, ${r} on the right`},ic,h('b',null,l),h('span',{class:'bcvs'},ok?'=':'≠'),h('b',null,r));}));
-  $('bcWorth').textContent=BL.done?0:Math.max(1,3-BL.hints-BL.wrong);
+  $('bcWorth').textContent=BL.done?0:Math.max(1,3-(BL.hints-(BL.free||0))-BL.wrong);
 }
 function bcSay(t,bad){const el=$('bcToast');el.textContent=t;el.className='bctoast on'+(bad?' bad':'');clearTimeout(bcSay.t);bcSay.t=setTimeout(()=>{el.className='bctoast';},2600);}
 function bcChange(k,d){
@@ -7674,8 +7689,10 @@ function bcDragEnd(e){const d=bcDragS;if(!d||e.pointerId!==d.pid)return;bcDragS=
   if(p===side)return;if(p){bcSay(`${nm} belongs on the ${side==='L'?'left':'right'} pan.`,true);return;}bcChange(d.k,-1);}
 document.addEventListener('pointerup',bcDragEnd);document.addEventListener('pointercancel',bcDragEnd);
 /* ---- buttons ---- */
-$('bcHint').onclick=()=>{
-  if(BL.done||BL.hints>=2)return;BL.hints++;const b=$('bcHintBox');b.hidden=false;
+$('bcHint').onclick=auto=>{
+  if(BL.done||BL.hints>=2)return;
+  if(auto!==true&&!BL.test&&window.TTLevels&&TTLevels.hold('balance',BL.wrong,BL.hints,$('bcHint')))return;
+  if(!BL.test&&(auto===true||(window.TTLevels&&TTLevels.free('balance'))))BL.free=(BL.free||0)+1;BL.hints++;const b=$('bcHintBox');b.hidden=false;
   b.textContent=BL.hints===1?'Count each kind of atom on both pans. Change the big numbers (coefficients) in front of the formulas, never the small subscripts.'
     :'Answer: '+BL.rx.terms.map((f,k)=>BL.rx.c[k]+' '+fmtStr(f)).join(' + ').replace(' + '+BL.rx.c[BL.rx.nL]+' ',' → '+BL.rx.c[BL.rx.nL]+' ');
   if(BL.hints>=2)$('bcHint').disabled=true;bcRender();
@@ -7684,11 +7701,11 @@ $('bcCheck').onclick=()=>{
   if(BL.done)return;const m=$('bcMsg');
   if(BL.test){BL.res.push(bcBalanced()?(BL.coefs.reduce(gcd)>1?.5:1):0);BL.done=true;tstSaved();BL.i++;
     setTimeout(()=>{if(!BL||!BL.test)return;if(BL.i>=BL.queue.length)return TST&&TST.finish();bcRound();},300);return;}
-  if(!bcBalanced()){BL.wrong++;m.className='msg bad';const t=bcCounts(),off=t.syms.filter(s=>(t.L[s]||0)!==(t.R[s]||0));
+  if(!bcBalanced()){BL.wrong++;if(window.TTLevels){const r0=BL.rx;TTLevels.missed('balance',BL.wrong,BL.hints,()=>{if(BL&&BL.rx===r0&&!BL.done)$('bcHint').onclick(true);});}m.className='msg bad';const t=bcCounts(),off=t.syms.filter(s=>(t.L[s]||0)!==(t.R[s]||0));
     m.textContent=`Not yet. ${off.map(mkName).join(' and ')} ${off.length>1?"don't":"doesn't"} match on both pans.`;fx.pop({icon:'burst',text:'Almost!',kind:'oops'});
     document.querySelectorAll('#bcTally .bctal.badr').forEach(x=>Art.shake(x));bcRender();return;}
   if(BL.coefs.reduce(gcd)>1){m.className='msg bad';m.textContent='Balanced! But can you use smaller numbers? Divide them all by the same number.';fx.pop({icon:'down',text:'Smaller numbers!',kind:'try'});return;}
-  BL.done=true;const pts=Math.max(1,3-BL.hints-BL.wrong);BL.score+=pts;BL.results.push(BL.rx);
+  BL.done=true;const pts=Math.max(1,3-(BL.hints-(BL.free||0))-BL.wrong);BL.score+=pts;BL.results.push(BL.rx);
   $('bcScore').textContent=BL.score;fx.pop({icon:'scale',text:'Balanced! +'+pts,kind:'great',size:'big'});fx.confetti(pts===3?80:45);
   $('bcStage').classList.add('bcwin');['L','R'].forEach(sd=>{const r=$('bcPan'+sd).getBoundingClientRect();Art.burst(r.left+r.width/2,r.top+r.height*.6,{n:22,colors:['#7dffb5','#ffd23f','#ffffff'],speed:240,gravity:260});});
   m.className='msg good';m.textContent=`Balanced! Atoms are never lost or made, only rearranged. +${pts} pt${pts===1?'':'s'}`;
@@ -7768,7 +7785,7 @@ function renderDinerSetup(){
 }
 async function startDiner(lv){
   lv=String(lv);const L=DN_LEVELS[lv];
-  DN={lv,coins:0,streak:0,bestStreak:0,served:0,lost:0,atoms:0,queue:[],last:null,t:null,len:L[2]*1000,pat:L[3]*1000,tEnd:0,iv:null};
+  DN={lv,coins:0,streak:0,bestStreak:0,served:0,lost:0,atoms:0,queue:[],last:null,t:null,len:L[2]*1000,pat:L[3]*1000*(window.TTLevels?TTLevels.time('diner'):1),tEnd:0,iv:null};
   $('dnShift').textContent=L[0];$('dnCoins').textContent='0';$('dnStreak').textContent='0';$('dnServed').textContent='0';
   $('dnTime').textContent=fmtClock(DN.len);$('dnTime').parentElement.classList.remove('low');
   ['dnIngr','dnDishes','dnTray','dnPlate','dnCounter','dnScale','dnServeBtns'].forEach(id=>$(id).replaceChildren());
@@ -8057,8 +8074,10 @@ function renderSepSetup(){
 }
 function startSep(i){if(SX3D===null&&!matchMedia('(prefers-reduced-motion:reduce)').matches){SX3D=undefined;setTimeout(()=>import('/sep3d.js').then(mod=>{if(SX3D===undefined)SX3D=mod;}).catch(()=>{SX3D=false;}),1200);}
   const L=SEP_LEVELS[i];
-  SX={i,belt:Array(L.slots).fill(null),tool:null,running:false,run:null,hint:0,ran:false,fail:false,intro:L.intro||null};
+  SX={i,belt:Array(L.slots).fill(null),tool:null,running:false,run:null,hint:0,miss:0,ran:false,fail:false,intro:L.intro||null};
   show('s-sep');$('sxMsg').textContent='';$('sxResult').hidden=true;sxRender();
+  /* hidden level (tt-levels.js): a hint may open by itself, exactly like a tapped one */
+  if(window.TTLevels){const me=SX;TTLevels.begin('sep',()=>{if(SX===me)sxHintOpen();});}
 }
 function sxRender(){
   const L=SEP_LEVELS[SX.i];
@@ -8098,7 +8117,7 @@ function sxHints(L){
 function sxHintUI(){
   const L=SEP_LEVELS[SX.i],hs=sxHints(L),n=SX.hint;
   $('sxHintTxt').textContent=n===0?'Need a hint?':n<3?`Another hint (${n}/3)`:'All hints shown';
-  $('sxHint').disabled=SX.running||n>=3;
+  $('sxHint').disabled=SX.running||n>=(window.TTLevels?TTLevels.most('sep',3):3);
   const b=$('sxHintBox');b.hidden=n===0;if(n)b.replaceChildren(I('bulb'),' ',h('b',null,'Hints: '),...hs.slice(0,n).flatMap((t,i)=>[h('div',{style:'margin-top:4px'},(i+1)+') '+t)]));
 }
 let sxNoClick=0,sxDrag=null;
@@ -8204,7 +8223,7 @@ function sxWhy(g,res,bad){
   if(covers.some(x=>SB[x].mag)&&res.notes.some((n,i)=>SX.belt[i]==='magnet'&&n.startsWith('Too wet')))tip+=' The magnet can’t grab through a liquid. Dry it out first!';
   return {covers,text:text+tip};
 }
-function sxJudge(res){SX.fail=!res.ok;SX.ok=res.ok;sxJudge0(res);sxCoach();}
+function sxJudge(res){SX.fail=!res.ok;SX.ok=res.ok;if(!res.ok){SX.miss++;if(window.TTLevels){const me=SX;TTLevels.missed('sep',SX.miss,SX.hint,()=>{if(SX===me)sxHintOpen();});}}sxJudge0(res);sxCoach();}
 function sxJudge0(res){
   const L=SEP_LEVELS[SX.i],cost=beltCost(SX.belt),m=$('sxMsg');
   if(!res.ok){
@@ -8591,7 +8610,8 @@ function sxStageRun2D(L,belt,res){
 
 $('sxRun').onclick=sxRunBelt;
 $('sxClear').onclick=()=>{if(SX.running)return;SX.belt=SX.belt.map(()=>null);SX.run=null;SX.ran=false;SX.fail=false;SX.ok=false;$('sxResult').hidden=true;$('sxMsg').textContent='';sxRender();};
-$('sxHint').onclick=()=>{if(SX.running||SX.hint>=3)return;SX.hint++;sxHintUI();};
+function sxHintOpen(){if(!SX||SX.running||SX.ok||SX.hint>=3)return;SX.hint++;sxHintUI();}
+$('sxHint').onclick=()=>{if(SX.running||SX.hint>=3)return;if(window.TTLevels&&TTLevels.hold('sep',SX.miss,SX.hint,$('sxHint')))return;sxHintOpen();};
 $('sxBack').onclick=()=>{renderSepSetup();show('s-sep-setup');};
 
 /*<<G:common*/
@@ -8802,6 +8822,8 @@ const lzMini=d=>{const L=d.L,s=11;let t=`<svg viewBox="0 0 ${L.W*s} ${L.H*s}" wi
 function renderLaserSetup(){renderLevelPicker($('lzLevels'),$('lzTotal'),'laser',LZ_LEVELS,LZ_PACKS,lzStart,lzMini);}
 function lzStart(i){
   LZ={i,placed:{},tool:null,hint:0,solved:false};
+  /* hidden level (tt-levels.js): a hint may open by itself, exactly like a tapped one */
+  if(window.TTLevels){const me=LZ;TTLevels.begin('laser',()=>{if(LZ===me&&LZ.hint<1){LZ.hint++;lzRender();}});}
   show('s-laser');$('lzMsg').textContent='';$('lzResult').hidden=true;lzRender();
 }
 function lzPiece(t,o,cx,cy,cls){
@@ -8897,7 +8919,7 @@ function lzPlace(c,t,o){
 }
 function lzHintUI(){
   const d=lzCur(),n=LZ.hint;
-  $('lzHintTxt').textContent=['Need a hint?','Another hint','Show me the answer','Answer shown'][n];$('lzHint').disabled=n>=3;
+  $('lzHintTxt').textContent=['Need a hint?','Another hint','Show me the answer','Answer shown'][n];$('lzHint').disabled=n>=(window.TTLevels?TTLevels.most('laser',3):3);
   const b=$('lzHintBox'),cnt={};d.sol.forEach(q=>{cnt[q[2]]=(cnt[q[2]]||0)+1;});
   const names=LZ_ORDER.filter(t=>cnt[t]).map(t=>cnt[t]+' '+LZT[t][0].toLowerCase()+(cnt[t]>1&&t!=='B'?'s':cnt[t]>1?'s':''));
   b.hidden=n===0;b.replaceChildren(...[n>=1?h('div',null,I('bulb'),' ',h('b',null,'Clue: '),d.clue):null,
@@ -8913,7 +8935,7 @@ function lzWin(){
     line:['You used ',h('b',null,n),` piece${n>1?'s':''}. The 3-star target is `,h('b',null,d.par),'.',stars<3?' Can you do it with fewer?':' You found the cheapest way!'],
     fact:d.fact,onNext:()=>lzStart(LZ.i+1),onRetry:()=>{$('lzResult').hidden=true;},onLevels:()=>{renderLaserSetup();show('s-laser-setup');}});
 }
-$('lzHint').onclick=()=>{if(LZ.hint<3){LZ.hint++;lzRender();}};
+$('lzHint').onclick=()=>{if(LZ.hint<(window.TTLevels?TTLevels.most('laser',3):3)){LZ.hint++;lzRender();}};
 $('lzClear').onclick=()=>{LZ.placed={};LZ.solved=false;$('lzResult').hidden=true;lzRender();};
 $('lzBack').onclick=()=>{renderLaserSetup();show('s-laser-setup');};
 (()=>{const sv=$('lzBoard');
@@ -9116,7 +9138,9 @@ const boMini=L=>{const s=14,w=(L.cols-1)*s+12,h2=(L.rows-1)*s+12;let t=`<svg vie
   return svgEl(t+'</svg>');};
 function renderBlackoutSetup(){renderLevelPicker($('boLevels'),$('boTotal'),'blackout',BO_LEVELS,BO_PACKS,boStart,boMini);}
 function boStart(i){
-  const L=BO_LEVELS[i];BO={i,parts:{},tool:null,hint:0,results:null,view:null,swn:0,solved:false,testing:false};
+  const L=BO_LEVELS[i];BO={i,parts:{},tool:null,hint:0,miss:0,results:null,view:null,swn:0,solved:false,testing:false};
+  /* hidden level (tt-levels.js): a hint may open by itself, exactly like a tapped one */
+  if(window.TTLevels){const me=BO;TTLevels.begin('blackout',()=>{if(BO===me&&BO.hint<3){BO.hint++;boRender();}});}
   Object.keys(L.fixed).forEach(k=>{BO.parts[k]=Object.assign({fixed:true,open:false},L.fixed[k]);});
   show('s-blackout');$('boMsg').textContent='';$('boResult').hidden=true;boCityBuild();boRender();
 }
@@ -9255,7 +9279,7 @@ async function boRunTests(){
     await sleep(750);if(my!==runId||!BO)return;
     BO.results=all.map((r,j)=>j<=i?r:null);BO.view=null;boRender();await sleep(280);if(my!==runId||!BO)return;}
   BO.testing=false;BO.view=null;BO.results=all;boRender();
-  if(all.every(r=>r.ok))boWin();else{fx.pop({icon:'question',text:'Not yet',kind:'oops'});boSay(all.find(r=>!r.ok).why||'One of the tests failed. Read the red note.','alert');}
+  if(all.every(r=>r.ok))boWin();else{BO.miss++;if(window.TTLevels){const me=BO;TTLevels.missed('blackout',BO.miss,BO.hint,()=>{if(BO===me&&!BO.solved&&BO.hint<3){BO.hint++;boRender();}});}fx.pop({icon:'question',text:'Not yet',kind:'oops'});boSay(all.find(r=>!r.ok).why||'One of the tests failed. Read the red note.','alert');}
 }
 function boWin(){
   const d=boCur(),n=boPlacedCount(),par=Object.keys(d.sol.parts).length,stars=n<=par?3:n<=par+2?2:1;
@@ -9268,14 +9292,14 @@ function boWin(){
 }
 function boHintUI(){
   const d=boCur(),n=BO.hint;
-  $('boHintTxt').textContent=['Need a hint?','Another hint','Show me the answer','Answer shown'][n];$('boHint').disabled=n>=3;
+  $('boHintTxt').textContent=['Need a hint?','Another hint','Show me the answer','Answer shown'][n];$('boHint').disabled=n>=(window.TTLevels?TTLevels.most('blackout',3):3);
   const b=$('boHintBox'),cnt={};Object.values(d.sol.parts).forEach(p=>{cnt[p.t]=(cnt[p.t]||0)+1;});
   const nm={w:'wire',S:'switch',B:'battery',L:'bulb'},list=Object.keys(cnt).map(t=>cnt[t]+' '+nm[t]+(cnt[t]>1?'s':''));
   b.hidden=n===0;b.replaceChildren(...[n>=1?h('div',null,I('bulb'),' ',h('b',null,'Clue: '),d.clue):null,
     n>=2?h('div',null,I('lens'),' ',h('b',null,'Pieces: '),'This level can be solved with '+Object.keys(d.sol.parts).length+' pieces: '+andList(list)+'.'+(d.sol.flip?' You will also need to flip a battery.':'')):null,
     n>=3?h('div',null,I('eye'),' ',h('b',null,'Answer: '),'The teal dashes on the board show where the pieces go.'+(d.sol.flip?' The teal box shows which battery to flip.':'')):null]);
 }
-$('boHint').onclick=()=>{if(BO.hint<3){BO.hint++;boRender();}};
+$('boHint').onclick=()=>{if(window.TTLevels&&TTLevels.hold('blackout',BO.miss,BO.hint,$('boHint')))return;if(BO.hint<3){BO.hint++;boRender();}};
 $('boTest').onclick=boRunTests;
 $('boClear').onclick=()=>{const L=boCur();BO.parts={};Object.keys(L.fixed).forEach(k=>{BO.parts[k]=Object.assign({fixed:true,open:false},L.fixed[k]);});BO.swn=0;boChanged();};
 $('boBack').onclick=()=>{renderBlackoutSetup();show('s-blackout-setup');};
@@ -9874,7 +9898,7 @@ function evStampShow(text,good){const s=$('evStamp');s.className='evstamp'+(good
 function evNamePowder(c){
   if(EVS.busy||EVS.caseOK)return;const cs=evCase();
   if(c===cs.secret){EVS.caseOK=true;evStampShow('IDENTIFIED: '+EV_SUBS[c].n.toUpperCase(),true);fx.pop({icon:'flask',text:'Case solved!',kind:'great'});fx.confetti(30);evCaseDone();return;}
-  EVS.wrong.push(c);EVS.used+=2;Art.count($('evUsed'),EVS.used,{dur:400});fx.pop({icon:'question',text:'Not that one (+2)',kind:'oops'});
+  EVS.wrong.push(c);if(evLvOn()){const k=EVS.tok,ci=EVS.ci;TTLevels.missed('evidence',EVS.wrong.length,EVS.hint,()=>{if(EVS&&EVS.tok===k&&EVS.ci===ci)evHintOpen();});}EVS.used+=2;Art.count($('evUsed'),EVS.used,{dur:400});fx.pop({icon:'question',text:'Not that one (+2)',kind:'oops'});
   const why=EVS.done.find(t=>EV_SUBS[c][t]!==EV_SUBS[cs.secret][t]);
   evRender();
   evSay(why?[h('b',null,EV_SUBS[c].n),' does not match: your sample gave "',EV_SUBS[cs.secret][why],'" for ',EV_TOOL[why][1].toLowerCase(),', but ',EV_SUBS[c].n,' gives "',EV_SUBS[c][why],'". A wrong answer costs 2 tests.']
@@ -9899,9 +9923,13 @@ function evWin(){
     line:['You ran ',h('b',null,EVS.used),` test${EVS.used===1?'':'s'} (counting penalties). 3 stars needs `,h('b',null,allow),' or fewer.',stars<3?' Can you spot the best test sooner?':' Sharp detective work!'],
     fact:L.fact,onNext:()=>evStart(EVS.i+1),onRetry:()=>evStart(EVS.i),onLevels:()=>{renderEvidenceSetup();show('s-evidence-setup');}});
 }
+/* hidden level (tt-levels.js): never in a Pre-/Post-Test; hints that open by themselves look like tapped ones */
+const evLvOn=()=>!(typeof TST!=='undefined'&&TST)&&!!window.TTLevels;
+function evHintOpen(){if(EVS&&EVS.hint<3&&!EVS.caseOK){EVS.hint++;evRender();}}
+function evLvBegin(){if(!evLvOn())return;const k=EVS.tok,c=EVS.ci;TTLevels.begin('evidence',()=>{if(EVS&&EVS.tok===k&&EVS.ci===c)evHintOpen();});}
 function evHintUI(){
-  const L=evLv(),cs=evCase(),n=EVS.hint;
-  $('evHintTxt').textContent=['Need a hint?','Another hint','Show me the best tests','Answer shown'][n];$('evHint').disabled=n>=3||EVS.caseOK;
+  const L=evLv(),cs=evCase(),n=EVS.hint,max=evLvOn()?TTLevels.most('evidence',3):3;
+  $('evHintTxt').textContent=['Need a hint?','Another hint','Show me the best tests','Answer shown'][n];$('evHint').disabled=n>=max||EVS.caseOK;
   const nm=t=>EV_TOOL[t][0],b=$('evHintBox');
   b.hidden=n===0;
   b.replaceChildren(...[n>=1?h('div',null,I('bulb'),' ',h('b',null,'Clue: '),L.clue):null,
@@ -9917,12 +9945,12 @@ function evStart(i){
   if(!EV_DRAG)EV_DRAG=Art.drag({root:$('s-evidence'),items:'.evtool',targets:'#evStage',
     accept:it=>!!(EVS&&!EVS.busy&&!EVS.caseOK&&!EVS.done.includes(it.dataset.t)),
     label:it=>it.getAttribute('aria-label')||'tool',onDrop:it=>evRunTest(it.dataset.t)});
-  evDrawStage();evRender();
+  evDrawStage();evRender();evLvBegin();
 }
-$('evHint').onclick=()=>{if(EVS.hint<3){EVS.hint++;evRender();}};
+$('evHint').onclick=()=>{if(evLvOn()&&TTLevels.hold('evidence',EVS.wrong.length,EVS.hint,$('evHint')))return;evHintOpen();};
 $('evBack').onclick=()=>{EVS.tok=0;renderEvidenceSetup();show('s-evidence-setup');};
 $('evIntro').onclick=()=>{EVS.introOff=true;$('evIntro').hidden=true;};
-$('evNextCase').onclick=()=>{EVS.ci++;EVS.done=[];EVS.out={};EVS.wrong=[];EVS.caseOK=false;EVS.hint=0;$('evResult').hidden=true;evDrawStage();evRender();};
+$('evNextCase').onclick=()=>{EVS.ci++;EVS.done=[];EVS.out={};EVS.wrong=[];EVS.caseOK=false;EVS.hint=0;$('evResult').hidden=true;evDrawStage();evRender();evLvBegin();};
 /*EVUI>>*/
 /*G:evidence>>*/
 /*<<G:coaster*/
@@ -10060,7 +10088,9 @@ const caMini=L=>{const n=L.pts.length,w=44,hh=30,hs=L.solHs,mx=Math.max(...hs,8)
 function renderCoasterSetup(){renderLevelPicker($('caLevels'),$('caTotal'),'coaster',CA_LEVELS,CA_PACKS,caStart,caMini);}
 function caStart(i){
   const L=CA_LEVELS[i];
-  CAS={i,pieces:{},steel:[],Hs:L.pts.map((p,k)=>k===0?Math.min(p.hi,L.par+3<p.hi?Math.max(p.lo,5):p.lo+2):p.h!==undefined?p.h:p.build?0:p.lo),sel:0,hint:0,raf:0,pos:0,run:false,fail:-1,rec:CAS&&CAS.i===i?CAS.rec:0};
+  CAS={i,pieces:{},steel:[],Hs:L.pts.map((p,k)=>k===0?Math.min(p.hi,L.par+3<p.hi?Math.max(p.lo,5):p.lo+2):p.h!==undefined?p.h:p.build?0:p.lo),sel:0,hint:0,miss:0,raf:0,pos:0,run:false,fail:-1,rec:CAS&&CAS.i===i?CAS.rec:0};
+  /* hidden level (tt-levels.js): a hint may open by itself, exactly like a tapped one */
+  if(window.TTLevels){const me=CAS;TTLevels.begin('coaster',()=>{if(CAS===me&&CAS.hint<3){CAS.hint++;caRender();}});}
   show('s-coaster');$('caResult').hidden=true;caRender(true);
 }
 const caCtxNow=()=>caCtx(caLvl(),CAS.pieces,CAS.steel);
@@ -10204,6 +10234,7 @@ function caLaunch(){
     const c=caCartMove(S,CAS.pos);caBars(c);$('caScrub').value=Math.round(CAS.pos);
     if(CAS.pos>=end){CAS.run=false;CAS.raf=0;
       const fin=()=>{if(CAS!==my)return;
+        if(G.f>=0||!G.ok){CAS.miss++;if(window.TTLevels){const me=CAS;TTLevels.missed('coaster',CAS.miss,CAS.hint,()=>{if(CAS===me&&CAS.hint<3){CAS.hint++;caRender();}});}}
         if(G.f>=0){CAS.fail=G.f;CAS.pos=G.f;fx.pop({icon:'question',text:'Stalled!',kind:'oops'});}
         caRender();
         if(G.f<0&&G.ok)caWin();
@@ -10233,13 +10264,13 @@ function caWin(){
 }
 function caHintUI(){
   const L=caLvl(),n=CAS.hint,sp=Object.entries(L.solPieces||{}).map(([i,k])=>`${CA_PIECES[k].n.toLowerCase()} at ${L.pts[i].name}`),st=(L.solSteel||[]).length?` Steel on stretch ${L.solSteel.map(j=>j+1).join(' and ')}.`:'';
-  $('caHintTxt').textContent=['Need a hint?','Another hint','Show me the answer','Answer shown'][n];$('caHint').disabled=n>=3;
+  $('caHintTxt').textContent=['Need a hint?','Another hint','Show me the answer','Answer shown'][n];$('caHint').disabled=n>=(window.TTLevels?TTLevels.most('coaster',3):3);
   const b=$('caHintBox');b.hidden=n===0;
   b.replaceChildren(...[n>=1?h('div',null,I('bulb'),' ',h('b',null,'Clue: '),L.clue):null,
     n>=2?h('div',null,I('lens'),' ',h('b',null,'Tip: '),`The best start hill is between ${Math.max(L.pts[0].lo,L.par-2)} and ${L.par+2} m tall.`):null,
     n>=3?h('div',null,I('eye'),' ',h('b',null,'Answer: '),`Start at ${L.par} m.${sp.length?' Use a '+sp.join(', ')+'.':''}${st} The teal marks show where.`):null]);
 }
-$('caHint').onclick=()=>{if(CAS.hint<3){CAS.hint++;caRender();}};
+$('caHint').onclick=()=>{if(window.TTLevels&&TTLevels.hold('coaster',CAS.miss,CAS.hint,$('caHint')))return;if(CAS.hint<3){CAS.hint++;caRender();}};
 $('caLaunch').onclick=caLaunch;
 $('caReset').onclick=()=>{caStop();CAS.pos=0;CAS.fail=-1;$('caResult').hidden=true;caRender();};
 $('caUp').onclick=()=>caAdjust(1);$('caDown').onclick=()=>caAdjust(-1);
@@ -12177,8 +12208,10 @@ function sciNext(){
   const fb=h('div',{class:'sci-fb','aria-live':'polite'});
   const triesEl=h('span',{class:'sci-tries'},'Try 1');
   /* Teacher Twist "Easier": words to use and a sentence starter from the start, model answer sooner */
-  const easy=!!(P.cinfo&&P.cinfo.twist&&P.cinfo.twist.gn&&P.cinfo.twist.gn._easy),modelAt=easy?3:5;
-  const help=easy?h('div',{class:'sci-start sci-help'},h('div',null,h('b',null,'Words that can help: '),scWordBank(q).join(', ')),q.starter?h('div',null,h('b',null,'Start like this: '),q.starter):null):null;
+  const easy=!!(P.cinfo&&P.cinfo.twist&&P.cinfo.twist.gn&&P.cinfo.twist.gn._easy);
+  /* hidden level (tt-levels.js) decides the help when set; Standard leaves it to Teacher Twist. Same look either way. */
+  const LS=window.TTLevels?TTLevels.sc(game):null,bank=LS?LS.bank:easy,start0=LS?LS.starter:easy,modelAt=LS?LS.model:(easy?3:5);
+  const help=bank||(start0&&q.starter)?h('div',{class:'sci-start sci-help'},bank?h('div',null,h('b',null,'Words that can help: '),scWordBank(q).join(', ')):null,start0&&q.starter?h('div',null,h('b',null,'Start like this: '),q.starter):null):null;
   const btn=h('button',{class:'btn good',type:'button'},'Check my answer');
   const how=h('div',{class:'sci-how'},h('b',null,'How to answer'),
     h('ol',null,
@@ -12221,7 +12254,7 @@ function sciNext(){
     if(got.length)kids.push(h('ul',{class:'sci-got'},got.map(g=>h('li',null,'✓ '+g.got))));
     const mi=r.hit.findIndex(x=>!x);
     if(mi>=0){const g=q.groups[mi],lvl=Math.min((st.miss[mi]||1)-1,g.hints.length-1);kids.push(h('div',{class:'sci-hint'},h('b',null,'Hint: '),g.hints[lvl]));}
-    if(!easy&&st.tries>=3&&q.starter)kids.push(h('div',{class:'sci-start'},h('b',null,'Sentence starter: '),q.starter));
+    if(!start0&&st.tries>=3&&q.starter)kids.push(h('div',{class:'sci-start'},h('b',null,'Sentence starter: '),q.starter));
     if(st.tries>=modelAt)kids.push(h('div',{class:'sci-model'},h('b',null,'Here is a model answer to learn from: '),h('i',null,q.model),h('div',{style:'margin-top:4px'},'Read it, then type the idea as a full sentence.')));
     fb.replaceChildren(...kids);inp.focus();
   }
@@ -12879,6 +12912,9 @@ function ngStart(key,i){
   if(!ngT()&&freeMode()&&!(G&&G.key===key&&G.i===i)&&!ngStart.ok){freePlay(key).then(ok=>{if(!ok)return ngSetup(key);ngStart.ok=1;try{ngStart(key,i);}finally{ngStart.ok=0;}});return;}
   const keep=G&&G.key===key&&G.i===i?G.rec:0;NG_MIX.clear();
   G={key,i,L:d.levels[i],hint:0,rec:keep,tries:0,miss:0,done:false,detail:{},t:{n:0,right:0}};
+  /* hidden level (tt-levels.js): a miss may open the next hint, exactly as if the student tapped it */
+  const mine=G,lvOn=!ngT()&&!!window.TTLevels,openHint=()=>{if(G===mine)ngHintOpen();};
+  if(lvOn){let m=0;Object.defineProperty(G,'miss',{enumerable:true,get:()=>m,set:v=>{const up=v>m;m=v;if(up&&!mine.done)TTLevels.missed(key,m,mine.hint,openHint);}});}
   show('s-ng');scGame=key;$('s-ng').classList.toggle('testing',ngT());
   const r=$('ngResult');r.hidden=true;r.classList.remove('sciwait');
   const hb=$('ngHintBox');hb.hidden=true;hb.dataset.closed='';
@@ -12892,6 +12928,7 @@ function ngStart(key,i){
   d.start(G);
   ngRender();
   ngBrief(false);
+  if(lvOn)TTLevels.begin(key,openHint);
 }
 function ngRender(){
   if(!G)return;const d=ngD();
@@ -12904,18 +12941,18 @@ function ngRender(){
   ngHintUI();
 }
 function ngHintUI(){
-  const d=ngD(),n=G.hint,b=$('ngHintBox');
-  $('ngHintTxt').textContent=['Need a hint?','Another hint','Show me more','No more hints'][n];
-  $('ngHint').disabled=n>=3||G.done;
+  const d=ngD(),n=G.hint,b=$('ngHintBox'),max=!ngT()&&window.TTLevels?TTLevels.most(G.key,3):3;
+  $('ngHintTxt').textContent=['Need a hint?','Another hint','Show me more','No more hints'][n>=max?3:n];
+  $('ngHint').disabled=n>=max||G.done;
   const hs=d.hints(G)||[];
   b.hidden=n===0;
   ngRC(b,...hs.slice(0,n).map((t,k)=>h('div',null,I(['bulb','lens','eye'][k]),' ',h('b',null,['Clue: ','Tip: ','Big help: '][k]),...ngRich(t))),
-    n>=3&&d.cap3?h('div',{class:'ngcap'},'Hint 3 gives a lot away, so this try can earn at most 2 ★.'):null);
+    n>=3&&d.cap3&&!(!ngT()&&window.TTLevels&&TTLevels.free(G.key))?h('div',{class:'ngcap'},'Hint 3 gives a lot away, so this try can earn at most 2 ★.'):null);
 }
 /* finish a level. stars 1..3 */
 function ngWin(stars,line){
   if(ngT())return ngTDone(G.t.n?G.t.right/G.t.n:1);
-  const d=ngD();if(G.hint>=3&&d.cap3)stars=Math.min(stars,2);stars=Math.max(1,Math.min(3,stars));
+  const d=ngD();if(G.hint>=3&&d.cap3&&!(window.TTLevels&&TTLevels.free(G.key)))stars=Math.min(stars,2);stars=Math.max(1,Math.min(3,stars));
   G.done=true;ngHintUI();
   if(!(G.rec>=stars)){G.rec=stars;recordStars(G.key,G.i+1,stars,Object.assign({tries:G.tries,miss:G.miss},G.detail||{}));}
   fx.pop({icon:d.ic,text:stars===3?pick(d.cheer||['Brilliant!','Nailed it!','Science star!']):'Level complete!',kind:'great',size:'big'});fx.confetti(stars===3?90:50);
@@ -12935,7 +12972,8 @@ function ngRetry(line){
       h('div',{style:'display:flex;gap:8px;justify-content:center;flex-wrap:wrap'},ngBtn('Look at my answers',()=>{box.hidden=true;},'ghost'),ngBtn('Try again',()=>ngStart(k,i),'good'),ngBtn('Levels',()=>ngSetup(k),'ghost')));
     box.hidden=false;},700);
 }
-$('ngHint').onclick=()=>{if(!G||G.hint>=3||G.done)return;G.hint++;const d=ngD();if(d.onHint)d.onHint(G);$('ngHintBox').dataset.closed='';ngRender();};
+function ngHintOpen(){if(!G||G.hint>=3||G.done)return;G.hint++;const d=ngD();if(d.onHint)d.onHint(G);$('ngHintBox').dataset.closed='';ngRender();}
+$('ngHint').onclick=()=>{if(!G||G.done)return;if(!ngT()&&window.TTLevels&&TTLevels.hold(G.key,G.miss,G.hint,$('ngHint')))return;ngHintOpen();};
 $('ngBack').onclick=()=>{if(ngT())return tstQuit();if(G)ngSetup(G.key);else goMenu();};
 
 /* ---- Pre-Test / Post-Test mode for the subject games ----
@@ -21310,7 +21348,9 @@ async function tstPush(P,g,kind){
 }
 
 /* ---- the gate every game card goes through ---- */
-async function ttGate(g,fn){
+async function ttGate(g,fn,lvSeen){
+  /* teacher preview: the Modifications pop-up (tt-levels.js) comes first, then the game */
+  if(!lvSeen&&window.TTLevels&&TTLevels.gate(g,()=>ttGate(g,fn,true)))return;
   if(!tstHas(g)||freeMode())return fn();
   const P=prof(),own=isOwner();
   if(!own&&!tstWindow(g)&&!(P&&P.cloud))return fn();
@@ -21802,6 +21842,7 @@ if(me)goMenu();else{renderLogin();show('s-login');}
 try{if(window.TTTopics)genLiveQs=TTTopics.wrap(genLiveQs);}catch(e){console.error(e);}
 try{if(window.TTQPick&&window.TTTopics)TTQPick.init({gen:()=>genLiveQs(+$('tlN').value,$('tlMix').value),launch:qs=>tlLaunch($('tlTitle').value.trim()||'Class game',qs,+$('tlLim').value)});}catch(e){console.error(e);}
 try{if(window.TTAssign)TTAssign.init({rpc:(f,a,t)=>rpc(f,a,t),prof:()=>(me?prof():null),TA,curClass:()=>curClass(),needWrite:()=>needWrite(),games:()=>SW_GAMES.filter(g=>g[0]!=='explore'),jpClean:o=>jpClean(o),saveAll:()=>saveAll(),renderMenu:()=>renderMenu(),onMenu:()=>!$('s-menu').hidden,subjHome:()=>!menuSubj,openGame:k=>{if(ttOpenGame)ttOpenGame(k);}});}catch(e){console.error(e);}
+try{if(window.TTLevels)TTLevels.init({rpc:(f,a,t)=>rpc(f,a,t),TA,prof:()=>(me?prof():null),isPreview:()=>isPreview(),curClass:()=>curClass(),needWrite:()=>needWrite(),gameName:g=>GAME_NAMES[g]||g,pop:(t,at)=>fx.pop({icon:'bulb',text:t,kind:'try',at})});}catch(e){console.error(e);}
 try{if(window.TTTwist)TTTwist.init({prof:()=>prof(),games:()=>SW_GAMES,game:()=>scGame,teacherId:()=>(TA.me&&TA.me.teacher&&TA.me.teacher.id)||'',rpc:(f,a,t)=>rpc(f,a,t),wrapLive:f=>{const g0=genLiveQs;genLiveQs=f(g0);}});}catch(e){console.error(e);}
 /* links from the landing page: ?teacher (sign in) and ?teacher=new (create account) */
 ttSrcCapture(); /* save the visitor's source (utm/fbclid) whatever screen they land on */
