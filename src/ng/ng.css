@@ -1169,3 +1169,18 @@ body.cfproj #s-ng[data-g="casefile"] .cfhead b{font-size:26px}
   #s-ng .rpsteps,#s-ng .drsteps{display:none}
   #s-ng .ngside .osl small{display:none}
 }
+/* ---- Bone Detective ---- */
+.bnmain{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:10px;align-items:start}
+.bnright,.bncol{display:flex;flex-direction:column;gap:8px}
+.bnboard{border-radius:16px;overflow:hidden;box-shadow:0 8px 22px rgba(8,16,44,.22);width:100%;max-width:calc((100vh - 250px)*1.81);margin:0 auto}
+.bnsvg{width:100%;height:auto;display:block}.bnsvg text{font-family:Fredoka,system-ui,sans-serif}
+.bnsvg [data-z]{cursor:pointer;outline:none}.bnsvg .bng:hover,.bnsvg .bng:focus-visible{filter:drop-shadow(0 0 5px #ffe066)}.bnz:focus-visible rect,.bnz:hover rect{stroke:#ffe066}
+.bncard{background:#fff;border:2px solid #d5deee;border-radius:12px;padding:6px 8px}
+.bncht{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.bncht small{color:#5a6785;font-weight:700}
+.bnnote{margin:3px 0 0;font-size:12px;line-height:1.35;color:#3a4660;font-weight:600}
+.bnkey{display:grid;grid-template-columns:1fr 1fr;gap:3px 8px;margin-top:4px;font-size:12px;font-weight:800;color:#3a4660}.bnkey span{display:flex;align-items:center;gap:5px}.bnkey i{width:14px;height:14px;border-radius:4px;border:2px solid #8a7a5a;display:inline-block}
+.bnchips{display:flex;gap:4px;flex-wrap:wrap}.bnchip{font:inherit;font-size:12px;font-weight:800;border:2px solid #cdd8ec;background:#fff;border-radius:999px;padding:3px 10px;cursor:pointer;color:#24324e}.bnchip.on{background:#e8efff;border-color:var(--accent)}.bnchip.ok{background:#e6f7ec;border-color:#1f9d55}.bnchip.no{background:#fdecec;border-color:#e5484d}.bnchip:disabled:not(.on){opacity:.45}
+[data-g=bones] .sfq .ngc{font-size:12.5px;padding:4px 9px}[data-g=bones] .sfq>b{font-size:13px}[data-g=bones] .sfq{display:flex;flex-direction:column;gap:3px}
+[data-g=bones] .ngch.col .ngc{padding:3px 8px;font-size:12px;line-height:1.15}
+.bnmsg{font-size:12.5px;line-height:1.3;display:flex;flex-direction:column;gap:3px}
+@media (max-width:900px){.bnmain{grid-template-columns:1fr}}
