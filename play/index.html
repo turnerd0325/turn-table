@@ -12139,10 +12139,84 @@ SQ('ca5','coaster','Why does a cart have to start higher to make it all the way 
  'A higher start gives the cart more energy, so it has enough speed to make it around the loop.','The cart has to start higher because...')
 ];
 
+/* ---- Science Check timing: a question about one level's content waits until the student has finished
+   that level (any later level counts too). Questions with no entry here are review or general knowledge
+   for that game and can come up anytime. Keys are question ids; values are game -> level number. ---- */
+const SC_LV={
+  cs2:{cell:2},
+  cs3:{cell:2},
+  rp2:{ripple:5},
+  rp3:{ripple:9},
+  pp4:{pup:9},
+  dr3:{drift:5},
+  mw2:{moon:5},
+  mw3:{moon:7},
+  st2:{strata:4},
+  st3:{strata:2},
+  pg2:{pangaea:2},
+  pg3:{pangaea:7},
+  wd2:{weather:4},
+  wd3:{weather:7},
+  wd4:{weather:8},
+  sc2:{courier:4},
+  sc3:{courier:2},
+  kf3:{frozen:6},
+  fg2:{fields:5},
+  fg3:{fields:7},
+  wv2:{waves:4},
+  wv3:{waves:7},
+  wj3:{water:4},
+  rk1:{rocks:4},
+  rk3:{rocks:3},
+  sf2:{sunfac:2},
+  sf3:{sunfac:7},
+  sg1:{siege:8},
+  sg2:{siege:4},
+  sg3:{siege:9},
+  gv1:{gravity:3},
+  gv2:{gravity:4},
+  gv3:{gravity:8},
+  ca3:{coaster:3},
+  ca4:{coaster:5},
+  ca5:{coaster:8},
+  lz2:{laser:6},
+  lz3:{laser:8},
+  lz4:{laser:3},
+  bo2:{blackout:3},
+  bo3:{blackout:5},
+  ev2:{evidence:9},
+  ev3:{evidence:9,sep:18},
+  ev4:{evidence:6},
+  se1:{evidence:7},
+  se2:{sep:2},
+  se3:{sep:3},
+  se5:{sep:20},
+  se6:{sep:23},
+  pn3:{ppen:8},
+  cbl2:{codeblue:4},
+  cbl3:{codeblue:4},
+  ee2:{ecoeng:4},
+  ee3:{ecoeng:7},
+  bx2:{breeder:4},
+  bx3:{breeder:8},
+  pz2:{steward:4},
+  pz3:{steward:7},
+  hz2:{hazard:4},
+  hz3:{hazard:9},
+  bn2:{bones:4},
+  bn3:{bones:7},
+  mn2:{prospect:2},
+  mn3:{prospect:8}
+};
+function sciReady(q,game,P){
+  const t=SC_LV[q.id],lv=t&&t[game];if(!lv)return true;
+  const r=P&&P[game];if(!r||typeof r!=='object')return false;
+  return Object.keys(r).some(k=>+k>=lv&&r[k]&&r[k].best>0);
+}
 /* ================= SCIENCE CHECK: pop-up question UI ================= */
 let scOpen=false,scQueue=[],scLastId=null,scExCount=0;const scExSeen=new Set();
 function sciPick(game,P){
-  const pool=SC_BANK.filter(q=>q.g.includes(game));if(!pool.length)return null;
+  const pool=SC_BANK.filter(q=>q.g.includes(game)&&sciReady(q,game,P));if(!pool.length)return null;
   const S=(P.sci&&P.sci.seen)||{},unseen=pool.filter(q=>!S[q.id]);
   if(unseen.length)return unseen[Math.floor(Math.random()*unseen.length)];
   const old=pool.slice().sort((a,b)=>(S[a.id].last||0)-(S[b.id].last||0)).slice(0,Math.max(2,Math.ceil(pool.length/2))).filter(q=>q.id!==scLastId);
