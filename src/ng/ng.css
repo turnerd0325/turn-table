@@ -1169,3 +1169,24 @@ body.cfproj #s-ng[data-g="casefile"] .cfhead b{font-size:26px}
   #s-ng .rpsteps,#s-ng .drsteps{display:none}
   #s-ng .ngside .osl small{display:none}
 }
+/* ---- Prospector ---- */
+.mnmain{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:10px;align-items:start}
+.mnright,.mncol{display:flex;flex-direction:column;gap:8px}
+.mnboard{border-radius:16px;overflow:hidden;box-shadow:0 8px 22px rgba(8,16,44,.22);width:100%;max-width:calc((100vh - 250px)*1.81);margin:0 auto}
+.mnsvg{width:100%;height:auto;display:block}.mnsvg text{font-family:Fredoka,system-ui,sans-serif}
+.mnsvg [data-z]{cursor:pointer;outline:none}.mnz:focus-visible circle,.mnz:hover circle,.mnz:focus-visible rect,.mnz:hover rect{stroke-width:5}
+.mncard{background:#fff;border:2px solid #d5deee;border-radius:12px;padding:6px 8px}
+.mncht{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.mncht small{color:#5a6785;font-weight:700}
+.mnnote{margin:3px 0 0;font-size:12px;line-height:1.35;color:#3a4660;font-weight:600}
+.mntab{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:3px}.mntab td{padding:2px 4px;border-top:1px solid #eef2fa}.mntab td:last-child{text-align:right}
+.mnacts{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.mnact{font:inherit;text-align:left;border:2px solid #cdd8ec;background:#fff;border-radius:10px;padding:4px 7px;cursor:pointer;color:var(--ink);display:flex;flex-direction:column;gap:1px;line-height:1.2}
+.mnact b{font-size:12px;display:flex;justify-content:space-between;gap:4px}.mnact b span{color:#2153d6;white-space:nowrap}.mnact small{font-size:10.5px;color:#5a6785;font-weight:700}
+.mnact.on{border-color:var(--accent);background:#e8efff;box-shadow:inset 4px 0 0 var(--accent)}
+.mnslide{display:flex;flex-direction:column;gap:2px;font-size:13px}.mnsl{display:flex;align-items:center;gap:8px}.mnsl output{font-weight:900;color:#c25a0a;min-width:64px}
+.mnrange{flex:1;accent-color:#e07a1a;height:26px}
+.mnchips{display:flex;gap:4px;flex-wrap:wrap}.mnchip{font:inherit;font-size:13px;font-weight:800;border:2px solid #cdd8ec;background:#fff;border-radius:999px;padding:4px 12px 4px 6px;cursor:pointer;color:#24324e;display:flex;align-items:center;gap:6px}.mnchip i{width:14px;height:14px;border-radius:50%;background:var(--c)}.mnchip.on{border-color:var(--accent);background:#e8efff}
+[data-g=prospect] .sfq .ngc{font-size:12.5px;padding:4px 9px}[data-g=prospect] .sfq>b{font-size:13px}[data-g=prospect] .sfq{display:flex;flex-direction:column;gap:3px}
+[data-g=prospect] .ngch.col .ngc{padding:3px 8px;font-size:12px;line-height:1.15}
+.mnmsg{font-size:12.5px;line-height:1.3;display:flex;flex-direction:column;gap:3px}
+@media (max-width:900px){.mnmain{grid-template-columns:1fr}}

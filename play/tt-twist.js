@@ -53,7 +53,8 @@
     rocks:['Match par on 3 rock orders.','Name one move powered by the Sun and one by Earth’s heat.','Draw the route your rock took through the rock cycle.'],
     sunfac:['Predict the oxygen graph correctly before you press Run.','Finish a level with no mistakes (3 stars).','Explain what happens to carbon when the lamp is off.'],
     siege:['Predict the landing spot before every shot.','Fire a pumpkin and an iron ball. Which flew farther, and why?','Explain why the catapult rolls back when it fires.'],
-    gravity:['Get the probe through the ring on your first launch.','Put a satellite into orbit. Write what speed worked.','Use the data table to name the planet farthest from the Sun.']
+    gravity:['Get the probe through the ring on your first launch.','Put a satellite into orbit. Write what speed worked.','Use the data table to name the planet farthest from the Sun.'],
+    prospect:['Hit copper ore with all 3 drills','Find oil and water with no mistakes','Make the copper mine last 50 years']
   };
   var IDEAS_ANY=['Finish 2 levels or rounds.','Beat your own best score.','Write down one thing you learned.'];
   var NOTE_IDEAS=['Work with a partner: one plays, one explains. Then switch.','Read every hint before you guess again.','Be ready to share one thing you learned at the end of class.','Try your best. Mistakes help you learn.'];
