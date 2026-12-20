@@ -1232,3 +1232,8 @@ body.cfproj #s-ng[data-g="casefile"] .cfhead b{font-size:26px}
 [data-g=codeblue] .cbsysb{padding:2px 8px 2px 5px;font-size:11.5px}
 [data-g=codeblue] .cbslot{padding:3px 7px;min-height:30px;font-size:11.5px}
 [data-g=codeblue] .cbchain{gap:3px}
+[data-g=codeblue] .cbcard{padding:3px 6px 3px 16px;font-size:11px;line-height:1.15}[data-g=codeblue] .cbcard i{top:5px;bottom:5px}
+[data-g=codeblue] .cbdeck,[data-g=codeblue] .cbtests,[data-g=codeblue] .cbsys{gap:3px}
+[data-g=codeblue] .cbslot{min-height:28px;padding:2px 7px}[data-g=codeblue] .cbtest{min-height:28px;padding:3px 5px}
+[data-g=codeblue] #ngSide .osl{margin-top:0;margin-bottom:0}
+[data-g=codeblue] .sfq .ngch.col .ngc{padding:3px 8px;font-size:12px;line-height:1.15}[data-g=codeblue] .cbpath li{padding:1px 4px 1px 8px}
