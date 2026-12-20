@@ -156,7 +156,7 @@ const PN_LEVELS=[
    fact:'Tire pressure drops about 1 psi for every 5 to 6 °C of cooling, so drivers check their tires when winter starts.'},
   {name:'Hand warmer',kind:'pack',Ta:15,need:{hot:40,mins:12,max:55},budget:3,chems:['iron','cacl','naac'],ask:['shape','why'],
    shapes:['updown','slow','dip','flat'],
-   q:{t:'Why does the pack feel warm?',o:[['rel','The reaction releases energy, which makes the particles in the pack move faster'],['make','The pack makes heat out of nothing'],['hot','The chemicals were already hot before the pack was opened'],['rub','Rubbing the pack makes all of the heat']],a:'rel',
+   q:{t:'Why does the pack feel warm?',o:[['rel','The reaction releases energy, so the particles move faster'],['make','The pack makes heat out of nothing'],['hot','The chemicals were hot before it was opened'],['rub','Rubbing the pack makes all of the heat']],a:'rel',
      mis:{make:'Energy is never made from nothing. It was stored in the chemicals and the reaction releases it.',hot:'The chemicals start at room temperature. The reaction releases energy once it starts.',rub:'Rubbing adds a tiny bit. Almost all the heat comes from the reaction.'}},
    story:'ORDER from a skier: “Keep my hands at 40 °C or warmer for at least 12 minutes. Never over 55 °C. Budget $3.” The air is 15 °C.',
    intro:'Pick a **reaction**, the **amount** and a **wrapper**, predict the temperature curve, then test the pack.',
@@ -471,13 +471,16 @@ function pnGasPanel(G){
 }
 
 /* ---------------- predictions (side panel) ---------------- */
-function pnSide(G){
-  const S=G.st,L=G.L,c=S.c,lock=S.busy||G.done,out=[];
-  /* goal */
+function pnGoalTxt(L){
   let goal;if(L.kind==='heat'){const g=L.goal;goal=`End as ${g.ph==='l'?'all liquid water':'all solid ice'}${g.Tmin!=null?` between ${g.Tmin} °C and ${g.Tmax} °C`:g.Tmax!=null&&g.Tmax<99?` at ${g.Tmax} °C or less`:''}.`;}
   else if(L.kind==='gas')goal=L.sub==='balloon'?'Predict where the piston stops.':L.sub==='lift'?'Lift the load to the gold shelf and predict the height.':`Get the cold tire back to ${L.p0} psi (${L.target[0]} to ${L.target[1]}).`;
   else goal='Fill the order on the ticket.';
-  out.push(h('div',{class:'wjmis pngoal'},h('span',{class:'wjmk g'},'GOAL'),h('span',null,goal)));
+  return L.kind==='pack'?null:goal;
+}
+const pnGoal=G=>{const t=pnGoalTxt(G.L);return t?h('div',{class:'wjmis pngoal'},h('span',{class:'wjmk g'},'GOAL'),h('span',null,t)):null;};
+const pnData=L=>L.data?h('div',{class:'pndata'},h('b',null,'Data card (100 g of water)'),h('ul',null,h('li',null,'Warm or cool ice 10 °C: 2.1 kJ'),h('li',null,'Melt (or freeze) all of it: 33.4 kJ'),h('li',null,'Warm or cool water 10 °C: 4.2 kJ'),h('li',null,'Boil all of it away: 226 kJ'))):null;
+function pnSide(G){
+  const S=G.st,L=G.L,c=S.c,lock=S.busy||G.done,out=[];
   /* controls */
   if(L.kind==='heat'){
     const fixed=L.fix&&L.fix.pow!=null;
@@ -487,7 +490,6 @@ function pnSide(G){
       h('div',{class:'pnctl'},h('span',{class:'sfcl'},I('clock'),'Minutes ',h('b',null,c.min)),
         h('input',{type:'range',min:1,max:30,step:1,value:c.min,disabled:lock,'aria-label':'Minutes',oninput:e=>{c.min=+e.target.value;pnDirty(S);ngRender();}}),
         h('div',{class:'pnE'},`Energy ${L.mode==='cool'?'removed':'added'}: `,h('b',null,`${c.pow*c.min} kJ`)))));
-    if(L.data)out.push(h('div',{class:'pndata'},h('b',null,'Data card (100 g of water)'),h('ul',null,h('li',null,'Warm or cool ice 10 °C: 2.1 kJ'),h('li',null,'Melt (or freeze) all of it: 33.4 kJ'),h('li',null,'Warm or cool water 10 °C: 4.2 kJ'),h('li',null,'Boil all of it away: 226 kJ'))));
   }else if(L.kind==='gas'){
     if(L.sub==='lift')out.push(h('div',{class:'pnctl'},h('span',{class:'sfcl'},I('flame'),'Heater temperature'),ngChoices(L.heats.map(t=>[t,t+' °C']),c.heat,v=>{c.heat=v;pnDirty(S);ngRender();},{locked:lock,label:'Heater temperature',cls:'pnheat'})));
     if(L.sub==='tire')out.push(h('div',{class:'pnctl'},h('span',{class:'sfcl'},I('gas'),'Pump strokes ',h('b',null,c.pump)),h('span',{class:'sfstep'},
@@ -642,8 +644,8 @@ ngDef({key:'ppen',name:'Particle Pen',ic:'particles',std:'MS-PS1-4 · PS1-6',sub
   hud(G){return {label:'Mistakes',val:G.miss,target:'3 ★ = predictions and goal right on the first run'};},
   render(G,main,side){
     const S=G.st;
-    if(!S.el||!S.el.wrap.isConnected)ngRC(main,h('div',{class:'pnmain'},h('div',{class:'pnleft'},pnBuild(G)),h('div',{class:'pnright'},pnChart(G),S.msg?h('div',{class:'ppmsg pnmsg '+S.msg[0]},...S.msg[1]):null)));
-    else{pnStatic(G);const R=main.querySelector('.pnright');if(R)ngRC(R,pnChart(G),S.msg?h('div',{class:'ppmsg pnmsg '+S.msg[0]},...S.msg[1]):null);}
+    if(!S.el||!S.el.wrap.isConnected)ngRC(main,h('div',{class:'pnmain'},h('div',{class:'pnleft'},pnBuild(G)),h('div',{class:'pnright'},pnGoal(G),pnChart(G),pnData(G.L),S.msg?h('div',{class:'ppmsg pnmsg '+S.msg[0]},...S.msg[1]):null)));
+    else{pnStatic(G);const R=main.querySelector('.pnright');if(R)ngRC(R,pnGoal(G),pnChart(G),pnData(G.L),S.msg?h('div',{class:'ppmsg pnmsg '+S.msg[0]},...S.msg[1]):null);}
     ngRC(side,...pnSide(G));
     if(!S.msg&&!S.busy&&!G.done){const L=G.L;
       if(L.kind==='gas'&&L.sub!=='tire'&&S.mark==null)ngSay('**Step 1:** Drag the **orange marker** on the scale to where you think the piston will stop.',null,'.pnscale');
