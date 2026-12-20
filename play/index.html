@@ -20888,7 +20888,7 @@ function txSide(G){const S=G.st,L=G.L,lock=S.busy||G.done,out=[];let n=1;
   if(L.kind==='send'){out.push(step('Choose the picture'));out.push(chips(L.res.map(r=>[r,`${r} × ${r}`]),S.resn,v=>S.resn=v));out.push(chips(L.cols,S.bpp,v=>S.bpp=v));
     out.push(step('Predict the sending time'));out.push(slide('Seconds to send:',0,60,1,S.pred==null?30:S.pred,v=>S.pred=v,' s'));out.push(go('Send it',S.resn&&S.bpp&&S.pred!=null));return out;}
   if(L.kind==='mission'){out.push(step('Predict'));out.push(q(L.q.t,ngMix(L.q.o),'top'));out.push(step('Choose the plan'));
-    out.push(h('div',{class:'txacts'},...Object.keys(L.acts).map(k=>{const A=L.acts[k],on=S.acts.includes(k);return h('button',{type:'button',class:'txact'+(on?' on':''),disabled:lock,'aria-pressed':on?'true':'false',onclick:()=>{S.acts=on?S.acts.filter(x=>x!==k):S.acts.concat(k);reset();ngRender();}},h('b',null,A[0]),h('small',null,A[1]));})));
+    out.push(h('div',{class:'txacts'},...Object.keys(L.acts).map(k=>{const A=L.acts[k],on=S.acts.includes(k);return h('button',{type:'button',class:'txact'+(on?' on':''),disabled:lock,'aria-pressed':on?'true':'false',onclick:()=>{S.acts=on?S.acts.filter(x=>x!==k):S.acts.concat(k);reset();ngRender();}},h('b',null,A[0]));})));
     out.push(go('Send the photo',S.top&&S.acts.length));return out;}
   out.push(step('Predict'));out.push(q(L.q.t,ngMix(L.q.o),'top'));
   if(L.kind==='pixels'){out.push(step('Rebuild the picture','on the board'));out.push(go('Check the picture',S.top));}
