@@ -1229,3 +1229,4 @@ body.cfproj #s-ng[data-g="casefile"] .cfhead b{font-size:26px}
 @media (max-width:900px){.eemain{grid-template-columns:1fr}}
 [data-g=ecoeng] .eetr{grid-template-columns:74px 1fr;gap:4px}[data-g=ecoeng] .eeopt{padding:2px 6px;font-size:11px}
 [data-g=ecoeng] .eegrid2 .ngc{font-size:11px;padding:3px 6px;line-height:1.15}
+[data-g=ecoeng] .eetraits{gap:2px}[data-g=ecoeng] .eeopt{padding:1px 6px}
