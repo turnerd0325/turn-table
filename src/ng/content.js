@@ -327,6 +327,12 @@ LQ_BANK.life.push(
   ['In cellular respiration, sugar and oxygen become...','Carbon dioxide, water and energy','Light and water','Oxygen and sugar','Soil and nitrogen'],
   ['In a sealed jar, the total number of carbon atoms...','Stays the same','Goes up when plants grow','Goes down at night','Goes to zero over time']
 );
+/* ---- Ecosystem Engineer: Live Quiz ---- */
+LQ_BANK.life.push(
+ ['A pond has food for 40 frogs, water for 500 and hiding spots for 25. How many frogs can it support?','25','40','500','565'],
+ ['Why do many night-blooming flowers have white petals and a strong smell?','Moths that fly at night can find them','People like them in gardens','The flowers are cold at night','To scare away bees'],
+ ['Which design best protects biodiversity along an eroding stream?','Plant native shrubs and trees on the bank','Pour a concrete wall','Mow the grass to the water','Remove all plants so nothing blocks the water']
+);
 LQ_BANK.phys.push(
   ['A catapult launches a ball forward. What happens to the catapult?','It is pushed backward','It stays perfectly still','It is pushed forward','It gets heavier'],
   ['Two balls move at the same speed. Which has more kinetic energy?','The one with more mass','The one with less mass','They have the same','Neither has any'],
