@@ -1169,3 +1169,29 @@ body.cfproj #s-ng[data-g="casefile"] .cfhead b{font-size:26px}
   #s-ng .rpsteps,#s-ng .drsteps{display:none}
   #s-ng .ngside .osl small{display:none}
 }
+/* ---- Planet Steward ---- */
+.pzmain{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:10px;align-items:start}
+.pzright,.pzcol{display:flex;flex-direction:column;gap:8px}
+.pzboard{border-radius:16px;overflow:hidden;box-shadow:0 8px 22px rgba(8,16,44,.22);width:100%;max-width:calc((100vh - 250px)*1.81);margin:0 auto}
+.pzsvg{width:100%;height:auto;display:block}.pzsvg text{font-family:Fredoka,system-ui,sans-serif}
+.pzslot{cursor:pointer;outline:none}.pzslot:focus-visible circle,.pzslot:hover circle{stroke-width:4}
+.pzcard{background:#fff;border:2px solid #d5deee;border-radius:12px;padding:6px 8px}
+.pzcht{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.pzcht small{color:#5a6785;font-weight:700}
+.pznote{margin:3px 0 0;font-size:12px;line-height:1.35;color:#3a4660;font-weight:600}
+.pztab{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:3px}.pztab td{padding:3px 4px;border-top:1px solid #eef2fa}.pztab tr.on td{background:#e8efff}
+.pzwait{height:auto;min-height:56px}
+.pzgraph{width:100%;height:auto;display:block}
+.pzwhy{margin-top:4px;font-size:11.5px;color:#3a4660;font-weight:700}
+.pzbud{height:12px;border-radius:6px;background:#eef2fa;margin-top:4px;overflow:hidden}.pzbud em{display:block;height:100%;background:#2153d6;border-radius:6px}.pzbud em.over{background:#e5484d}
+.pzacts{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.pzact{font:inherit;text-align:left;border:2px solid #cdd8ec;background:#fff;border-radius:10px;padding:4px 7px;cursor:pointer;color:var(--ink);display:flex;flex-direction:column;gap:1px;line-height:1.2}
+.pzact b{font-size:12px;display:flex;justify-content:space-between;gap:4px}.pzact b span{color:#2153d6;white-space:nowrap}.pzact small{font-size:10.5px;color:#5a6785;font-weight:700}
+.pzact.on{border-color:var(--accent);background:#e8efff;box-shadow:inset 4px 0 0 var(--accent)}.pzact:disabled:not(.on){opacity:.5}
+.pzslots{display:flex;gap:4px;flex-wrap:wrap}.pzsb{font:inherit;font-size:12px;font-weight:800;border:2px dashed #2153d6;background:#fff;border-radius:999px;padding:3px 10px;cursor:pointer;color:#2153d6}.pzsb.on{border-style:solid;background:#ffe066;border-color:#a8820a;color:#24324e}.pzsb:disabled:not(.on){opacity:.45}
+.pzslide{display:flex;flex-direction:column;gap:2px;font-size:13px}.pzsl{display:flex;align-items:center;gap:8px}.pzsl output{font-weight:900;color:#c25a0a;min-width:76px}
+.pzrange{flex:1;accent-color:#e07a1a;height:26px}
+.pzgrid2{display:grid!important;grid-template-columns:1fr 1fr;gap:4px}.pzgrid2 .ngc{font-size:11.5px;padding:3px 7px;align-items:flex-start;text-align:left;line-height:1.15}
+[data-g=steward] .sfq .ngc{font-size:12.5px;padding:4px 9px}[data-g=steward] .sfq>b{font-size:13px}[data-g=steward] .sfq{display:flex;flex-direction:column;gap:3px}
+[data-g=steward] .ngch.col .ngc{padding:3px 8px;font-size:12px;line-height:1.15}
+.pzmsg{font-size:12.5px;line-height:1.3;display:flex;flex-direction:column;gap:3px}
+@media (max-width:900px){.pzmain{grid-template-columns:1fr}}
