@@ -1169,3 +1169,38 @@ body.cfproj #s-ng[data-g="casefile"] .cfhead b{font-size:26px}
   #s-ng .rpsteps,#s-ng .drsteps{display:none}
   #s-ng .ngside .osl small{display:none}
 }
+/* ---- Breeder's Choice ---- */
+.bxmain{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:10px;align-items:start}
+.bxright,.bxcol{display:flex;flex-direction:column;gap:8px}
+.bxboard{border-radius:16px;overflow:hidden;box-shadow:0 8px 22px rgba(8,16,44,.22);width:100%;max-width:calc((100vh - 250px)*1.81);margin:0 auto}
+.bxsvg{width:100%;height:auto;display:block}.bxsvg text{font-family:Fredoka,system-ui,sans-serif}
+.bxsvg [data-pick]{cursor:pointer;outline:none}.bxsvg [data-pick]:focus-visible rect{stroke:#ffe066;stroke-width:4}
+.bxbase.on rect{filter:drop-shadow(0 0 6px #ffe066)}
+.bxcard{background:#fff;border:2px solid #d5deee;border-radius:12px;padding:6px 8px}
+.bxcht{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.bxcht small{color:#5a6785;font-weight:700}
+.bxnote{margin:3px 0 0;font-size:12px;line-height:1.35;color:#3a4660;font-weight:600}
+.bxtab{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:3px}.bxtab th{font-size:10.5px;text-transform:uppercase;color:#5a6785;text-align:left;padding:2px 4px}.bxtab td{padding:3px 4px;border-top:1px solid #eef2fa}
+.bxbig{font-size:28px;font-weight:900;color:#116b3a;text-align:center;padding:2px}
+.bxbud{height:12px;border-radius:6px;background:#eef2fa;margin-top:4px;overflow:hidden}.bxbud em{display:block;height:100%;background:#2153d6;border-radius:6px}.bxbud em.over{background:#e5484d}
+.bxgraph{width:100%;height:auto;display:block}
+.bxcodes{display:flex;flex-wrap:wrap;gap:3px;margin-top:3px}.bxcode{font-size:11.5px;font-weight:700;background:#eef3fb;border-radius:6px;padding:2px 6px;border:1.5px solid transparent}
+.bxcode b{font-family:ui-monospace,Menlo,monospace;letter-spacing:.05em}.bxcode.key{border-color:#e0b020}.bxcode.chg{background:#fff4d6;border-color:#e07a1a}
+.bxtraits{display:flex;flex-direction:column;gap:3px}.bxtr{display:grid;grid-template-columns:76px 1fr;align-items:center;gap:4px}.bxtr>span{font-size:11.5px;font-weight:900;color:#3a4660}
+.bxopts{display:flex;flex-wrap:wrap;gap:3px}
+.bxopt{font:inherit;font-size:11.5px;font-weight:800;border:2px solid #cdd8ec;background:#fff;border-radius:999px;padding:2px 8px;cursor:pointer;color:var(--ink);display:inline-flex;align-items:center;gap:3px}
+.bxopt sup{font-size:9px;color:#2153d6;font-weight:900}.bxopt.on{border-color:var(--accent);background:#e8efff}
+.bxbases{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:13px;font-weight:800}
+.bxbase2{font:inherit;font-weight:900;font-size:16px;width:36px;height:34px;border-radius:8px;border:2.5px solid #24324e;background:var(--bc);color:#0f1d3a;cursor:pointer}.bxbase2.on{box-shadow:0 0 0 3px #ffe066}
+.bxmuts{display:flex;gap:5px;flex-wrap:wrap}.bxmuts .btn.on{background:#e8efff;border-color:var(--accent)}
+.bxpicks{display:grid;grid-template-columns:repeat(6,1fr);gap:3px}
+.bxpk{font:inherit;font-size:12.5px;font-weight:900;border:2px solid #cdd8ec;background:#fff;border-radius:8px;padding:3px 2px;cursor:pointer;color:var(--ink);display:flex;flex-direction:column;align-items:center;line-height:1.1}
+.bxpk small{font-size:8.5px;color:#2153d6;text-transform:uppercase}.bxpk.on{border-color:#e0a01a;background:#fff6c8}.bxpk:disabled:not(.on){opacity:.5}
+.bxsel.on rect{filter:drop-shadow(0 0 6px #e0a01a)}
+.bxslide{display:flex;flex-direction:column;gap:2px;font-size:13px}.bxsl{display:flex;align-items:center;gap:8px}.bxsl output{font-weight:900;color:#c25a0a;min-width:70px}
+.bxrange{flex:1;accent-color:#e07a1a;height:26px}
+.bxwarn{font-size:12px;font-weight:800;color:#b21f2a}
+.bxgrid2{display:grid!important;grid-template-columns:1fr 1fr;gap:4px}.bxgrid2 .ngc{font-size:11.5px;padding:3px 7px;align-items:flex-start;text-align:left;line-height:1.15}
+[data-g=breeder] .sfq .ngc{font-size:12.5px;padding:4px 9px}[data-g=breeder] .sfq>b{font-size:13px}[data-g=breeder] .sfq{display:flex;flex-direction:column;gap:3px}
+[data-g=breeder] .ngch.col .ngc{padding:3px 8px;font-size:12px}
+.bxmsg{font-size:12.5px;line-height:1.3;display:flex;flex-direction:column;gap:3px}
+@media (max-width:900px){.bxmain{grid-template-columns:1fr}.bxpicks{grid-template-columns:repeat(4,1fr)}}
