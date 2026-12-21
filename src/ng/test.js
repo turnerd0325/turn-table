@@ -316,7 +316,7 @@ function lzTestSvg(map,placed){
   const ls=L.laser,lcx=ls.x*S+S/2,lcy=ls.y*S+S/2,ang=Math.atan2(ls.dy,ls.dx)*180/Math.PI;
   s+=`<g transform="rotate(${ang} ${lcx} ${lcy})"><rect x="${lcx-26}" y="${lcy-19}" width="48" height="38" rx="9" fill="#2c3550" stroke="#5a6794" stroke-width="2"/><rect x="${lcx+8}" y="${lcy-10}" width="22" height="20" rx="5" fill="#1a2036" stroke="#5a6794" stroke-width="2"/><circle cx="${lcx+31}" cy="${lcy}" r="6" fill="#7a2638"/><circle cx="${lcx-12}" cy="${lcy}" r="5" fill="#37e0c1"/></g>`;
   L.targets.forEach((t,i)=>{const cx=t.x*S+S/2,cy=t.y*S+S/2,nm=String.fromCharCode(65+i);
-    s+=`<polygon points="${cx},${cy-22} ${cx+16},${cy} ${cx},${cy+22} ${cx-16},${cy}" fill="#4a587a" stroke="#8b9abf" stroke-width="2.4"/><text x="${cx}" y="${cy+5}" text-anchor="middle" font-size="15" font-weight="900" fill="#fff" font-family="system-ui">${nm}</text>`+gtMark(nm,cx,cy,29,cx,cy+45);});
+    s+=`<polygon points="${cx},${cy-22} ${cx+16},${cy} ${cx},${cy+22} ${cx-16},${cy}" fill="#4a587a" stroke="#8b9abf" stroke-width="2.4"/><text x="${cx}" y="${cy+5}" text-anchor="middle" font-size="15" font-weight="900" fill="#fff" font-family="system-ui">${nm}</text>`+gtMark(nm,cx,cy,29,cx,t.y>=H-1?cy-35:cy+45);});
   L.alarms.forEach(a=>{const cx=a.x*S+S/2,cy=a.y*S+S/2;s+=`<rect x="${cx-19}" y="${cy+8}" width="38" height="11" rx="4" fill="#3a4263"/><path d="M${cx-17} ${cy+9}a17 17 0 0 1 34 0z" fill="#7a2638" stroke="#a74a5d" stroke-width="2"/>`;});
   return s+'</svg>';
 }

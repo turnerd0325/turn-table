@@ -409,7 +409,7 @@ function csFinish(G){
 let CS_DRAG=null;
 function csDragInit(){
   if(CS_DRAG)CS_DRAG.destroy();
-  CS_DRAG=Art.drag({root:$('ngGrid'),items:'.cstile',targets:'.csdrop',
+  CS_DRAG=Art.drag({root:$('s-ng'),items:'.cstile',targets:'.csdrop',
     accept:(it)=>!!(G&&G.key==='cell'&&G.st&&!G.st.busy&&!G.done&&(G.st.hv[it.dataset.k]||0)<csMax(it.dataset.k)),
     label:it=>it.getAttribute('aria-label')||'part',
     onDrop:it=>csAdd(it.dataset.k)});

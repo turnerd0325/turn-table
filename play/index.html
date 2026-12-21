@@ -2581,8 +2581,8 @@ body.ingame .ngsvg.kfsvg,.ngsvg.kfsvg{display:block;width:100%;height:auto;max-h
 .kftile.hint{outline:3px dashed #ffd23f;outline-offset:1px}
 .kftile svg{flex:none;width:26px;height:26px}
 .kftn{display:grid;min-width:0;line-height:1.1}
-.kftn b{font-size:12px;letter-spacing:-.1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.kftn small{font-size:10px;color:#6b7a99;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kftn b{font-size:12px;letter-spacing:-.1px;overflow-wrap:break-word}
+.kftn small{font-size:10px;color:#6b7a99;overflow-wrap:break-word}
 .kfin{position:absolute;top:-6px;right:-6px;width:18px;height:18px;border-radius:50%;background:#2f6bff;color:#fff;font-size:11px;font-weight:900;display:grid;place-items:center;box-shadow:0 2px 4px rgba(0,0,0,.2)}
 .kftray.locked .kftile{opacity:.55}
 .kfbudget{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:8px;font-size:13.5px;background:#f2f6fc;border-radius:10px;padding:6px 10px}
@@ -14126,7 +14126,7 @@ function csFinish(G){
 let CS_DRAG=null;
 function csDragInit(){
   if(CS_DRAG)CS_DRAG.destroy();
-  CS_DRAG=Art.drag({root:$('ngGrid'),items:'.cstile',targets:'.csdrop',
+  CS_DRAG=Art.drag({root:$('s-ng'),items:'.cstile',targets:'.csdrop',
     accept:(it)=>!!(G&&G.key==='cell'&&G.st&&!G.st.busy&&!G.done&&(G.st.hv[it.dataset.k]||0)<csMax(it.dataset.k)),
     label:it=>it.getAttribute('aria-label')||'part',
     onDrop:it=>csAdd(it.dataset.k)});
@@ -14992,7 +14992,7 @@ function ppSquare(G,P,kn){
 let PP_DRAG=null,ppLastDrop=0;
 function ppDragInit(){
   if(PP_DRAG)PP_DRAG.destroy();
-  PP_DRAG=Art.drag({root:$('ngGrid'),items:'.pptok:not(.off):not(.unk)',targets:'.ppcell',
+  PP_DRAG=Art.drag({root:$('s-ng'),items:'.pptok:not(.off):not(.unk)',targets:'.ppcell',
     accept:(it,t)=>{if(!G||G.key!=='pup'||G.done)return false;const st=G.L.steps[G.st.step];return !!(st&&st.t==='square')&&G.st.sq[+t.dataset.r][+t.dataset.c].length<2;},
     label:it=>it.getAttribute('aria-label')||'allele',
     onDrop:(it,t)=>ppDrop(+t.dataset.r,+t.dataset.c,it.dataset.a)});
@@ -16960,7 +16960,7 @@ function pgPic(R){
 let PG_DRAG=null,pgLastDrop=0;
 const pgList=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
 function pgDragInit(){if(PG_DRAG)PG_DRAG.destroy();
-  PG_DRAG=Art.drag({root:$('ngGrid'),items:'.pgtile',targets:'.pgslot',
+  PG_DRAG=Art.drag({root:$('s-ng'),items:'.pgtile',targets:'.pgslot',
     accept:()=>!!(G&&G.key==='pangaea'&&G.L.type==='fit'&&!G.st.ok&&!G.done),label:it=>it.getAttribute('aria-label')||'continent',
     onDrop:(it,t)=>pgPlace(it.dataset.t,t.dataset.s)});}
 function pgPlace(tid,sid){const L=G.L,S=G.st;if(S.ok||G.done)return;pgLastDrop=Date.now();
@@ -17636,7 +17636,7 @@ function wdAir(G){const S=G.st,svg=S.el&&S.el.svg;if(!svg)return;const tick=svg.
 /* ---------------- drag and drop ---------------- */
 let WD_DRAG=null;
 function wdDragInit(){if(WD_DRAG)WD_DRAG.destroy();
-  WD_DRAG=Art.drag({root:$('ngGrid'),items:'.wdcard',targets:'.wdtgt',accept:wdAccept,label:it=>it.getAttribute('aria-label')||'card',onDrop:wdDrop});}
+  WD_DRAG=Art.drag({root:$('s-ng'),items:'.wdcard',targets:'.wdtgt',accept:wdAccept,label:it=>it.getAttribute('aria-label')||'card',onDrop:wdDrop});}
 function wdAccept(it,t){if(!G||G.key!=='weather'||!G.st||G.st.busy||G.done)return false;const S=G.st,ik=it.dataset.k,tk=t.dataset.k;
   if(tk==='slot')return ik==='icon'&&it.dataset.f===t.dataset.f&&S.ph==='cast';
   if(tk==='reg')return ik==='fac'&&!S.fac[t.dataset.id];
@@ -18339,7 +18339,7 @@ function kfInput(G){
 let KF_DRAG=null;
 function kfDragInit(){
   if(KF_DRAG)KF_DRAG.destroy();
-  KF_DRAG=Art.drag({root:$('ngGrid'),items:'.kftile',targets:'.kfslot',
+  KF_DRAG=Art.drag({root:$('s-ng'),items:'.kftile',targets:'.kfslot',
     accept:(it,t)=>!!(G&&G.key==='frozen'&&G.st&&!G.st.busy&&!G.done&&!(G.L.type==='invest'&&G.st.phase!=='B')&&it.dataset.cat===t.dataset.cat),
     label:it=>it.getAttribute('aria-label')||'material',
     onDrop:(it,t)=>kfPlace(it.dataset.cat,it.dataset.v)});
@@ -18891,10 +18891,10 @@ function wvGrid(kind,id){
 function wvRulers(kind){
   const X0=WV.X0,X1=WV.X1,RY=WV.RY,AX=WV.AX,dark=kind!=='rope';
   const fg=dark?'#dbe8ff':'#2a3b5c',bg=dark?'rgba(6,14,30,.72)':'rgba(255,255,255,.92)';
-  let t=`<rect x="${X0-8}" y="${RY-12}" width="${X1-X0+16}" height="42" rx="10" fill="${bg}"/>`;
+  let t=`<rect x="${X0-32}" y="${RY-12}" width="${X1-X0+40}" height="42" rx="10" fill="${bg}"/>`;
   for(let x=0;x<=40;x++)t+=`<line x1="${X0+x*WV.CM}" y1="${RY-8}" x2="${X0+x*WV.CM}" y2="${RY-8+(x%5?5:10)}" stroke="${fg}" stroke-width="${x%5?1:1.6}" opacity=".8"/>`;
   for(let x=0;x<=40;x+=5)t+=`<text x="${X0+x*WV.CM}" y="${RY+25}" text-anchor="middle" font-size="12" font-weight="800" fill="${fg}">${x}</text>`;
-  t+=`<text x="${X1+10}" y="${RY+25}" font-size="11" font-weight="800" fill="${fg}">cm</text>`;
+  t+=`<text x="${X0-14}" y="${RY+25}" text-anchor="end" font-size="11" font-weight="800" fill="${fg}">cm</text>`;
   t+=`<rect x="${AX-12}" y="${wvAY(5.5)}" width="24" height="${5.5*WV.AY+12}" rx="10" fill="${bg}"/>`;
   for(let a=0;a<=5;a++)t+=`<line x1="${AX-8}" y1="${wvAY(a)}" x2="${AX-1}" y2="${wvAY(a)}" stroke="${fg}" stroke-width="1.4"/><text x="${AX+8}" y="${wvAY(a)+4}" text-anchor="middle" font-size="10" font-weight="800" fill="${fg}">${a}</text>`;
   return t;
@@ -19923,7 +19923,7 @@ function wjBoardSvg(L){
   t+=`<path d="M206 306 C240 300 300 304 340 308 C420 312 470 306 492 300 L760 300 L760 400 L206 400Z" fill="#7cbf4e"/>
     <rect x="206" y="336" width="554" height="64" fill="#a87b4f"/><rect x="206" y="336" width="554" height="5" fill="#8a5f35"/>
     <path d="M300 352 H500 V394 H300Z" fill="url(#wjAq)" stroke="#4a6f8f" stroke-width="2" rx="6"/>
-    <text x="400" y="391" text-anchor="middle" font-size="10" font-weight="800" fill="#12283b" opacity=".8">AQUIFER (groundwater)</text>
+    <text x="400" y="349.5" text-anchor="middle" font-size="9.5" font-weight="800" fill="#fff8ec" opacity=".95">AQUIFER (groundwater)</text>
     <path d="M206 326 C230 322 260 330 300 326 L500 326 L760 326 L760 336 L206 336Z" fill="#6a4a2a" opacity=".55"/>
     <path d="M520 300 L590 190 L620 214 L700 120 L760 150 L760 300Z" fill="#9aa8b8" opacity=".55"/>
     <path d="M470 320 L560 250 L610 205 L662 108 L700 160 L760 196 L760 326 L470 326Z" fill="url(#wjMtn)"/>
@@ -27026,7 +27026,7 @@ function lzTestSvg(map,placed){
   const ls=L.laser,lcx=ls.x*S+S/2,lcy=ls.y*S+S/2,ang=Math.atan2(ls.dy,ls.dx)*180/Math.PI;
   s+=`<g transform="rotate(${ang} ${lcx} ${lcy})"><rect x="${lcx-26}" y="${lcy-19}" width="48" height="38" rx="9" fill="#2c3550" stroke="#5a6794" stroke-width="2"/><rect x="${lcx+8}" y="${lcy-10}" width="22" height="20" rx="5" fill="#1a2036" stroke="#5a6794" stroke-width="2"/><circle cx="${lcx+31}" cy="${lcy}" r="6" fill="#7a2638"/><circle cx="${lcx-12}" cy="${lcy}" r="5" fill="#37e0c1"/></g>`;
   L.targets.forEach((t,i)=>{const cx=t.x*S+S/2,cy=t.y*S+S/2,nm=String.fromCharCode(65+i);
-    s+=`<polygon points="${cx},${cy-22} ${cx+16},${cy} ${cx},${cy+22} ${cx-16},${cy}" fill="#4a587a" stroke="#8b9abf" stroke-width="2.4"/><text x="${cx}" y="${cy+5}" text-anchor="middle" font-size="15" font-weight="900" fill="#fff" font-family="system-ui">${nm}</text>`+gtMark(nm,cx,cy,29,cx,cy+45);});
+    s+=`<polygon points="${cx},${cy-22} ${cx+16},${cy} ${cx},${cy+22} ${cx-16},${cy}" fill="#4a587a" stroke="#8b9abf" stroke-width="2.4"/><text x="${cx}" y="${cy+5}" text-anchor="middle" font-size="15" font-weight="900" fill="#fff" font-family="system-ui">${nm}</text>`+gtMark(nm,cx,cy,29,cx,t.y>=H-1?cy-35:cy+45);});
   L.alarms.forEach(a=>{const cx=a.x*S+S/2,cy=a.y*S+S/2;s+=`<rect x="${cx-19}" y="${cy+8}" width="38" height="11" rx="4" fill="#3a4263"/><path d="M${cx-17} ${cy+9}a17 17 0 0 1 34 0z" fill="#7a2638" stroke="#a74a5d" stroke-width="2"/>`;});
   return s+'</svg>';
 }

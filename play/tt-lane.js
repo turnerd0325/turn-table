@@ -92,7 +92,16 @@
     }
     if(info)info.style.height=ih+'px';
     if(s.id==='s-sep')zoomBelt(s,m);
+    if(body)fitBody(body);
     if(body)body.classList.toggle('tt-more',body.scrollHeight>body.clientHeight+4);
+  }
+  /* on short screens the lane's contents shrink a little (down to 80%) so every control,
+     the green button included, shows without scrolling inside the lane */
+  function fitBody(body){
+    var z=parseFloat(body.style.getPropertyValue('--lz'))||1;
+    var over=function(){return body.scrollHeight>body.clientHeight+1;};
+    if(z<1&&!over()){body.style.removeProperty('--lz');if(!over())return;z=1;}
+    var n=0;while(over()&&z>.8&&n++<12){z=Math.max(.8,Math.round((z-.03)*100)/100);body.style.setProperty('--lz',z);}
   }
   /* Separation Station: the belt grows to fill the picture area (whole numbers of steps, so it
      doesn't twitch), and goes back to its own size when the lane is off */

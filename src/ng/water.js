@@ -194,7 +194,7 @@ function wjBoardSvg(L){
   t+=`<path d="M206 306 C240 300 300 304 340 308 C420 312 470 306 492 300 L760 300 L760 400 L206 400Z" fill="#7cbf4e"/>
     <rect x="206" y="336" width="554" height="64" fill="#a87b4f"/><rect x="206" y="336" width="554" height="5" fill="#8a5f35"/>
     <path d="M300 352 H500 V394 H300Z" fill="url(#wjAq)" stroke="#4a6f8f" stroke-width="2" rx="6"/>
-    <text x="400" y="391" text-anchor="middle" font-size="10" font-weight="800" fill="#12283b" opacity=".8">AQUIFER (groundwater)</text>
+    <text x="400" y="349.5" text-anchor="middle" font-size="9.5" font-weight="800" fill="#fff8ec" opacity=".95">AQUIFER (groundwater)</text>
     <path d="M206 326 C230 322 260 330 300 326 L500 326 L760 326 L760 336 L206 336Z" fill="#6a4a2a" opacity=".55"/>
     <path d="M520 300 L590 190 L620 214 L700 120 L760 150 L760 300Z" fill="#9aa8b8" opacity=".55"/>
     <path d="M470 320 L560 250 L610 205 L662 108 L700 160 L760 196 L760 326 L470 326Z" fill="url(#wjMtn)"/>
