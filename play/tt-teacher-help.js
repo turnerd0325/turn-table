@@ -18,6 +18,14 @@
   /* ------------------------------------------------------------------ content */
   var CHANGELOG = [
     {
+      id: '2026-12-21c', date: '2026-12-21', title: 'Bigger game screens',
+      improvements: [
+        ['The game fills the screen', 'In every game, the game picture now takes up most of the screen on Chromebooks and computers. Directions, controls and info cards sit in a panel on the right side of the game.'],
+        ['Fold the controls away', 'A round button on the edge of that panel tucks it into a small Controls tab, so students can see the whole game. Tap the tab to bring the controls back.'],
+        ['Bigger boards in the chemistry games', 'The belt in Separation Station, the lab bench in Evidence Lab and the periodic tables in Speed Find, Element Trivia and Explore the Table now grow to fill the screen.']
+      ]
+    },
+    {
       id: '2026-12-21b', date: '2026-12-21', title: 'Game sounds and a new win screen',
       improvements: [
         ['Game sounds', 'Every game now plays short, quiet sounds when students pick up and place pieces, get an answer right or wrong, and earn stars. Sounds are off during Pre-Tests and Post-Tests. Students can mute them with the speaker button at the top of the screen, and the choice is remembered on that Chromebook.'],
