@@ -53,11 +53,11 @@ Object.assign(ART.P,{
 });
 const PT_ICON={speed:'clock',trivia:'question',explore:'ptable',lab:'flask',atom:'atom',balance:'scale',diner:'plate',sep:'funnel',evidence:'lens',
   laser:'laser',blackout:'bolt',coaster:'coaster',courier:'rocket',frozen:'snow',fields:'magnet',waves:'wave',
-  cell:'cell',ripple:'web',pup:'paw',drift:'beetle',moon:'moon',strata:'layers',pangaea:'globe',weather:'rain',casefile:'case',water:'drop',rocks:'rock',sunfac:'leaf',siege:'catapult',gravity:'orbit'};
+  cell:'cell',ripple:'web',pup:'paw',drift:'beetle',moon:'moon',strata:'layers',pangaea:'globe',weather:'rain',casefile:'case',water:'drop',rocks:'rock',sunfac:'leaf',siege:'catapult',gravity:'orbit',ppen:'particles',codeblue:'pulse',ecoeng:'sprout',breeder:'dna',steward:'globe',hazard:'warning',bones:'bone',prospect:'pickaxe',matlab:'flask',signal:'antenna',crash:'crash'};
 const PT_ORDER=['speed','trivia','explore','lab','atom','balance','diner','sep','evidence',
-  'laser','blackout','coaster','courier','frozen','fields','waves','cell','ripple','pup','drift','moon','strata','pangaea','weather','casefile','water','rocks','sunfac','siege','gravity'];
+  'laser','blackout','coaster','courier','frozen','fields','waves','cell','ripple','pup','drift','moon','strata','pangaea','weather','casefile','water','rocks','sunfac','siege','gravity','ppen','codeblue','ecoeng','breeder','steward','hazard','bones','prospect','matlab','signal','crash'];
 /* four vertical subject chunks side by side: [subject, columns wide, start column] */
-const PT_CHUNKS=[['chem',3,1],['phys',3,5],['life',2,9],['earth',2,12]];
+const PT_CHUNKS=[['chem',3,1],['phys',3,5],['life',3,9],['earth',3,13]];
 const PT_PREV_COL='15/18';
 const ptList=()=>{const all=Object.values(SUBJ_GAMES).flat();return [...PT_ORDER.filter(k=>all.includes(k)),...all.filter(k=>!PT_ORDER.includes(k))];};
 let ptCur=null;
@@ -87,13 +87,13 @@ function ptBuild(P,meta){
     cells.push(h('div',{class:'ptlab s-'+id,style:`grid-row:1;grid-column:${c0}/${c0+w};--c1:${S.c1};--c2:${S.c2}`},h('i',null,S.sym),h('span',null,h('b',null,S.name),h('small',null,ks.length+' games'))));
     ks.forEach((k,j)=>cells.push(tile(k,list.indexOf(k),2+Math.floor(j/w),c0+j%w)));});
   const gap=Math.max(rowsOf.life||0,rowsOf.earth||0)+2,lastRow=Math.max(gap,...Object.values(rowsOf).map(n=>n+1))+0;
-  prev.style.gridArea=`1/15/${lastRow+1}/18`;
+  prev.style.gridArea=`1/17/${lastRow+1}/20`;
   const util=(cls,pos,title,sub,fn)=>h('button',{type:'button',class:'ptutil '+cls,style:`grid-row:${gap};grid-column:${pos}`,onclick:fn},h('b',null,title),sub?h('span',null,sub):null);
   const grid=h('div',{class:'ptgrid',role:'group','aria-label':'All games, grouped by subject'},
     ...cells,prev,
     util('u-join','9/12','Join a Class Game','Have a code?',openLiveJoin),
-    util('u-prof','12/13','My Profile',null,()=>{renderStats();show('s-stats');}),
-    util('u-fb','13/14','Feedback',null,()=>{renderFeedback();show('s-feedback');}));
+    util('u-prof','13/14','My Profile',null,()=>{renderStats();show('s-stats');}),
+    util('u-fb','14/15','Feedback',null,()=>{renderFeedback();show('s-feedback');}));
   fill(ptCur);
   let tipsOpen=false;try{tipsOpen=localStorage.getItem('tt_key_open')==='1';}catch(e){}
   const short=(ic,txt)=>h('span',{class:'kshort'},ic,txt);

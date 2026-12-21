@@ -6,7 +6,7 @@
 - Student login (nickname, 4-digit PIN and a class code from the teacher; no email or real name): https://turntable.thesciencehooklab.com/play/
 
 ## What teachers get
-- 30 games across life science, physics, chemistry and Earth and space, each tagged to NGSS / NY (NYSSLS) middle school standards
+- 41 games across life science, physics, chemistry and Earth and space, each tagged to NGSS / NY (NYSSLS) middle school standards
 - Class codes, per-class switches for each game, and a dashboard of every student's scores
 - Pre-Test and Post-Test mode with a growth report per student and class
 - Live Quiz: 4-choice trivia on the projector that students answer on their Chromebooks. 1,530 built-in questions across 17 middle school NGSS topics (physical, life, Earth & space, engineering and science practices); teachers combine any topics and choose Standard (grades 7-8), More basic (grade 6) or Modified (grade 3-4 reading level, simple language, 3 answer choices, for students on a highly modified curriculum). Teachers can preview the set, swap any question or deal a new set before starting, and built-in questions explain why the correct answer is correct, with a common misconception box where one applies

@@ -18,6 +18,48 @@
   /* ------------------------------------------------------------------ content */
   var CHANGELOG = [
     {
+      id: '2026-12-21', date: '2026-12-21', title: 'Eleven new games and a fairer Science Check',
+      games: [
+        { name: 'Particle Pen', where: 'Chemistry menu', alignment: 'MS-PS1-4 (particle motion, temperature and state when thermal energy is added or removed) and MS-PS1-6 (devices that release or absorb thermal energy).',
+          purpose: 'Students control the energy in a chamber of particles. They melt ice, boil water and lift a piston, then fill orders for hand warmers and cold packs. The particles move the way the science says they should.',
+          how: ['Students predict the graph or the result first.', 'They add or remove energy, or choose the chemicals for a pack.', 'They press Run and watch the particles. A miss explains what went wrong.'] },
+        { name: 'Code Blue', where: 'Life Science menu', alignment: 'MS-LS1-3 (body systems working together) and MS-LS1-8 (sense receptors, nerves and the brain).',
+          purpose: 'Patients arrive with symptoms. Students predict which body system starts the problem, run tests on a body scan and build the cause chain. Later levels send signals from the senses through nerves to the brain for reflexes and memory.',
+          how: ['Students predict the system that starts the problem.', 'They choose tests and build the chain of systems.', 'Fewer tests and no mistakes earn more stars.'] },
+        { name: 'Ecosystem Engineer', where: 'Life Science menu', alignment: 'MS-LS2-1 (resources and populations), MS-LS1-4 (animal behavior and plant structures in reproduction) and MS-LS2-5 (designs that protect biodiversity).',
+          purpose: 'Students read habitat data to predict where a population stops growing, design flowers and fruit for the animals that spread pollen and seeds, and restore a riverbank, a farm and a lake on a budget.',
+          how: ['Students predict first.', 'They choose the data, the traits or the design.', 'They run it and check every goal. Misses explain the misconception.'] },
+        { name: 'Breeder’s Choice', where: 'Life Science menu', alignment: 'MS-LS1-5 (genes and environment), MS-LS3-1 (mutations and proteins) and MS-LS4-5 (selective breeding and genetic engineering).',
+          purpose: 'Students grow beans, pumpkins and hydrangeas to see what genes decide and what the environment decides, change real DNA letters to see what a mutation does, and breed corn and guide dogs over generations.',
+          how: ['Students predict the result.', 'They set the conditions, change the DNA or choose the parents.', 'They grow or breed and compare with their prediction.'] },
+        { name: 'Planet Steward', where: 'Earth & Space menu', alignment: 'MS-ESS3-3 (monitoring and reducing human impact), MS-ESS3-4 (population and resource use) and MS-ESS3-5 (rising global temperatures).',
+          purpose: 'Students run a town’s environment office. They place sensors to find a river polluter and fix it on a budget, see how population and use per person fill a landfill, and read 140 years of climate data to plan a path to 2100.',
+          how: ['Students predict first.', 'They place sensors or choose actions within a budget.', 'They run it and see whether every goal is met.'] },
+        { name: 'Hazard HQ', where: 'Earth & Space menu', alignment: 'MS-ESS3-2 (using data to forecast natural hazards and reduce their effects).',
+          purpose: 'Students use 50 years of floods, hurricanes and earthquakes to forecast where and when the next one will hit, place tsunami and earthquake sensors to buy minutes of warning, read a volcano’s signals and defend a town on a budget.',
+          how: ['Students read the data and predict.', 'They choose spots, sensors or a plan.', 'They run it, and misses explain what the data showed.'] },
+        { name: 'Bone Detective', where: 'Life Science menu', alignment: 'MS-LS4-2 (similarities in anatomy and common ancestry) and MS-LS4-3 (comparing embryos).',
+          purpose: 'Students find the same bones hiding in wings, flippers and legs, put walking-whale fossils in order, predict where to dig for a fish with wrists, line up embryos and build the case for the whale’s closest living relative.',
+          how: ['Students predict first.', 'They tap bones, order fossils or match embryos.', 'They check the evidence, and misses explain the mistake.'] },
+        { name: 'Prospector', where: 'Earth & Space menu', alignment: 'MS-ESS3-1 (how geologic processes make mineral, energy and groundwater resources uneven).',
+          purpose: 'Students run a survey company. They use how each resource formed to predict where it is: copper near old magma, oil under rock domes, water in sand and gravel and gold where rivers slow. Then they budget an aquifer and a copper mine so they last.',
+          how: ['Students predict where the resource formed.', 'They choose drill spots or a plan.', 'They drill or run the years and see if they were right.'] },
+        { name: 'Material Lab', where: 'Chemistry menu', alignment: 'MS-PS1-3 (synthetic materials come from natural resources and affect society).',
+          purpose: 'Students trace a plastic bottle back to oil and aspirin back to willow bark, test whether a reaction made a new substance, cook a corn-starch bioplastic and choose the right material for a water bottle, a jacket and a firefighter’s suit.',
+          how: ['Students predict first.', 'They order the steps, run tests or set the recipe.', 'They choose a material using the test results.'] },
+        { name: 'Signal Station', where: 'Physics menu', alignment: 'MS-PS4-3 (digital signals are a more reliable way to send information than analog signals).',
+          purpose: 'Students rebuild a picture from bits, encode a word in binary, sample a sound wave, race analog and digital signals through noisy towers, place a repeater, catch a flipped bit and plan the link that brings a photo home from Mars.',
+          how: ['Students predict first.', 'They set the bits, the cut-off or the plan.', 'They send it, and misses name the misconception.'] },
+        { name: 'Crash Lab', where: 'Physics menu', alignment: 'MS-PS2-1 (Newton’s third law and designing for two colliding objects).',
+          purpose: 'Students measure the equal and opposite forces when a truck meets a car, choose cart masses for bounces and sticks, save a falling egg, size a crumple zone and design a bumper, a phone case and a five-star car.',
+          how: ['Students predict first.', 'They choose masses, pads or safety parts.', 'They run the crash and see the forces. Misses explain what went wrong.'] }
+      ],
+      improvements: [
+        ['The new games are open for your classes', 'All eleven new games are switched on for your classes. To hide one, turn it off in your class’s game list on your dashboard. Every new game has nine levels in three packs, a Pre-Test and Post-Test, and works with Teacher Twist.'],
+        ['Science Check asks only what students have played', 'Science Check questions about a later level now wait until the student has finished that level. General review questions can still come up any time.']
+      ]
+    },
+    {
       id: '2026-12-17', date: '2026-12-17', title: 'Live Quiz: explanations, question swapping and 510 new questions',
       improvements: [
         ['Why the answer is correct', 'Every built-in question now comes with an explanation. It pops up on the projector after the answer is revealed, and students see it on their own screens in live and assigned quizzes.'],
