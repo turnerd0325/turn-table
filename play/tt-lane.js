@@ -71,14 +71,20 @@
     var l=s.querySelector(':scope>.tt-lane');if(!l)return;
     var body=l.querySelector('.tt-lane-body'),info=l.querySelector('.tt-lane-info');
     var dock=s.querySelector('.stg>.stg-dock'),ih=0;
+    s.style.removeProperty('--lz');
     if(dock&&!s.classList.contains('tt-lane-off')){
-      /* the controls come first; the info cards get the room that is left, or fold to one line */
-      var laneH=window.innerHeight-top-10,need=body.scrollHeight+2,room=laneH-need-8;
-      /* measure the cards at full size (a folded dock hides all but its title) */
+      /* the controls come first; the info cards show whole under them, or fold to one title line
+         with Show (never half a card). On short screens everything shrinks a little first (to 80%). */
+      var laneH=window.innerHeight-top-10;
       var wasMini=dock.classList.contains('tt-mini');if(wasMini)dock.classList.remove('tt-mini');
-      var nat=dock.scrollHeight;if(wasMini)dock.classList.add('tt-mini');
-      /* the cards show in full or fold to one title line with Show: never half a card */
-      var mini=room<nat+2;
+      if(info)info.style.height='0px';
+      var need=body.scrollHeight+2,nat=dock.scrollHeight,z=1,tot=need+nat+16;
+      if(tot>laneH&&tot*.8<=laneH){z=Math.max(.8,Math.floor(laneH/tot*100)/100);s.style.setProperty('--lz',z);
+        need=body.scrollHeight+2;nat=dock.scrollHeight;
+        while(need+nat+16>laneH&&z>.8){z=Math.max(.8,Math.round((z-.02)*100)/100);s.style.setProperty('--lz',z);need=body.scrollHeight+2;nat=dock.scrollHeight;}}
+      var room=laneH-need-8,mini=room<nat+2;
+      if(mini&&z<1){s.style.removeProperty('--lz');need=body.scrollHeight+2;room=laneH-need-8;}
+      if(wasMini&&mini)dock.classList.add('tt-mini');
       dock.classList.toggle('tt-mini',mini);
       if(!mini){dock.classList.remove('tt-open');dock.style.setProperty('--dock-max',Math.max(60,room)+'px');}
       if(!dock.__ttMini){dock.__ttMini=1;
@@ -88,20 +94,18 @@
       var msg=dock.querySelector('.ppmsg');
       if(mini&&msg&&dock.__ttMsg!==msg){dock.classList.add('tt-open');setTimeout(function(){try{msg.scrollIntoView({block:'nearest'});}catch(e){}},30);}
       dock.__ttMsg=msg;
-      ih=(mini?46:Math.ceil(Math.min(nat+2,parseFloat(dock.style.getPropertyValue('--dock-max'))||nat)))+8;
+      ih=(mini?50:Math.ceil(Math.min(nat+2,room)))+8;
     }
     if(info)info.style.height=ih+'px';
     if(s.id==='s-sep')zoomBelt(s,m);
-    if(body)fitBody(body);
+    if(body&&!(parseFloat(s.style.getPropertyValue('--lz'))<1))fitBody(s,body);
     if(body)body.classList.toggle('tt-more',body.scrollHeight>body.clientHeight+4);
   }
   /* on short screens the lane's contents shrink a little (down to 80%) so every control,
      the green button included, shows without scrolling inside the lane */
-  function fitBody(body){
-    var z=parseFloat(body.style.getPropertyValue('--lz'))||1;
-    var over=function(){return body.scrollHeight>body.clientHeight+1;};
-    if(z<1&&!over()){body.style.removeProperty('--lz');if(!over())return;z=1;}
-    var n=0;while(over()&&z>.8&&n++<12){z=Math.max(.8,Math.round((z-.03)*100)/100);body.style.setProperty('--lz',z);}
+  function fitBody(s,body){
+    var z=1,over=function(){return body.scrollHeight>body.clientHeight+1;};
+    var n=0;while(over()&&z>.8&&n++<12){z=Math.max(.8,Math.round((z-.03)*100)/100);s.style.setProperty('--lz',z);}
   }
   /* Separation Station: the belt grows to fill the picture area (whole numbers of steps, so it
      doesn't twitch), and goes back to its own size when the lane is off */

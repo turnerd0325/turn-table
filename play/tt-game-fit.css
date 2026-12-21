@@ -181,5 +181,6 @@
   body.ingame #s-sep.tt-lane-on #sxTools .tool{padding:3px 8px}
 }
 @media (min-width:1100px) and (min-height:480px){
-  body.ingame .tt-lane-on .tt-lane-body>*{zoom:var(--lz,1)}
+  body.ingame .tt-lane-on .tt-lane-body>*,body.ingame #s-ng.tt-lane-on .stg>.stg-dock>*{zoom:var(--lz,1)}
+  body.ingame #s-ng.tt-lane-on .stg>.stg-dock.tt-mini.tt-open{z-index:40!important;background:#fff!important}
 }
