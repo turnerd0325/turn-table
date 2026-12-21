@@ -53,7 +53,18 @@
     rocks:['Match par on 3 rock orders.','Name one move powered by the Sun and one by Earth’s heat.','Draw the route your rock took through the rock cycle.'],
     sunfac:['Predict the oxygen graph correctly before you press Run.','Finish a level with no mistakes (3 stars).','Explain what happens to carbon when the lamp is off.'],
     siege:['Predict the landing spot before every shot.','Fire a pumpkin and an iron ball. Which flew farther, and why?','Explain why the catapult rolls back when it fires.'],
-    gravity:['Get the probe through the ring on your first launch.','Put a satellite into orbit. Write what speed worked.','Use the data table to name the planet farthest from the Sun.']
+    gravity:['Get the probe through the ring on your first launch.','Put a satellite into orbit. Write what speed worked.','Use the data table to name the planet farthest from the Sun.'],
+    crash:['Win the truck-and-car crash with no mistakes','Save the egg with the thinnest pad','Get a five-star crash rating on your first try'],
+    signal:['Rebuild the smiley picture from its bits with no mistakes','Set the receiver cut-off so all 8 bits decode right','Bring the photo home from Mars on your first try'],
+    matlab:['Put both supply chains in order with no mistakes','Prove the rope is a new substance','Choose the firefighter suit fabric right the first time'],
+    prospect:['Hit copper ore with all 3 drills','Find oil and water with no mistakes','Make the copper mine last 50 years'],
+    bones:['Find the same bones in all 4 limbs with no mistakes','Order the whale fossils right the first time','Build the whale case with 3 strong pieces of evidence'],
+    hazard:['Get a 3-star forecast on the flood map','Give the town 30+ minutes of tsunami warning','Protect the hurricane coast and keep the habitat'],
+    steward:['Prove where pollution comes from with two sensors.','Make the landfill last 40 years.','Keep 2100 warming under 2 °C.'],
+    breeder:['Grow a plant where genes and the environment both count.','Make a silent mutation in the DNA.','Breed toward a goal with no trained parents.'],
+    ecoeng:['Find the resource that limits a population.','Design a flower for one pollinator on a tight energy budget.','Restore a habitat so it meets every goal.'],
+    codeblue:['Solve one case with the fewest tests.','Build a cause chain with no mistakes.','Draw the path a reflex message takes.'],
+    ppen:['Predict the temperature graph correctly before you press Run.','Explain why the thermometer stays at 0 °C while ice melts.','Fill one customer order for a warm or cold pack under budget.']
   };
   var IDEAS_ANY=['Finish 2 levels or rounds.','Beat your own best score.','Write down one thing you learned.'];
   var NOTE_IDEAS=['Work with a partner: one plays, one explains. Then switch.','Read every hint before you guess again.','Be ready to share one thing you learned at the end of class.','Try your best. Mistakes help you learn.'];

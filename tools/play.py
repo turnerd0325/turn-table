@@ -38,7 +38,7 @@ import argparse, functools, http.server, json, pathlib, sys, threading
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 NG_KEYS = ['cell', 'ripple', 'pup', 'drift', 'moon', 'strata', 'pangaea', 'weather',
-           'courier', 'frozen', 'fields', 'waves', 'casefile', 'water', 'rocks', 'sunfac', 'siege', 'gravity']
+           'courier', 'frozen', 'fields', 'waves', 'casefile', 'water', 'rocks', 'sunfac', 'siege', 'gravity', 'ppen', 'codeblue', 'ecoeng', 'breeder', 'steward', 'hazard', 'bones', 'prospect', 'matlab', 'signal', 'crash']
 
 # game key -> JS that opens it at level n (n is 1-based, as students see it)
 START = {
@@ -124,7 +124,7 @@ class Harness:
         threading.Thread(target=self.httpd.serve_forever, daemon=True).start()
         self.base = f'http://127.0.0.1:{self.httpd.server_address[1]}/play/'
         self.pw = sync_playwright().start()
-        self.browser = self.pw.chromium.launch(headless=self.headless, args=['--disable-gpu-sandbox'])
+        self.browser = self.pw.chromium.launch(headless=self.headless, args=['--disable-gpu-sandbox'], executable_path=__import__('os').environ.get('TT_CHROME') or None)
         return self
 
     def __exit__(self, *a):
