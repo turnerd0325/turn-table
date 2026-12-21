@@ -22,6 +22,10 @@
 - Island Drift (MS-LS4-4 · LS4-6): The environment changes. Predict which variation takes over, then watch the generations go by.
 - Case Files (SEP-7 · MS-LS · MS-PS · MS-ESS): Inspect a science mystery scene, dodge the red herrings, then argue your case with claim, evidence and reasoning.
 - Sun Factory (MS-LS1-6 · LS1-7): Set the plants, snails and lamp in a sealed jar. Predict the oxygen graph, then watch photosynthesis and respiration trade atoms.
+- Code Blue (MS-LS1-3 · LS1-8): Patients arrive with symptoms. Predict which body system starts the problem, run tests and build the cause chain, then send signals through the nerves.
+- Ecosystem Engineer (MS-LS2-1 · LS1-4 · LS2-5): Predict where a population stops growing, design flowers and fruit for pollinators and seed carriers, then restore habitats on a budget.
+- Breeder’s Choice (MS-LS1-5 · LS3-1 · LS4-5): See what genes and the environment decide, change DNA letters to see what a mutation does, then breed corn and guide dogs over generations.
+- Bone Detective (MS-LS4-2 · LS4-3): Find the same bones in wings, flippers and legs, order walking-whale fossils, compare embryos and build the case for common ancestry.
 
 ## Physics games
 - Laser Maze (MS-PS4-2): Bounce a laser off mirrors, through glass and around walls to light every crystal.
@@ -33,6 +37,8 @@
 - Wave Tuner (MS-PS4-1): Measure amplitude and wavelength on a grid, then use them to predict a wave’s energy and frequency.
 - Siege Lab (MS-PS2-1 · PS2-2 · PS3-1 · PS3-5): Store energy in a catapult, predict the shot, then fire. Mass, energy and Newton’s 3rd law decide the result.
 - Gravity & Scale (MS-PS2-4 · ESS1-2 · ESS1-3): Bend a space probe with planets, launch satellites into orbit and build the solar system to scale.
+- Signal Station (MS-PS4-3): Turn pictures and words into bits, race analog and digital signals through noise, catch a flipped bit and bring a photo home from Mars.
+- Crash Lab (MS-PS2-1): Crash trucks, carts and eggs to see Newton’s third law, then design crumple zones, bumpers, a phone case and a five-star car.
 
 ## Chemistry games
 - Speed Find (MS-PS1-1 · HS-PS1-1): Find elements by name, number, group or family. Beat your best average time!
@@ -44,6 +50,8 @@
 - Atom Diner (MS-PS1-5): Smash ingredients into atoms and rebuild them into dishes before customers lose patience!
 - Separation Station (MS-PS1-8): Build a factory line of magnets, sieves, filters, funnels and stills to split mixtures apart.
 - Evidence Lab (MS-PS1-2 · PS1-7): Run tests on mystery samples and name each one. Fewer tests earns a higher detective rank.
+- Particle Pen (MS-PS1-4 · PS1-6): Control the energy in a chamber of particles to melt, boil and lift a piston, then design hand warmers and cold packs.
+- Material Lab (MS-PS1-3): Trace plastics and medicines back to natural resources, test for new substances, cook a bioplastic and choose materials that help people.
 
 ## Earth and space games
 - Moonwatch (MS-ESS1-1): Use a model of the Sun, Earth and Moon to predict moon phases, make eclipses and explain the seasons.
@@ -52,3 +60,6 @@
 - Weather Desk (MS-ESS2-5 · ESS2-6): You are the forecaster. Read fronts, air masses, highs and lows, then predict tomorrow’s weather for each city.
 - Water’s Journey (MS-ESS2-4): Plan a water drop’s trip through the water cycle, then tag what powers every move: the Sun, gravity or cooling.
 - Earth Engine (MS-ESS2-1 · ESS2-2): Run the rock cycle: route a sample to fill rock orders, then tag what powers each step, the Sun or Earth’s heat.
+- Planet Steward (MS-ESS3-3 · ESS3-4 · ESS3-5): Find a river polluter with sensors, see how population and resource use fill a landfill, and read climate data to plan a path to 2100.
+- Hazard HQ (MS-ESS3-2): Use 50 years of hazard data to forecast floods, hurricanes and earthquakes, place warning sensors and defend a town on a budget.
+- Prospector (MS-ESS3-1): Use how resources formed to predict where copper, oil, groundwater and gold are, then manage an aquifer and a mine so they last.
