@@ -10395,10 +10395,10 @@ function evSide(){
       h('p',{class:'evempty'},'Drag a tool onto the beaker. The result writes itself here.'));
     nb.querySelectorAll('.evni').forEach((s,k)=>s.innerHTML=evIcon(shown[k],20));
     const cols=`minmax(84px,1.25fr) repeat(${cs.tests.length},minmax(0,1fr)) 64px`;
-    const head=h('div',{class:'evgrow evghead',style:'--cols:'+cols},h('span',null,'Substance'),...cs.tests.map(t=>{const sp=h('span',{class:shown.includes(t)?'on':'',title:EV_TESTS[t].n});sp.innerHTML=evIcon(t,20)+'<i>'+EV_SHORT[t]+'</i>';return sp;}),h('span',null,''));
+    const head=h('div',{class:'evgrow evghead',style:'--cols:'+cols+';--n:'+cs.tests.length},h('span',null,'Substance'),...cs.tests.map(t=>{const sp=h('span',{class:shown.includes(t)?'on':'',title:EV_TESTS[t].n});sp.innerHTML=evIcon(t,20)+'<i>'+EV_SHORT[t]+'</i>';return sp;}),h('span',null,''));
     const alive=evAlive(shown);
     const rows=cs.cands.map(c=>{const bad=EVS.wrong.includes(c),out=bad||alive.indexOf(c)<0,just=EVS.fresh&&(EVS.out[EVS.fresh]||[]).includes(c);
-      return h('div',{class:'evgrow'+(out?' out':'')+(just?' just':'')+(!out&&shown.length&&alive.length===1?' only':'')+(EVS.caseOK&&c===cs.secret?' win':''),style:'--cols:'+cols},
+      return h('div',{class:'evgrow'+(out?' out':'')+(just?' just':'')+(!out&&shown.length&&alive.length===1?' only':'')+(EVS.caseOK&&c===cs.secret?' win':''),style:'--cols:'+cols+';--n:'+cs.tests.length},
         h('b',null,EV_SUBS[c].n),...cs.tests.map(t=>{const dn=shown.includes(t);return h('span',{class:dn?(EV_SUBS[c][t]===sec[t]?'yes':'no'):''},EV_SUBS[c][t]);}),
         EVS.caseOK?h('span',null,c===cs.secret?'✓':''):h('button',{class:'btn sm evname',disabled:bad||EVS.busy,onclick:()=>evNamePowder(c)},bad?'No':'This one!'));});
     box.replaceChildren(nb,h('div',{class:'evclip'},h('div',{class:'evclipt'}),h('div',{class:'evnoteh'},I('lens'),' Field guide ',h('small',null,'Who matches your results?')),h('div',{class:'evguide'},head,...rows)));
