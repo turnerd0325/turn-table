@@ -4496,7 +4496,7 @@ button.pnwr .pnsw{width:34px;height:14px;border-radius:5px;box-shadow:inset 0 0 
 <div id="countdown" hidden><div id="cdNum"></div></div>
 
 <script src="tt-getting-started.js?v=3"></script>
-<script src="tt-teacher-help.js?v=8"></script>
+<script src="tt-teacher-help.js?v=9"></script>
 <script src="tt-game-fit.js?v=3"></script>
 <script src="tt-lane.js?v=6"></script>
 <script src="tt-quizbank.js?v=3"></script>
@@ -21626,7 +21626,7 @@ function pnThermo(T,x,y,lo,hi){
   return `<g class="pnthermo"><rect x="${x-11}" y="${y-8}" width="22" height="${H+34}" rx="11" fill="#f4f8ff" stroke="#9aaccc" stroke-width="2"/>
     <rect x="${x-4}" y="${y}" width="8" height="${H}" rx="4" fill="#dde6f4"/><rect x="${x-4}" y="${top}" width="8" height="${y+H-top+6}" rx="4" fill="${pnTcol(T)}"/>
     <circle cx="${x}" cy="${y+H+12}" r="9" fill="${pnTcol(T)}" stroke="#9aaccc" stroke-width="2"/>
-    <text x="${x}" y="${y-14}" text-anchor="middle" font-size="15" font-weight="900" fill="#fff" stroke="#0f1830" stroke-width="3" paint-order="stroke">${Math.round(T)}°C</text></g>`;
+    <text x="${x>300?x+11:x}" y="${y-14}" text-anchor="${x>300?'end':'middle'}" font-size="15" font-weight="900" fill="#fff" stroke="#0f1830" stroke-width="3" paint-order="stroke">${Math.round(T)}°C</text></g>`;
 }
 function pnHeater(mode,on,pow){
   const x0=PN.BX0-24,x1=PN.BX1+24,y=PN.BY1+10;

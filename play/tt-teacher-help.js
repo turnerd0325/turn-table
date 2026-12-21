@@ -18,6 +18,14 @@
   /* ------------------------------------------------------------------ content */
   var CHANGELOG = [
     {
+      id: '2026-12-21d', date: '2026-12-21', title: 'Nothing cut off on Chromebook screens',
+      improvements: [
+        ['Every word and picture fits', 'Labels, hint cards, info cards and buttons now show in full in every game, on Chromebook and computer screens. Long level stories have a Read button that opens the whole story.'],
+        ['Dragging parts works again', 'In Cell Shop, Keep It Frozen, Pangaea Rebuild and Weather Desk, students can drag or tap parts into place again on Chromebooks and computers.'],
+        ['Separation Station machines', 'The machines now sit above the belt, so the Run button is always in view.']
+      ]
+    },
+    {
       id: '2026-12-21c', date: '2026-12-21', title: 'Bigger game screens',
       improvements: [
         ['The game fills the screen', 'In every game, the game picture now takes up most of the screen on Chromebooks and computers. Directions, controls and info cards sit in a panel on the right side of the game.'],
