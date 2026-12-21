@@ -131,6 +131,7 @@ function ngStart(key,i){
 function ngRender(){
   if(!G)return;const d=ngD();
   d.render(G,$('ngMain'),$('ngSide'));
+  try{ngStage();}catch(e){}
   const m=d.hud?d.hud(G):{};
   $('ngBack').textContent=ngT()?'Leave test':'← Levels';
   if(ngT()){$('ngMetricL').textContent=NGT.kind==='pre'?'Pre-Test':'Post-Test';$('ngMetric').textContent=`${NGT.k+1} of ${NGT.lv.length}`;$('ngTarget').textContent='One try · no hints · score at the end';}
@@ -204,3 +205,70 @@ function ngChart(series,o){
   labs.forEach(l=>{t+=`<text x="${l.x}" y="${Math.max(T+11,l.y)}" text-anchor="end" font-size="12" font-weight="800" fill="${l.s.color}" stroke="#fff" stroke-width="3" paint-order="stroke">${ngEsc(l.s.name)}</text>`;});
   return ngSvg(W,H,t,'ngchart',o.label||'Graph');
 }
+
+/* ---------- Big stage: the game board fills the play area; the game's info column floats on top of it ----------
+   Used by every subject game that draws its play area as <x>main > [<x>left (board), <x>right (cards)].
+   The board grows to the full height left on the screen. The cards become a frosted panel in the board
+   corner that covers the fewest things the student can tap; a button folds it away and back. */
+const NGSTG={closed:{},corner:{}};
+function ngStage(){
+  const main=$('ngMain');if(!main||!G)return;
+  const m=main.firstElementChild;
+  if(!m||!/(^|\s)[a-z]{2}main(\s|$)/.test(m.className)||m.children.length<2||matchMedia('(max-width:900px)').matches){ngStageOff(m);return;}
+  const L=m.children[0],R=[...m.children].find(c=>/(^|\s)[a-z]{2}right(\s|$)/.test(c.className));
+  if(!L||!R){ngStageOff(m);return;}
+  m.classList.add('stg');L.classList.add('stg-board');R.classList.add('stg-dock');
+  const key=G.key+':'+G.i;
+  let tg=m.querySelector(':scope>.stg-tog');
+  if(!tg){tg=h('button',{type:'button',class:'stg-tog'});tg.onclick=e=>{e.stopPropagation();NGSTG.closed[G.key]=!NGSTG.closed[G.key];ngStageState(m,tg);try{Snd.play('tap');}catch(x){}};m.append(tg);}
+  ngStageState(m,tg);
+  if(window.ResizeObserver&&!R.__stgRO){R.__stgRO=new ResizeObserver(()=>ngStageTog(m));R.__stgRO.observe(R);}
+  /* if the board ever ends up taller than the screen (slow first layout, fonts, a test bar), size it again */
+  if(window.ResizeObserver&&!L.__stgRO){L.__stgRO=new ResizeObserver(()=>{if(!m.classList.contains('stg'))return;const q=L.getBoundingClientRect();if(q.bottom>innerHeight-6&&q.height>200)ngStageSize(m,L);});L.__stgRO.observe(L);}
+  if(!m.__stgPD){m.__stgPD=1;m.addEventListener('pointerdown',e=>{
+      if(!G||NGSTG.closed[G.key]||e.target.closest('.stg-dock,.stg-tog'))return;
+      if(+m.dataset.room>=280)return;   /* the panel sits beside the board: nothing is covered */
+      NGSTG.closed[G.key]=true;const t=m.querySelector(':scope>.stg-tog');if(t)ngStageState(m,t);},true);}
+  if(window.MutationObserver&&!R.__stgMO){R.__stgMO=new MutationObserver(()=>{
+      const k=[...R.querySelectorAll('[class*=msg]')].map(x=>x.textContent).join('|');
+      if(k&&k!==R.__stgMsg&&G&&NGSTG.closed[G.key]){NGSTG.closed[G.key]=false;const t=m.querySelector(':scope>.stg-tog');if(t)ngStageState(m,t);}
+      R.__stgMsg=k;});R.__stgMO.observe(R,{childList:true,subtree:true});}
+  clearTimeout(NGSTG.t);NGSTG.t=setTimeout(()=>{if(m.isConnected&&m.classList.contains('stg')){ngStageSize(m,L);const c=NGSTG.corner[key];if(c!=null){L.style.marginLeft=L.style.marginRight='';if(+m.dataset.room>0){if(c%2)L.style.marginRight='0';else L.style.marginLeft='0';}ngStageTog(m);}}},320);
+  requestAnimationFrame(()=>{ngStageSize(m,L);if(NGSTG.corner[key]==null)NGSTG.corner[key]=ngStageCorner(m,L,R);const c=NGSTG.corner[key];if(+m.dataset.room>0){if(c%2)L.style.marginRight='0';else L.style.marginLeft='0';}ngStagePlace(m,c);});
+}
+function ngStageOff(m){if(!m)return;m.classList.remove('stg','stg-closed','c0','c1','c2','c3');const t=m.querySelector(':scope>.stg-tog');if(t)t.remove();
+  [...m.children].forEach(c=>{c.classList.remove('stg-board','stg-dock');c.style.maxWidth='';});}
+function ngStageState(m,tg){const c=!!NGSTG.closed[G.key];m.classList.toggle('stg-closed',c);
+  tg.replaceChildren(I(c?'eye':'x'),h('span',null,c?'Show info':'Hide'));tg.setAttribute('aria-expanded',c?'false':'true');
+  tg.title=c?'Show the info panel':'Hide the info panel so you can see the whole board';ngStageTog(m);}
+/* the board as big as the screen allows: full width, or full height (pushed to one side) when it is tall */
+function ngStageSize(m,L){
+  L.style.maxWidth='';L.style.marginLeft=L.style.marginRight='';m.style.minHeight='';
+  const r=L.getBoundingClientRect();if(r.width<50||r.height<50)return;
+  const ar=r.width/r.height,avail=Math.max(200,innerHeight-r.top-12),want=Math.floor(avail*ar);
+  m.style.minHeight=avail+'px';
+  if(want<r.width){L.style.maxWidth=want+'px';m.dataset.room=Math.round(r.width-want);}else m.dataset.room=0;
+}
+/* corner 0 top-right, 1 top-left, 2 bottom-right, 3 bottom-left: the one over the fewest tappable things.
+   A tall board leaves room beside it: then the panel goes there and covers nothing. */
+function ngStageCorner(m,L,R){
+  const S=m.getBoundingClientRect(),w=Math.min(340,Math.max(240,S.width*.31)),hh=Math.min(S.height-20,Math.max(90,R.getBoundingClientRect().height||200));
+  if(+m.dataset.room>=w+16)return 0;
+  const box=e=>{const q=e.getBoundingClientRect();return q.width>2&&q.height>2&&q.width<S.width*.8?q:null;};
+  /* things to tap count fully; words and pictures on the board count too, a bit less */
+  const hits=[...[...L.querySelectorAll('[tabindex],[role=button],button,input,.hzz,[class*=zone],[class*=spot],[class*=slot],[class*=pin]')].map(e=>[box(e),1]),
+    ...[...L.querySelectorAll('text,image,img,foreignObject')].map(e=>[box(e),.6])].filter(x=>x[0]);
+  const rect=c=>({l:c%2?S.left+10:S.right-10-w,t:c<2?S.top+10:S.bottom-10-hh,w,h:hh});
+  let best=0,bv=1e18;
+  [0,1,2,3].forEach(c=>{const z=rect(c);let v=0;hits.forEach(([q,k])=>{const x=Math.max(0,Math.min(z.l+z.w,q.right)-Math.max(z.l,q.left)),y=Math.max(0,Math.min(z.t+z.h,q.bottom)-Math.max(z.t,q.top));v+=x*y*k;});
+    if(v<bv-1){bv=v;best=c;}});
+  return best;
+}
+function ngStagePlace(m,c){m.classList.remove('c0','c1','c2','c3');m.classList.add('c'+c);ngStageTog(m);}
+/* the fold button sits on the panel's top edge, or in the board corner when the panel is folded away */
+function ngStageTog(m){const tg=m.querySelector(':scope>.stg-tog'),R=m.querySelector(':scope>.stg-dock');if(!tg||!R)return;
+  const c=+((m.className.match(/\bc([0-3])\b/)||[0,0])[1]),closed=m.classList.contains('stg-closed');
+  tg.style.top=tg.style.bottom='';
+  if(closed){if(c<2)tg.style.top='12px';else tg.style.bottom='12px';}
+  else tg.style.top=(R.offsetTop+7)+'px';}
+addEventListener('resize',()=>{try{const m=$('ngMain')&&$('ngMain').firstElementChild;if(m&&m.classList.contains('stg'))ngStageSize(m,m.querySelector('.stg-board'));else if(G&&!$('s-ng').hidden)ngStage();}catch(e){}});

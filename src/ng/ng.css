@@ -1561,3 +1561,40 @@ button.pnwr .pnsw{width:34px;height:14px;border-radius:5px;box-shadow:inset 0 0 
   #s-ng[data-g=cell] .cstrayl{margin:0}
 }
 #pp-defs{position:absolute;width:0;height:0;overflow:hidden}
+/* ---------- Big stage (ngStage in shell.js): board fills the play area, the info column floats on it ---------- */
+@media (min-width:901px){
+  #s-ng .stg{display:block!important;position:relative}
+  #s-ng .stg>.stg-board{width:100%;margin:0 auto}
+  #s-ng .stg>.stg-board>*,#s-ng .stg>.stg-board [class$=wrap],#s-ng .stg>.stg-board [class$=board],#s-ng .stg>.stg-board [class*="board "]{max-width:none!important;width:100%}
+  body.ingame #s-ng .stg>.stg-board .ngsvg:not(.ngchart){max-height:none}
+  #s-ng .stg>.stg-dock{position:absolute;z-index:4;width:clamp(240px,31%,340px);max-height:calc(100% - 20px);overflow:auto;
+    background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-radius:16px;padding:34px 8px 8px;
+    box-shadow:0 10px 30px rgba(8,16,44,.28),inset 0 0 0 1px rgba(255,255,255,.7);scrollbar-width:thin}
+  #s-ng .stg>.stg-dock>*{background-color:transparent}
+  #s-ng .stg>.stg-dock [class$=card]{background:rgba(255,255,255,.78)}
+  #s-ng .stg.c0>.stg-dock{top:10px;right:10px}
+  #s-ng .stg.c1>.stg-dock{top:10px;left:10px}
+  #s-ng .stg.c2>.stg-dock{bottom:10px;right:10px}
+  #s-ng .stg.c3>.stg-dock{bottom:10px;left:10px}
+  #s-ng .stg>.stg-tog{position:absolute;z-index:5;display:inline-flex;align-items:center;gap:5px;font:800 12.5px/1 Inter,system-ui,sans-serif;
+    color:#1b2a52;background:#fff;border:1.5px solid #d5deee;border-radius:999px;padding:5px 10px;cursor:pointer;box-shadow:0 2px 6px rgba(8,16,44,.15)}
+  #s-ng .stg>.stg-tog .ico{width:14px;height:14px}
+  #s-ng .stg>.stg-tog:hover{background:#eef4ff}
+  #s-ng .stg>.stg-tog:focus-visible{outline:3px solid #2153d6;outline-offset:2px}
+  #s-ng .stg.c0>.stg-tog,#s-ng .stg.c2>.stg-tog{right:18px}
+  #s-ng .stg.c1>.stg-tog,#s-ng .stg.c3>.stg-tog{left:18px}
+  #s-ng .stg.stg-closed>.stg-dock{display:none}
+  #s-ng .stg.stg-closed>.stg-tog{background:#1b2a52;color:#fff;border-color:#1b2a52;box-shadow:0 4px 12px rgba(8,16,44,.35)}
+}
+/* ---- Big stage for the games with their own layouts ---- */
+/* Pup Predictor: the family and the Punnett square get the room; the whelping box is narrower until pups are born */
+@media (min-width:901px) and (min-height:600px){
+  #s-ng[data-g=pup] .ppboard{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
+  #s-ng[data-g=pup] .ppfam{justify-content:center}
+  #s-ng[data-g=pup] .pppair,#s-ng[data-g=pup] .ppsqwrap{zoom:1.32}
+}
+@media (min-width:901px) and (min-height:760px){#s-ng[data-g=pup] .pppair,#s-ng[data-g=pup] .ppsqwrap{zoom:1.55}}
+/* Space Courier: the flight plan is the game; big cards across the full width */
+#s-ng[data-g=courier] .scplan{gap:8px}
+#s-ng[data-g=courier] .scslot{min-width:96px;padding:10px 12px;border-radius:14px;flex:1 1 96px;max-width:150px}
+#s-ng[data-g=courier] .scslot b{font-size:28px}#s-ng[data-g=courier] .scslot small{font-size:13px}#s-ng[data-g=courier] .scv{font-size:12.5px}
