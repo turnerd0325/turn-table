@@ -7,8 +7,11 @@
    Screens: the subject games (#s-ng) and the placement games (#s-laser, #s-blackout, #s-coaster). */
 (function(){
   'use strict';
-  var IDS=['s-ng','s-laser','s-blackout','s-coaster'];
-  var SIDE='.ngside,.oside,.caside',MAIN='.ngmain,.omain,.camain';
+  var IDS=['s-ng','s-laser','s-blackout','s-coaster','s-evidence','s-sep'];
+  var SIDE='.ngside,.oside,.caside',MAIN='.ngmain,.omain,.camain,.evgrid,#s-sep .factory-wrap';
+  /* what floats in the lane for the two games that are laid out their own way */
+  var OWN={'s-evidence':['.coach','.evbtns','#evSide'],
+    's-sep':['.clue','.spgoal','.coach','.kh:has(+#sxTools)','#sxTools','.sxrun','#sxHintBox','#sxMsg']};
   var mq=window.matchMedia('(min-width:1100px) and (min-height:480px)');
   var KEY='tt_lane_off';
   var off={};try{off=JSON.parse(sessionStorage.getItem(KEY)||'{}')||{};}catch(e){}
@@ -28,6 +31,7 @@
     return l;
   }
   function parts(s){
+    if(OWN[s.id])return OWN[s.id].map(function(q){try{return s.querySelector(q);}catch(e){return null;}}).filter(Boolean);
     var c=s.querySelector('.coach'),intro=s.id==='s-ng'?document.getElementById('ngIntro'):null,side=s.querySelector(SIDE);
     return [c,intro,side].filter(Boolean);
   }
@@ -37,7 +41,7 @@
     var want=mq.matches&&document.body.classList.contains('ingame')&&!s.hidden;
     var fold=s.querySelector(':scope>.tt-lane-fold');
     if(!want){
-      if(on(s)){parts(s).concat(homesOf(s)).forEach(putBack);s.classList.remove('tt-lane-on','tt-lane-off');}
+      if(on(s)){parts(s).concat(homesOf(s)).reverse().forEach(putBack);if(s.id==='s-sep')unzoom();s.classList.remove('tt-lane-on','tt-lane-off');}
       return;
     }
     var l=laneOf(s),body=l.querySelector('.tt-lane-body');fold=s.querySelector(':scope>.tt-lane-fold');
@@ -59,7 +63,8 @@
      bottom of the lane; a spacer of the same height keeps the controls above them. */
   function place(s){
     var m=s.querySelector(MAIN);if(!m)return;
-    var top=Math.max(0,Math.round(m.getBoundingClientRect().top));
+    var tm=s.id==='s-sep'?(s.querySelector(':scope>.card')||m):m;
+    var top=Math.max(0,Math.round(tm.getBoundingClientRect().top));
     s.style.setProperty('--lane-top',top+'px');
     var l=s.querySelector(':scope>.tt-lane');if(!l)return;
     var body=l.querySelector('.tt-lane-body'),info=l.querySelector('.tt-lane-info');
@@ -76,8 +81,21 @@
       ih=(mini?46:Math.ceil(Math.min(nat+2,parseFloat(dock.style.getPropertyValue('--dock-max'))||nat)))+8;
     }
     if(info)info.style.height=ih+'px';
+    if(s.id==='s-sep')zoomBelt(s,m);
     if(body)body.classList.toggle('tt-more',body.scrollHeight>body.clientHeight+4);
   }
+  /* Separation Station: the belt grows to fill the picture area (whole numbers of steps, so it
+     doesn't twitch), and goes back to its own size when the lane is off */
+  function zoomBelt(s,wrap){
+    var f=document.getElementById('sxFactory');if(!f)return;
+    if(!f.__ttz){f.__ttz=1;new MutationObserver(function(){if(on(s))setTimeout(function(){zoomBelt(s,wrap);},30);}).observe(f,{childList:true});}
+    var z=parseFloat(f.style.zoom)||1,r=f.getBoundingClientRect(),w=r.width/z,h=r.height/z;
+    if(!w||!h)return;
+    var wr=wrap.getBoundingClientRect(),availW=wrap.clientWidth-24,availH=window.innerHeight-wr.top-24;
+    var nz=Math.max(1,Math.min(availW/w,availH/h,2.2));nz=Math.floor(nz*20)/20;
+    if(Math.abs(nz-z)>.01)f.style.zoom=nz;
+  }
+  function unzoom(){var f=document.getElementById('sxFactory');if(f)f.style.zoom='';}
   var queued=false;
   function all(){queued=false;IDS.forEach(function(id){apply(document.getElementById(id));});}
   function later(){if(queued)return;queued=true;requestAnimationFrame(all);}
@@ -94,4 +112,40 @@
   });
   all();
   window.TTLane={refresh:later};
+})();
+
+/* Turn-Table: the periodic table games (Speed Hunt, Element Trivia, Explore the Table).
+   The periodic table is the game picture, so on computer and Chromebook screens each
+   square grows until the table fills the room under the bar, instead of a fixed share
+   of the screen height. */
+(function(){
+  'use strict';
+  var IDS=['s-speed','s-trivia','s-explore'];
+  var mq=window.matchMedia('(min-width:1100px) and (min-height:480px)');
+  function fit(s){
+    if(!s||s.hidden)return;
+    var w=s.querySelector('.table-wrap');if(!w)return;
+    if(!mq.matches){w.style.removeProperty('--cs');return;}
+    var play=w.closest('.play')||w.parentNode;
+    var top=w.getBoundingClientRect().top;
+    var below=0,el=play.nextElementSibling;
+    while(el){var r=el.getBoundingClientRect();if(r.height&&getComputedStyle(el).position!=='fixed')below+=r.height+8;el=el.nextElementSibling;}
+    var availH=window.innerHeight-top-below-14,availW=w.clientWidth-8;
+    var rows=w.querySelectorAll('.ptable .el[data-n]').length>90?9.7:7.4;
+    var cs=Math.floor(Math.min((availW-38)/18.45,(availH-22)/rows,86));
+    if(cs>20&&w.style.getPropertyValue('--cs')!==cs+'px')w.style.setProperty('--cs',cs+'px');
+    /* anything the sums missed (a message line, the page padding): shrink until nothing scrolls */
+    var over=document.documentElement.scrollHeight-window.innerHeight;
+    if(over>0&&cs>20){cs=Math.max(20,cs-Math.ceil(over/rows)-1);w.style.setProperty('--cs',cs+'px');}
+  }
+  var q=false;
+  function all(){q=false;IDS.forEach(function(id){fit(document.getElementById(id));});}
+  function later(){if(q)return;q=true;setTimeout(all,40);}
+  addEventListener('resize',later);
+  if(mq.addEventListener)mq.addEventListener('change',later);
+  IDS.forEach(function(id){var s=document.getElementById(id);if(!s)return;
+    new MutationObserver(later).observe(s,{attributes:true,attributeFilter:['hidden']});
+    if(window.ResizeObserver){var ro=new ResizeObserver(later);s.querySelectorAll(':scope>.hud,#spLast,#spLegend,#exLegend').forEach(function(e){ro.observe(e);});}
+    s.querySelectorAll('#spTable,#trTable,#exTable,#spLegend,#exLegend,#spLast,.play>div:first-child').forEach(function(t){new MutationObserver(later).observe(t,{childList:true});});});
+  later();
 })();

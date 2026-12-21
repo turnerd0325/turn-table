@@ -40,7 +40,8 @@
     if(!mq.matches||!document.body.classList.contains('ingame')){clear(s);s.classList.remove('tt-tight');return;}
     /* directions sit above the controls while the controls still fit on the screen */
     var side=s.querySelector(SIDE);
-    if(side&&shown(side)){
+    if(s.classList.contains('tt-lane-on'))s.classList.remove('tt-tight');
+    else if(side&&shown(side)){
       var slack=window.innerHeight-(side.getBoundingClientRect().bottom+window.scrollY);
       if(!s.classList.contains('tt-tight')){if(slack<4)s.classList.add('tt-tight');}
       else if(slack>120)s.classList.remove('tt-tight');

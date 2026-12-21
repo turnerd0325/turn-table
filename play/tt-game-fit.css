@@ -74,6 +74,7 @@
 /* ---------- Game lane (tt-lane.js): the picture gets the play area; directions, controls and info
    cards float in one glass lane on the right that folds away ---------- */
 @media (min-width:1100px) and (min-height:480px){
+  body.ingame .tt-lane-on{--lane-w:clamp(300px,23vw,370px)}
   body.ingame :is(#s-ng,#s-laser,#s-blackout,#s-coaster).tt-lane-on{--lane-w:clamp(300px,23vw,370px);background:linear-gradient(180deg,#eef3fb 0,#e1e8f4 100%)}
   body.ingame :is(#s-ng,#s-laser,#s-blackout,#s-coaster).tt-lane-on:not([hidden])::before{display:none}
   body.ingame :is(#s-ng,#s-laser,#s-blackout,#s-coaster).tt-lane-on :is(.ngmain,.omain,.camain){grid-column:1 / -1!important;grid-row:2 / -1!important;margin-right:calc(var(--lane-w) + 14px)}
@@ -85,6 +86,9 @@
     box-shadow:0 12px 32px rgba(8,16,44,.22),inset 0 0 0 1px rgba(255,255,255,.75);display:flex;flex-direction:column;gap:8px}
   body.ingame .tt-lane-on .tt-lane-info{flex:none}
   body.ingame .tt-lane-on .tt-lane .coach{margin:0!important;grid-column:auto!important;grid-row:auto!important}
+  body.ingame .tt-lane-on .tt-lane .coach{flex-wrap:wrap!important;align-items:flex-start!important;margin:0!important}
+  body.ingame .tt-lane-on .tt-lane .coach .gd-txt{flex:1 1 100%!important}
+  body.ingame .tt-lane-on .tt-lane .coach .ci{display:none!important}
   body.ingame .tt-lane-on .tt-lane #ngIntro{margin:0!important}
   body.ingame .tt-lane-on .tt-lane :is(.ngside,.oside,.caside){padding:0!important;background:transparent;grid-column:auto!important;grid-row:auto!important}
   /* the fold tab sits on the lane's left edge; folded, it waits at the right edge of the screen */
@@ -109,4 +113,23 @@
   body.ingame #s-ng.tt-lane-on .stg>.stg-tog{display:none}
   body.ingame #s-ng.tt-lane-on.tt-lane-off .stg>.stg-dock{display:none}
   body.ingame #s-ng.tt-lane-on .stg>.stg-board{margin-left:auto!important;margin-right:auto!important}
+  /* Evidence Lab: the lab bench is the picture */
+  body.ingame #s-evidence.tt-lane-on{--lane-w:clamp(360px,30vw,440px)}
+  body.ingame #s-evidence.tt-lane-on:not([hidden])::before{display:none}
+  body.ingame #s-evidence.tt-lane-on .evgrid{grid-column:1 / -1!important;grid-row:2 / -1!important;display:block!important;margin-right:calc(var(--lane-w) + 14px)}
+  body.ingame #s-evidence.tt-lane-on.tt-lane-off .evgrid{margin-right:46px}
+  body.ingame #s-evidence.tt-lane-on .evbenchwrap{max-width:calc(var(--tt-fit,420px) * 1.8);margin:0 auto}
+  body.ingame #s-evidence.tt-lane-on .tt-lane .evbtns{margin:0!important;justify-content:flex-start;flex-wrap:wrap}
+  body.ingame #s-evidence.tt-lane-on .tt-lane .evside{margin:0;max-height:none}
+  /* Separation Station: the belt is the picture; the steps float in the lane */
+  body.ingame #s-sep.tt-lane-on > .card{margin-right:calc(var(--lane-w) + 14px);min-height:calc(100vh - var(--lane-top,110px) - 10px);display:flex;flex-direction:column}
+  body.ingame #s-sep.tt-lane-on.tt-lane-off > .card{margin-right:46px}
+  body.ingame #s-sep.tt-lane-on > .card > .factory-wrap{flex:1 1 auto;display:flex;align-items:center;justify-content:center;min-height:0}
+  body.ingame #s-sep.tt-lane-on .tt-lane :is(.clue,.spgoal,.coach,.kh,.sxrun){margin:0!important}
+  body.ingame #s-sep.tt-lane-on .tt-lane #sxTools{display:grid;grid-template-columns:1fr;gap:6px;margin:0}
+  body.ingame #s-sep.tt-lane-on .tt-lane .sxrun{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  body.ingame #s-sep.tt-lane-on .tt-lane .sxrun .kh{flex:1 1 100%}
+  body.ingame #s-sep.tt-lane-on .tt-lane .sxrun #sxRun{flex:1 1 100%}
+  body.ingame #s-sep.tt-lane-on #sxResult:not([hidden]){position:fixed;z-index:30;left:50%;top:50%;transform:translate(-50%,-50%);width:min(620px,calc(100vw - var(--lane-w) - 60px));max-height:calc(100vh - 40px);overflow:auto;
+    margin-left:calc(var(--lane-w) / -2);box-shadow:0 24px 60px rgba(8,16,44,.45)}
 }
