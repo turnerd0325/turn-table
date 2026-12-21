@@ -226,7 +226,7 @@ function ngStage(){
   /* if the board ever ends up taller than the screen (slow first layout, fonts, a test bar), size it again */
   if(window.ResizeObserver&&!L.__stgRO){L.__stgRO=new ResizeObserver(()=>{if(!m.classList.contains('stg'))return;const q=L.getBoundingClientRect();if(q.bottom>innerHeight-6&&q.height>200)ngStageSize(m,L);});L.__stgRO.observe(L);}
   if(!m.__stgPD){m.__stgPD=1;m.addEventListener('pointerdown',e=>{
-      if(!G||NGSTG.closed[G.key]||e.target.closest('.stg-dock,.stg-tog'))return;
+      if(!G||NGSTG.closed[G.key]||e.target.closest('.stg-dock,.stg-tog')||$('s-ng').classList.contains('tt-lane-on'))return;
       if(+m.dataset.room>=280)return;   /* the panel sits beside the board: nothing is covered */
       NGSTG.closed[G.key]=true;const t=m.querySelector(':scope>.stg-tog');if(t)ngStageState(m,t);},true);}
   if(window.MutationObserver&&!R.__stgMO){R.__stgMO=new MutationObserver(()=>{

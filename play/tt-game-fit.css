@@ -70,3 +70,43 @@
   body.ingame #s-ng[data-g=pup] .ppboard{min-height:calc(100vh - var(--tt-head,40px) - 72px)}
   body.ingame #s-ng[data-g=pup] .ppfam{justify-content:center}
 }
+
+/* ---------- Game lane (tt-lane.js): the picture gets the play area; directions, controls and info
+   cards float in one glass lane on the right that folds away ---------- */
+@media (min-width:1100px) and (min-height:480px){
+  body.ingame :is(#s-ng,#s-laser,#s-blackout,#s-coaster).tt-lane-on{--lane-w:clamp(300px,23vw,370px);background:linear-gradient(180deg,#eef3fb 0,#e1e8f4 100%)}
+  body.ingame :is(#s-ng,#s-laser,#s-blackout,#s-coaster).tt-lane-on:not([hidden])::before{display:none}
+  body.ingame :is(#s-ng,#s-laser,#s-blackout,#s-coaster).tt-lane-on :is(.ngmain,.omain,.camain){grid-column:1 / -1!important;grid-row:2 / -1!important;margin-right:calc(var(--lane-w) + 14px)}
+  body.ingame :is(#s-ng,#s-laser,#s-blackout,#s-coaster).tt-lane-on.tt-lane-off :is(.ngmain,.omain,.camain){margin-right:46px}
+  body.ingame .tt-lane-on > .tt-lane{position:fixed;top:var(--lane-top,110px);right:12px;bottom:10px;width:var(--lane-w);display:flex;flex-direction:column;gap:8px;z-index:20;pointer-events:none}
+  body.ingame .tt-lane-on.tt-lane-off > .tt-lane{display:none}
+  body.ingame .tt-lane-on .tt-lane-body{pointer-events:auto;flex:0 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;
+    background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:18px;padding:8px;
+    box-shadow:0 12px 32px rgba(8,16,44,.22),inset 0 0 0 1px rgba(255,255,255,.75);display:flex;flex-direction:column;gap:8px}
+  body.ingame .tt-lane-on .tt-lane-info{flex:none}
+  body.ingame .tt-lane-on .tt-lane .coach{margin:0!important;grid-column:auto!important;grid-row:auto!important}
+  body.ingame .tt-lane-on .tt-lane #ngIntro{margin:0!important}
+  body.ingame .tt-lane-on .tt-lane :is(.ngside,.oside,.caside){padding:0!important;background:transparent;grid-column:auto!important;grid-row:auto!important}
+  /* the fold tab sits on the lane's left edge; folded, it waits at the right edge of the screen */
+  body.ingame .tt-lane-on > .tt-lane-fold{position:fixed;z-index:21;top:calc(var(--lane-top,110px) + 12px);right:calc(var(--lane-w) + 12px);transform:translateX(50%);
+    width:30px;height:30px;border-radius:50%;border:2px solid #d5deee;background:#fff;color:#1b2a52;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;
+    font:800 12px/1 Inter,system-ui,sans-serif;box-shadow:0 4px 12px rgba(8,16,44,.2);padding:0}
+  body.ingame .tt-lane-on > .tt-lane-fold:hover{background:#eef4ff}
+  body.ingame .tt-lane-on > .tt-lane-fold:focus-visible{outline:3px solid #2153d6;outline-offset:2px}
+  body.ingame .tt-lane-on > .tt-lane-fold b{display:none}
+  body.ingame .tt-lane-on.tt-lane-off > .tt-lane-fold{right:12px;transform:none;width:auto;height:auto;border-radius:12px 0 0 12px;padding:12px 8px;writing-mode:vertical-rl;
+    background:#1b2a52;color:#fff;border-color:#1b2a52;box-shadow:0 6px 18px rgba(8,16,44,.35)}
+  body.ingame .tt-lane-on.tt-lane-off > .tt-lane-fold span{transform:rotate(90deg)}
+  body.ingame .tt-lane-on.tt-lane-off > .tt-lane-fold b{display:inline;font-size:13px;letter-spacing:.04em}
+  /* subject games: the game's info cards join the bottom of the lane */
+  body.ingame #s-ng.tt-lane-on .stg>.stg-dock{position:fixed!important;right:12px!important;left:auto!important;top:auto!important;bottom:10px!important;width:var(--lane-w)!important;
+    max-height:var(--dock-max,min(46vh,340px))!important;z-index:21;padding:8px!important;border-radius:18px}
+  body.ingame #s-ng.tt-lane-on .stg>.stg-dock.tt-mini{max-height:46px!important;overflow:hidden!important;cursor:pointer;padding:6px 8px!important}
+  body.ingame #s-ng.tt-lane-on .stg>.stg-dock.tt-mini::after{content:"Show \25B4";position:absolute;right:10px;top:8px;font:800 12px/1 Inter,system-ui,sans-serif;color:#fff;background:#2153d6;border-radius:999px;padding:6px 10px;box-shadow:0 2px 6px rgba(33,83,214,.35)}
+  body.ingame #s-ng.tt-lane-on .stg>.stg-dock.tt-mini.tt-open{max-height:min(62vh,420px)!important;overflow:auto!important;cursor:auto;box-shadow:0 18px 48px rgba(8,16,44,.4);z-index:25}
+  body.ingame #s-ng.tt-lane-on .stg>.stg-dock.tt-mini.tt-open::after{content:none}
+  body.ingame .tt-lane-on .tt-lane-body.tt-more{box-shadow:0 12px 32px rgba(8,16,44,.22),inset 0 -18px 14px -14px rgba(27,42,82,.35)}
+  body.ingame #s-ng.tt-lane-on .stg>.stg-tog{display:none}
+  body.ingame #s-ng.tt-lane-on.tt-lane-off .stg>.stg-dock{display:none}
+  body.ingame #s-ng.tt-lane-on .stg>.stg-board{margin-left:auto!important;margin-right:auto!important}
+}
