@@ -1,6 +1,6 @@
 # Turn-Table
 
-> Over 40 standards-aligned science study and learning games for middle school (grades 6 to 8). Most review games ask a couple of science questions, then reward students with game time that has nothing to do with science. In Turn-Table, the game is the science: every move in every game is a science decision. Teachers in 34 states have tried Turn-Table, and students in 8 states have already played it in class. Built by a 7th grade science teacher in New York. A Science Hook Lab product.
+> Over 40 standards-aligned science study and learning games for middle school (grades 6 to 8). Most review games ask a couple of science questions, then reward students with game time that has nothing to do with science. In Turn-Table, the game is the science: every move in every game is a science decision. Teachers in 34 states have tried Turn-Table. Built by a 7th grade science teacher in New York. A Science Hook Lab product.
 
 - Teacher site and pricing: https://turntable.thesciencehooklab.com/
 - Student login (nickname, 4-digit PIN and a class code from the teacher; no email or real name): https://turntable.thesciencehooklab.com/play/
