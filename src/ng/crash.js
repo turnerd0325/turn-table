@@ -83,16 +83,12 @@ const crBg=`<defs><linearGradient id="crbg" x1="0" y1="0" x2="0" y2="1"><stop of
   <linearGradient id="crshine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
   <linearGradient id="crflr" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".25" stop-color="#fff" stop-opacity=".07"/><stop offset=".5" stop-color="#fff" stop-opacity=".13"/><stop offset=".75" stop-color="#fff" stop-opacity=".07"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
   <radialGradient id="crpool" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#fff4d6" stop-opacity=".22"/><stop offset="1" stop-color="#fff4d6" stop-opacity="0"/></radialGradient>
+  <linearGradient id="crfade" gradientUnits="userSpaceOnUse" x1="0" y1="300" x2="0" y2="372"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><clipPath id="crrc"><rect y="301" width="760" height="44"/></clipPath>
   <radialGradient id="crvig" cx=".5" cy=".45" r=".8"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".38"/></radialGradient>
   <filter id="crglow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
-  <rect width="${CR_W}" height="${CR_H}" fill="url(#crbg)"/>${RK.tex([0,0,CR_W,301],'concrete',.55)}
-  <g stroke="#11161e" stroke-opacity=".55" stroke-width="2">${[...Array(8)].map((_,i)=>`<path d="M${95+i*95} 40V300"/>`).join('')}<path d="M0 170H760"/></g>
-  <g stroke="#fff" stroke-opacity=".05" stroke-width="2">${[...Array(8)].map((_,i)=>`<path d="M${97+i*95} 40V300"/>`).join('')}<path d="M0 172H760"/></g>
-  ${[...Array(18)].map((_,i)=>`<circle cx="${47+(i%9)*95}" cy="${i<9?70:220}" r="2.4" fill="#141922" opacity=".7"/>`).join('')}
-  <rect width="${CR_W}" height="40" fill="#151a22"/><rect y="38" width="${CR_W}" height="3" fill="#0c1016"/>
-  ${[...Array(9)].map((_,i)=>`<ellipse cx="${48+i*84}" cy="40" rx="80" ry="150" fill="url(#crpool)"/><rect x="${20+i*84}" y="22" width="56" height="9" rx="4.5" fill="#fff8e2"/><rect x="${20+i*84}" y="22" width="56" height="9" rx="4.5" fill="#fff" opacity=".6" filter="url(#crglow)"/>`).join('')}
-  ${RK.tex([0,301,CR_W,119],'concrete',.8)}<rect y="301" width="${CR_W}" height="119" fill="url(#crflr)"/><rect y="301" width="${CR_W}" height="4" fill="#20242b"/>
-  <rect y="350" width="${CR_W}" height="5" fill="#d9b23a" opacity=".55"/><g fill="#d9dee4" opacity=".22">${[...Array(16)].map((_,i)=>`<rect x="${i*50+20}" y="384" width="26" height="3" rx="1.5"/>`).join('')}</g>`;
+  <rect width="${CR_W}" height="${CR_H}" fill="url(#crbg)"/><image href="art/crash-hall.webp" width="${CR_W}" height="${CR_H}" preserveAspectRatio="none"/>`;
+/* a mirror image of a vehicle on the polished floor (y = where its wheels touch the floor) */
+const crRefl=(m,y)=>`<g clip-path="url(#crrc)" opacity=".22" pointer-events="none"><g transform="translate(0 ${2*y}) scale(1 -1)">${m}</g></g>`;
 const crVig=`<rect width="${CR_W}" height="${CR_H}" fill="url(#crvig)" pointer-events="none"/>`;
 const crArrow=(x1,y,len,col,lab,up)=>{const x2=x1+len,d=Math.sign(len)||1;return `<g filter="url(#crglow)"><path d="M${x1} ${y}H${x2-d*14}" stroke="${col}" stroke-width="8" stroke-linecap="round"/><path d="M${x2} ${y}l${-d*18} -12v24z" fill="${col}"/></g>${lab?crTxt((x1+x2)/2,y+(up?-14:30),lab,15,col,'middle'):''}`;};
 const crStar=(x,y,r)=>`<path d="${[...Array(16)].map((_,i)=>{const a=i*Math.PI/8,rr=i%2?r*.45:r;return (i?'L':'M')+(x+Math.cos(a)*rr).toFixed(1)+' '+(y+Math.sin(a)*rr).toFixed(1);}).join('')}Z" fill="#ffd23f" stroke="#ff7a1a" stroke-width="3"/>`;
@@ -110,7 +106,7 @@ const crN=n=>Math.round(n).toLocaleString('en-US');
 function crArt(G){const S=G.st,L=G.L,T=S.t||0,R=!!S.res&&T>=1;let t=crBg;
   if(L.kind==='force'){const tc=.45,pre=Math.min(1,T/tc),post=Math.max(0,(T-tc)/(1-tc)),hit=S.res&&T>=tc;
     const tx=110+150*pre+(hit?40*post:0),cx=650-150*pre+(hit?80*post:0);
-    t+=`<rect x="0" y="300" width="${CR_W}" height="12" fill="#5a606e"/>`+crTruck(tx,300,'#2f7ae0',.9)+crCar(cx+70,300,'#e5484d',true,.9);
+    {const veh=crTruck(tx,300,'#2f7ae0',.9)+crCar(cx+70,300,'#e5484d',true,.9);t+=crRefl(veh,316)+veh;}
     if(hit&&T<tc+.25)t+=crStar(cx+5,250,34);
     const yA=166;t+=crArrow(cx-6,yA,150,'#ffb84a','truck pushes car: 6,000 N',true);
     if(S.fv)t+=crArrow(cx-14,yA+70,-Math.round(150*S.fv/6000),R?(S.fv===L.push?'#3fc07c':'#e5484d'):'#7ad0ff',`car pushes truck: ${crN(S.fv)} N`);
@@ -175,8 +171,8 @@ function crPad(id,x,y,th){const slab=(yy,hh)=>`<rect x="${x-70}" y="${yy}" width
 function crShell(xr,xc,y0,yb,col){const dk=RK.shade(col,-.45),g=`M${xr} ${yb-14}V${y0+14}Q${xr} ${y0} ${xr+16} ${y0}H${xc}V${yb}H${xr+14}Q${xr} ${yb} ${xr} ${yb-14}Z`,
   rf=`M${xr+22} ${y0+1}C${xr+40} ${y0-30} ${xr+66} ${y0-50} ${xr+96} ${y0-51}H${xc-58}C${xc-34} ${y0-50} ${xc-16} ${y0-24} ${xc+4} ${y0+1}Z`,
   gl=`M${xr+36} ${y0-3}C${xr+52} ${y0-28} ${xr+72} ${y0-43} ${xr+98} ${y0-44}H${xc-60}C${xc-40} ${y0-43} ${xc-24} ${y0-22} ${xc-10} ${y0-3}Z`,mid=(xr+xc)/2+8;
-  return `<path d="${rf}" fill="${col}"/><path d="${rf}" fill="url(#rk-lit)"/><path d="${gl}" fill="url(#rk-glass)"/><path d="M${mid} ${y0-44}V${y0-3}" stroke="${dk}" stroke-width="5"/><path d="M${xr+60} ${y0-12}L${xr+94} ${y0-40}H${xr+110}L${xr+74} ${y0-10}Z" fill="#fff" opacity=".22"/>
-<path d="${g}" fill="${col}"/><path d="${g}" fill="url(#rk-lit)"/>${RK.tex(g,'grain',.4)}<path d="M${xr+2} ${y0+22}H${xc}" stroke="#fff" stroke-opacity=".4" stroke-width="1.6"/><path d="M${xr} ${yb-20}H${xc}" stroke="${dk}" stroke-width="8" opacity=".5"/>
+  return `<path d="${rf}" fill="${col}"/><path d="${rf}" fill="url(#rk-paint)"/><path d="M${xr+70} ${y0-47}h40M${xr+130} ${y0-49}h30" stroke="#fff" stroke-width="2" opacity=".55"/><path d="${gl}" fill="url(#rk-glass)"/><path d="M${mid} ${y0-44}V${y0-3}" stroke="${dk}" stroke-width="5"/><path d="M${xr+60} ${y0-12}L${xr+94} ${y0-40}H${xr+110}L${xr+74} ${y0-10}Z" fill="#fff" opacity=".22"/>
+<path d="${g}" fill="${col}"/><path d="${g}" fill="url(#rk-paint)"/>${RK.tex(g,'grain',.4)}<path d="M${xr+2} ${y0+22}H${xc}" stroke="#fff" stroke-opacity=".4" stroke-width="1.6"/><path d="M${xr} ${yb-20}H${xc}" stroke="${dk}" stroke-width="8" opacity=".5"/>
 <path d="M${mid} ${y0+2}V${yb-22}M${xr+40} ${y0+2}V${yb-22}" stroke="${dk}" stroke-width="1.2" opacity=".8"/><rect x="${mid+12}" y="${y0+12}" width="12" height="3" rx="1.5" fill="${dk}"/><rect x="${xr-2}" y="${y0+16}" width="7" height="16" rx="2" fill="url(#rk-tail)"/>`;}
 function crBumper(id,x,y){const g=c=>`<g transform="translate(${x} ${y})">${RK.shadow(4,22,52,6,.7)}${c}</g>`;
   if(id==='steel')return g(`<rect x="-46" y="-12" width="92" height="24" rx="4" fill="url(#rk-chrome)"/><rect x="-46" y="-12" width="92" height="24" rx="4" fill="url(#rk-litH)" opacity=".6"/><circle cx="-34" cy="0" r="3" fill="#5a626c"/><circle cx="34" cy="0" r="3" fill="#5a626c"/>`);
