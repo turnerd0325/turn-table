@@ -34,6 +34,7 @@ const mwUid=()=>'mw'+(++MW_U).toString(36);
 /* a real-looking Moon: limb-darkened disk, seas (maria), craters and a soft day/night line */
 const MW_MARIA=[[-.36,-.3,.3,.22,20],[.04,-.44,.22,.15,-10],[.26,-.06,.19,.27,15],[-.12,.14,.28,.2,0],[.4,.34,.13,.11,0],[-.47,.27,.11,.17,30],[-.02,.42,.12,.08,0]];
 const MW_CRAT=[[.12,.64,.08],[-.56,-.6,.06],[.62,-.38,.06],[-.2,-.72,.045],[.68,.12,.05]];
+const MW_CRAT2=[[-.12,.64,.06],[.3,-.62,.035],[-.7,.0,.04],[.5,.62,.04],[-.36,.52,.03],[.78,-.1,.03],[-.04,-.18,.03],[.22,.28,.025],[-.62,.48,.03],[.46,-.24,.025]];
 function mwMoonG(th,cx,cy,r,o){
   o=o||{};const u=mwUid(),f=n=>(+n).toFixed(2);
   let t=`<defs><radialGradient id="${u}g" cx=".42" cy=".38" r=".66"><stop offset="0" stop-color="#fbf8ee"/><stop offset=".62" stop-color="#e5e0d0"/><stop offset="1" stop-color="#aaa595"/></radialGradient>`+
@@ -43,8 +44,10 @@ function mwMoonG(th,cx,cy,r,o){
   t+=`<g${o.rot?` transform="rotate(${o.rot} ${cx} ${cy})"`:''}>`;
   if(o.glow)t+=`<circle class="mwmglow" cx="${cx}" cy="${cy}" r="${f(r*1.35)}" fill="#fff6d6" opacity="${o.glow}" filter="url(#${u}f)"/>`;
   t+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#${u}g)"/><g clip-path="url(#${u}c)">`;
-  MW_MARIA.forEach(([x,y,a,b,rt])=>{t+=`<ellipse cx="${f(cx+x*r)}" cy="${f(cy+y*r)}" rx="${f(a*r)}" ry="${f(b*r)}" transform="rotate(${rt} ${f(cx+x*r)} ${f(cy+y*r)})" fill="#8f8b7f" opacity=".5"/>`;});
-  if(r>14)MW_CRAT.forEach(([x,y,a])=>{t+=`<circle cx="${f(cx+x*r)}" cy="${f(cy+y*r)}" r="${f(a*r)}" fill="#d9d4c5" stroke="#a9a493" stroke-width="${f(Math.max(.5,r*.012))}"/>`;});
+  MW_MARIA.forEach(([x,y,a,b,rt])=>{t+=`<ellipse cx="${f(cx+x*r)}" cy="${f(cy+y*r)}" rx="${f(a*r)}" ry="${f(b*r)}" transform="rotate(${rt} ${f(cx+x*r)} ${f(cy+y*r)})" fill="#77736a" opacity=".62"/>`;});
+  if(r>12)t+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#rk-t-rock)" opacity=".6"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#rk-t-grain)" opacity=".8"/>`;
+  if(r>14)MW_CRAT.concat(MW_CRAT2).forEach(([x,y,a])=>{const X=cx+x*r,Y=cy+y*r,A=a*r;t+=`<circle cx="${f(X)}" cy="${f(Y)}" r="${f(A)}" fill="#a8a392" opacity=".55"/><circle cx="${f(X+A*.14)}" cy="${f(Y+A*.14)}" r="${f(A*.8)}" fill="#cfc9b8"/><path d="M${f(X-A)} ${f(Y)}A${f(A)} ${f(A)} 0 0 1 ${f(X)} ${f(Y-A)}" stroke="#fffaf0" stroke-opacity=".55" stroke-width="${f(Math.max(.5,A*.16))}" fill="none"/>`;});
+  if(r>40)t+=`<g stroke="#fffaf0" stroke-opacity=".3" stroke-width="${f(r*.016)}">${[[-.12,.64,-.9,.2],[-.12,.64,.5,-.5],[-.12,.64,.6,.9],[-.12,.64,-.5,-.3],[-.12,.64,.1,-.9],[-.12,.64,-.8,.9]].map(([a,b,c,d])=>`<path d="M${f(cx+a*r)} ${f(cy+b*r)}L${f(cx+c*r)} ${f(cy+d*r)}"/>`).join('')}</g>`;
   t+=`</g><circle class="mwdk" cx="${cx}" cy="${cy}" r="${f(r+.4)}" fill="#060a1a" opacity="${o.dark||.9}" mask="url(#${u}k)"/>`;
   if(o.extra)t+=o.extra;
   return t+'</g>';
@@ -145,17 +148,17 @@ function mwDay(lat,dec){const x=-Math.tan(lat*MW_RAD)*Math.tan(dec*MW_RAD);retur
 function mwSunGlow(x,y,r,u){
   return `<defs><radialGradient id="${u}s"><stop offset="0" stop-color="#fffbe6"/><stop offset=".35" stop-color="#ffe17a"/><stop offset=".7" stop-color="#ffb83d"/><stop offset="1" stop-color="#ff9a1f"/></radialGradient>
 <radialGradient id="${u}h"><stop offset="0" stop-color="#ffd76a" stop-opacity=".55"/><stop offset=".55" stop-color="#ffb13d" stop-opacity=".16"/><stop offset="1" stop-color="#ff9a1f" stop-opacity="0"/></radialGradient></defs>
-<circle cx="${x}" cy="${y}" r="${r*2.6}" fill="url(#${u}h)" class="mwsunh"/><circle cx="${x}" cy="${y}" r="${r}" fill="url(#${u}s)"/>`;
+<circle cx="${x}" cy="${y}" r="${r*2.6}" fill="url(#${u}h)" class="mwsunh"/><circle cx="${x}" cy="${y}" r="${r*1.12}" fill="#ffd06a" opacity=".35"/><circle cx="${x}" cy="${y}" r="${r}" fill="url(#${u}s)"/><circle cx="${x}" cy="${y}" r="${r}" fill="url(#rk-t-rock)" opacity=".16"/><circle cx="${x}" cy="${y}" r="${r}" fill="url(#rk-sph)" opacity=".25"/>`;
 }
 /* Earth seen from above the North Pole: ice cap, continents, night side away from the Sun (right) */
 function mwEarthTop(x,y,r,u){
   const f=n=>(+n).toFixed(1);
   const land=[[ 'M-.18 -.62C.1 -.8 .5 -.6 .62 -.3C.7 -.1 .5 .02 .36 -.08C.2 -.2 .02 -.3 -.2 -.4Z'],['M.1 .36C.3 .3 .62 .32 .72 .52C.6 .74 .3 .8 .14 .66C.04 .56 .02 .44 .1 .36Z'],['M-.72 -.1C-.6 -.34 -.36 -.3 -.3 -.08C-.24 .18 -.42 .5 -.62 .5C-.82 .4 -.82 .1 -.72 -.1Z'],['M-.2 .62C-.08 .58 0 .72 -.12 .86C-.26 .84 -.3 .7 -.2 .62Z']];
-  let t=`<defs><radialGradient id="${u}o" cx=".4" cy=".38" r=".7"><stop offset="0" stop-color="#4fb3ff"/><stop offset=".7" stop-color="#1f6fd1"/><stop offset="1" stop-color="#123f8a"/></radialGradient>
+  let t=`<defs><radialGradient id="${u}o" cx=".4" cy=".38" r=".7"><stop offset="0" stop-color="#2f8fd8"/><stop offset=".6" stop-color="#16529c"/><stop offset="1" stop-color="#0b2a5a"/></radialGradient>
 <linearGradient id="${u}n" x1="1" y1="0" x2="0" y2="0"><stop offset=".4" stop-color="#030716" stop-opacity="0"/><stop offset=".58" stop-color="#030716" stop-opacity=".74"/><stop offset="1" stop-color="#030716" stop-opacity=".82"/></linearGradient>
-<linearGradient id="${u}l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fcf6b"/><stop offset="1" stop-color="#3f9a4a"/></linearGradient><clipPath id="${u}c"><circle cx="${x}" cy="${y}" r="${r}"/></clipPath></defs>
-<circle cx="${x}" cy="${y}" r="${f(r+5)}" fill="#7fd3ff" opacity=".22"/><circle cx="${x}" cy="${y}" r="${r}" fill="url(#${u}o)"/>
-<g clip-path="url(#${u}c)"><g class="mwspin" style="transform-origin:${x}px ${y}px"><g transform="translate(${x} ${y}) scale(${r})">${land.map(p=>`<path d="${p}" fill="url(#${u}l)"/>`).join('')}<circle r=".24" fill="#eef6ff" opacity=".92"/><circle r=".3" fill="#eef6ff" opacity=".35"/></g></g>
+<linearGradient id="${u}l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5f9a4a"/><stop offset=".6" stop-color="#3f7a3a"/><stop offset="1" stop-color="#2f5f30"/></linearGradient><clipPath id="${u}c"><circle cx="${x}" cy="${y}" r="${r}"/></clipPath></defs>
+<circle cx="${x}" cy="${y}" r="${f(r*1.22)}" fill="url(#rk-glowW)" opacity=".18"/><circle cx="${x}" cy="${y}" r="${f(r+4)}" fill="#6fc6ff" opacity=".3"/><circle cx="${x}" cy="${y}" r="${r}" fill="url(#${u}o)"/><circle cx="${x}" cy="${y}" r="${r}" fill="url(#rk-t-grain)" opacity=".5"/>
+<g clip-path="url(#${u}c)"><g class="mwspin" style="transform-origin:${x}px ${y}px"><g transform="translate(${x} ${y}) scale(${r})">${land.map((p,i)=>`<path d="${p}" fill="url(#${u}l)"/><path d="${p}" fill="${['#b59a5a','#8a7a4a','#9a8a52','#7a9a4a'][i]}" opacity=".45" transform="scale(.82) translate(.02 .02)"/><path d="${p}" fill="url(#rk-u-rock)" opacity=".7"/><path d="${p}" fill="none" stroke="#e8f0d8" stroke-width=".018" opacity=".35"/>`).join('')}<circle r="1" fill="url(#rk-u-grain)" opacity=".5"/><circle r=".24" fill="#f2f8ff" opacity=".95"/><circle r=".31" fill="#eef6ff" opacity=".38"/><g fill="none" stroke="#fff" stroke-linecap="round" opacity=".55"><path d="M-.6 .2Q-.3 -.1 .1 .05" stroke-width=".05"/><path d="M.2 -.5Q.5 -.42 .62 -.12" stroke-width=".04"/><path d="M-.32 .72Q.1 .62 .4 .78" stroke-width=".05"/><path d="M.5 .2Q.66 .32 .58 .52" stroke-width=".035"/><path d="M-.78 -.3Q-.6 -.56 -.32 -.62" stroke-width=".04"/></g></g></g>
 <rect x="${f(x-r)}" y="${f(y-r)}" width="${f(r*2)}" height="${f(r*2)}" fill="url(#${u}n)"/></g>
 <circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#bfe6ff" stroke-opacity=".55" stroke-width="1.5"/>`;
   return t;
@@ -171,7 +174,8 @@ function mwEarthSmall(r,u,noAxis){
 }
 function mwHorizon(aus){
   let t=`<path d="M0 360C40 344 80 350 120 340C170 328 220 346 260 338C290 332 310 336 320 334V440H0Z" fill="#0d1838"/>`;
-  t+=`<path d="M0 384C60 370 110 380 170 372C230 364 280 376 320 368V440H0Z" fill="#070f26"/>`;
+  t=`<ellipse cx="160" cy="352" rx="240" ry="34" fill="#ffb36a" opacity=".1"/>`+t+`<path d="M0 360C40 344 80 350 120 340C170 328 220 346 260 338C290 332 310 336 320 334V440H0Z" fill="url(#rk-t-grass)" opacity=".22"/><path d="M0 360C40 344 80 350 120 340C170 328 220 346 260 338C290 332 310 336 320 334" stroke="#7d8fc8" stroke-opacity=".35" stroke-width="1.2" fill="none"/>`;
+  t+=`<path d="M0 384C60 370 110 380 170 372C230 364 280 376 320 368V440H0Z" fill="#070f26"/><path d="M0 384C60 370 110 380 170 372C230 364 280 376 320 368V440H0Z" fill="url(#rk-t-grass)" opacity=".12"/>`;
   if(!aus){[[28,372,1],[48,376,.8],[262,366,1.1],[286,370,.85],[302,368,.7]].forEach(([x,y,s])=>{t+=`<path d="M${x} ${y-44*s}l${-13*s} ${24*s}h${6*s}l${-10*s} ${16*s}h${8*s}l${-9*s} ${12*s}h${36*s}l${-9*s} ${-12*s}h${8*s}l${-10*s} ${-16*s}h${6*s}z" fill="#050b1d"/>`;});
     t+=`<path d="M190 380v-22l18-14 18 14v22z" fill="#050b1d"/><rect x="200" y="364" width="8" height="8" fill="#ffd36b" opacity=".85"/>`;}
   else{t+=`<path d="M52 384c2-20-2-34-6-46-8-4-20-2-26-10 8-6 20-2 26 2-2-8-10-14-8-22 8 2 12 12 14 20 4-8 14-14 22-12-2 8-12 12-18 16 10-2 22 2 26 10-10 4-22-2-30-4 2 14 6 30 4 46z" fill="#050b1d"/>`;
@@ -190,7 +194,7 @@ function mwOrbitModel(G,R){
   const u=mwUid(),L=G.L;let t=`<defs><radialGradient id="${u}b" cx=".75" cy=".5" r=".9"><stop offset="0" stop-color="#1b2a5e"/><stop offset="1" stop-color="#070d24"/></radialGradient>
 <linearGradient id="${u}e" x1="1" x2="0"><stop offset="0" stop-color="#03050f" stop-opacity=".8"/><stop offset="1" stop-color="#03050f" stop-opacity="0"/></linearGradient>
 <linearGradient id="${u}m" x1="1" x2="0"><stop offset="0" stop-color="#03050f" stop-opacity=".85"/><stop offset="1" stop-color="#03050f" stop-opacity="0"/></linearGradient></defs>`;
-  t+=`<rect width="${MW_W}" height="${MW_H}" fill="url(#${u}b)"/>${mwStars(70,MW_W,MW_H,11)}`;
+  t+=`<rect width="${MW_W}" height="${MW_H}" fill="url(#${u}b)"/><ellipse cx="${MW_W*.4}" cy="${MW_H*.55}" rx="${MW_W*.75}" ry="60" transform="rotate(-28 ${MW_W*.4} ${MW_H*.55})" fill="url(#rk-glowW)" opacity=".1"/><rect width="${MW_W}" height="${MW_H}" fill="url(#rk-t-grain)" opacity=".35"/>${RK.stars(MW_W,MW_H,110,11)}`;
   t+=mwSunGlow(MW_W+40,MO.y,92,u);
   t+=`<defs><linearGradient id="${u}y" gradientUnits="userSpaceOnUse" x1="${MW_W}" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#ffd76a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd76a" stop-opacity="0"/></linearGradient></defs><g class="mwrays">${[0,1,2,3,4].map(i=>{const y=58+i*81;return `<line x1="${MW_W}" y1="${y}" x2="0" y2="${y}" stroke="url(#${u}y)" stroke-width="2.5" stroke-dasharray="46 34" stroke-linecap="round" style="animation-delay:-${i*.5}s"/>`;}).join('')}</g>`;
   t+=`<g transform="translate(${MW_W-14} 24)"><text text-anchor="end" class="mwtxt" font-size="14" fill="#ffd76a">Sunlight ←</text></g>`;
@@ -217,7 +221,7 @@ function mwOrbitView(G,R){
 <clipPath id="${u}c"><circle cx="160" cy="170" r="74"/></clipPath></defs>`;
   t+=`<rect width="${MW_VW}" height="${MW_H}" fill="url(#${u}${solar?'d':'n'})"/>`;
   if(solar)t+=`<rect class="mwnight" width="${MW_VW}" height="${MW_H}" fill="#050b24" opacity="0"/>`;
-  t+=`<g class="mwstars"${solar?' opacity="0"':''}>${mwStars(80,MW_VW,330,5)}</g>`;
+  t+=`<g class="mwstars"${solar?' opacity="0"':''}><ellipse cx="200" cy="140" rx="260" ry="46" transform="rotate(-35 200 140)" fill="url(#rk-glowW)" opacity=".09"/>${RK.stars(MW_VW,330,110,5)}</g>`;
   if(solar){
     t+=`<circle class="mwcorona" cx="160" cy="170" r="120" fill="url(#${u}r)" opacity="0"/>`+mwSunGlow(160,170,58,u)+
       `<g class="mwsolm"><circle cx="160" cy="170" r="60" fill="#151a2e"/><circle cx="160" cy="170" r="60" fill="none" stroke="#000" stroke-opacity=".3" stroke-width="2"/></g>`;
@@ -287,21 +291,21 @@ function mwSeasModel(G,R){
 function mwSeasView(G,R){
   const u=mwUid(),cx=150,cy=176,E=104;
   let t=`<defs><radialGradient id="${u}b" cx="1" cy=".4" r="1.1"><stop offset="0" stop-color="#2b2f5e"/><stop offset="1" stop-color="#070d24"/></radialGradient>
-<radialGradient id="${u}o" cx=".55" cy=".4" r=".75"><stop offset="0" stop-color="#5cc0ff"/><stop offset=".75" stop-color="#1f6fd1"/><stop offset="1" stop-color="#103a80"/></radialGradient>
+<radialGradient id="${u}o" cx=".55" cy=".4" r=".75"><stop offset="0" stop-color="#3a9ae0"/><stop offset=".7" stop-color="#14559e"/><stop offset="1" stop-color="#0a2a5c"/></radialGradient>
 <linearGradient id="${u}n" x1="1" x2="0"><stop offset=".46" stop-color="#030716" stop-opacity="0"/><stop offset=".54" stop-color="#030716" stop-opacity=".7"/><stop offset="1" stop-color="#030716" stop-opacity=".8"/></linearGradient>
-<linearGradient id="${u}l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd27a"/><stop offset=".6" stop-color="#4fa652"/><stop offset="1" stop-color="#c9a86a"/></linearGradient>
+<linearGradient id="${u}l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6f8a5a"/><stop offset=".35" stop-color="#4a7a3e"/><stop offset=".6" stop-color="#5a8040"/><stop offset=".78" stop-color="#a8905a"/><stop offset="1" stop-color="#8a7a4a"/></linearGradient>
 <clipPath id="${u}c"><circle cx="${cx}" cy="${cy}" r="${E}"/></clipPath></defs>`;
   t+=`<rect width="${MW_VW}" height="${MW_H}" fill="url(#${u}b)"/>${mwStars(50,MW_VW,MW_H,31)}`;
   t+=`<g class="mwrays">${[0,1,2,3,4].map(i=>`<line x1="${MW_VW}" y1="${cy-80+i*40}" x2="${cx+E+8}" y2="${cy-80+i*40}" stroke="#ffd76a" stroke-width="2.5" stroke-dasharray="4 14" opacity=".55"/>`).join('')}</g>`;
   t+=`<path d="M${MW_VW-6} ${cy}H${cx+E+10}" stroke="#ffe17a" stroke-width="5" stroke-linecap="round"/><path d="M${cx+E+10} ${cy}l12-7v14z" fill="#ffe17a"/>`;
-  t+=`<circle cx="${cx}" cy="${cy}" r="${E+7}" fill="#7fd3ff" opacity=".18"/><circle cx="${cx}" cy="${cy}" r="${E}" fill="url(#${u}o)"/>`;
+  t+=`<circle cx="${cx}" cy="${cy}" r="${E*1.2}" fill="url(#rk-glowW)" opacity=".12"/><circle cx="${cx}" cy="${cy}" r="${E+6}" fill="#6fc6ff" opacity=".26"/><circle cx="${cx}" cy="${cy}" r="${E}" fill="url(#${u}o)"/><circle cx="${cx}" cy="${cy}" r="${E}" fill="url(#rk-t-grain)" opacity=".6"/>`;
   /* rotating frame: continents, latitude lines, places */
   const la=(lat)=>{const y=-Math.sin(lat*MW_RAD)*E,w=Math.cos(lat*MW_RAD)*E;return [y,w];};
   const [yNY,wNY]=la(43),[ySY,wSY]=la(-34);
   t+=`<g clip-path="url(#${u}c)"><g class="mwtilt" style="transform-origin:${cx}px ${cy}px"><g transform="translate(${cx} ${cy}) scale(${E})">
-<path d="M-.5 -.66C-.28 -.86 .16 -.86 .34 -.7C.44 -.6 .3 -.5 .26 -.4C.2 -.28 .1 -.18 .02 -.1L-.06 -.02C-.16 -.08 -.3 -.18 -.4 -.32C-.5 -.44 -.62 -.52 -.5 -.66Z" fill="url(#${u}l)"/>
-<path d="M-.04 .04C.08 0 .24 .06 .32 .16C.4 .3 .26 .46 .16 .62C.08 .76 .02 .84 -.02 .86C-.06 .68 -.14 .46 -.16 .3C-.18 .18 -.14 .08 -.04 .04Z" fill="url(#${u}l)"/>
-<path d="M.26 -.88C.4 -.92 .48 -.8 .4 -.7C.3 -.68 .2 -.76 .26 -.88Z" fill="#eef6ff"/><path d="M.7 -.5C.82 -.5 .92 -.32 .96 -.12C.98 .1 .9 .3 .82 .28C.74 .14 .66 0 .66 -.2Z" fill="url(#${u}l)"/>
+<path d="M-.5 -.66C-.28 -.86 .16 -.86 .34 -.7C.44 -.6 .3 -.5 .26 -.4C.2 -.28 .1 -.18 .02 -.1L-.06 -.02C-.16 -.08 -.3 -.18 -.4 -.32C-.5 -.44 -.62 -.52 -.5 -.66Z" fill="url(#${u}l)"/><path d="M-.5 -.66C-.28 -.86 .16 -.86 .34 -.7C.44 -.6 .3 -.5 .26 -.4C.2 -.28 .1 -.18 .02 -.1L-.06 -.02C-.16 -.08 -.3 -.18 -.4 -.32C-.5 -.44 -.62 -.52 -.5 -.66Z" fill="url(#rk-u-rock)" opacity=".7"/>
+<path d="M-.04 .04C.08 0 .24 .06 .32 .16C.4 .3 .26 .46 .16 .62C.08 .76 .02 .84 -.02 .86C-.06 .68 -.14 .46 -.16 .3C-.18 .18 -.14 .08 -.04 .04Z" fill="url(#${u}l)"/><path d="M-.04 .04C.08 0 .24 .06 .32 .16C.4 .3 .26 .46 .16 .62C.08 .76 .02 .84 -.02 .86C-.06 .68 -.14 .46 -.16 .3C-.18 .18 -.14 .08 -.04 .04Z" fill="url(#rk-u-rock)" opacity=".7"/>
+<path d="M.26 -.88C.4 -.92 .48 -.8 .4 -.7C.3 -.68 .2 -.76 .26 -.88Z" fill="#eef6ff"/><path d="M.7 -.5C.82 -.5 .92 -.32 .96 -.12C.98 .1 .9 .3 .82 .28C.74 .14 .66 0 .66 -.2Z" fill="url(#${u}l)"/><path d="M.7 -.5C.82 -.5 .92 -.32 .96 -.12C.98 .1 .9 .3 .82 .28C.74 .14 .66 0 .66 -.2Z" fill="url(#rk-u-rock)" opacity=".7"/>
 <ellipse cx="0" cy="-.97" rx=".5" ry=".1" fill="#eef6ff"/><ellipse cx="0" cy=".97" rx=".55" ry=".1" fill="#f4f8ff"/></g>
 <line x1="${cx-E}" y1="${cy}" x2="${cx+E}" y2="${cy}" stroke="#fff" stroke-opacity=".55" stroke-width="1.5"/>
 <line class="mwlatn" x1="${cx-wNY}" y1="${cy+yNY}" x2="${cx+wNY}" y2="${cy+yNY}" stroke="#ffd23f" stroke-width="2.5" stroke-dasharray="6 5"/>
