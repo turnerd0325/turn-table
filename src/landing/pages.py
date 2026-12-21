@@ -214,7 +214,7 @@ def build(games, SD):
         b += (f'<h2 id="{subj["slug"]}"><a href="/games/{subj["slug"]}/" style="color:inherit;text-decoration:none">{E(subj["name"])}</a> <small class="note">{len(gs)} games</small></h2>'
               '<div class="grid">' + ''.join(card(g) for g in gs) + '</div>')
     write(path, head(f'Over 40 Middle School Science Study and Learning Games (NGSS) | Turn-Table',
-                     trim(f'Over 40 science study and learning games and interactive simulations for grades 6 to 8, covering {len(std_games)} NGSS middle school standards. Teachers in 34 states have signed up.'),
+                     trim(f'Over 40 science study and learning games and simulations for grades 6 to 8, covering {len(std_games)} NGSS standards. Teachers in 34 states have signed up.'),
                      path, [ORG, APP, il, c_ld]) + b + FOOT)
 
     # ---------- one page per standard ----------
