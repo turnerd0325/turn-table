@@ -233,8 +233,10 @@ function gvCheck(){
     if(ngT())return ngTAns(ok,gvNext);
     S.mark=true;if(!ok)G.miss++;S.msg=[[ok,(ok?'Right! ':'Not quite. ')+R.why]];S.okNow=true;ngRender();}
 }
-function gvNext(){const S=G.st,L=G.L,n=(L.rounds||[]).length;S.r++;S.opts=null;S.pick=null;S.ans=null;S.mark=null;S.msg=null;S.okNow=false;
-  if(S.r>=n){if(ngT())return ngTDone();G.tries++;ngWin(ngStars(G.miss,0,1),[`All ${n} answered. `,G.miss?`${G.miss} wrong.`:'No mistakes!']);return;}
+function gvNext(){const S=G.st,L=G.L,n=(L.rounds||[]).length;if(G.done)return;
+  /* the last round stays on screen under the win card: moving past it left nothing to draw and the level never ended */
+  if(S.r+1>=n){if(ngT())return ngTDone();G.tries++;ngWin(ngStars(G.miss,0,1),[`All ${n} answered. `,G.miss?`${G.miss} wrong.`:'No mistakes!']);return;}
+  S.r++;S.opts=null;S.pick=null;S.ans=null;S.mark=null;S.msg=null;S.okNow=false;
   if(L.kind==='calc')S.qo=L.rounds[S.r].o.map(x=>x).sort(()=>Math.random()-.5);ngRender();}
 
 const gvSay=a=>ngSay(a[0],null,a[1]);
