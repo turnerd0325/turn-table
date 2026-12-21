@@ -1549,3 +1549,15 @@ button.pnwr .pnsw{width:34px;height:14px;border-radius:5px;box-shadow:inset 0 0 
 [data-g=codeblue] .cbslot{min-height:25px;padding:1px 7px}[data-g=codeblue] .cbslot em{padding:1px 5px}
 [data-g=codeblue] .cbcard{padding:2px 6px 2px 16px}[data-g=codeblue] .cbtest{min-height:26px;padding:2px 5px}
 .cbchbox{background:#fff;border:2px solid #d5deee;border-radius:12px;padding:6px 8px;display:flex;flex-direction:column;gap:4px}.cbchh{font-size:13px}
+/* ---- short Chromebook screens (650 px tall): last few px of scroll in Cell Shop and Deep Time ---- */
+@media (max-height:700px){
+  #s-ng[data-g=cell] .cstask{padding:5px 10px}
+  #s-ng[data-g=cell] .cstask ul{font-size:12.5px;line-height:1.22;margin:1px 0 0}
+  #s-ng[data-g=cell] .csflagic{display:none}
+  #s-ng[data-g=cell] .cstw{min-height:0}
+  #s-ng[data-g=strata] .dtslot{min-height:36px}
+  #s-ng[data-g=strata] .dtside{gap:6px}
+  #s-ng[data-g=strata] .dtcard{padding-top:0;padding-bottom:0}
+  #s-ng[data-g=cell] .cstrayl{margin:0}
+}
+#pp-defs{position:absolute;width:0;height:0;overflow:hidden}

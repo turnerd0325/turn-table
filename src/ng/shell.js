@@ -115,7 +115,7 @@ function ngStart(key,i){
   const keep=G&&G.key===key&&G.i===i?G.rec:0;NG_MIX.clear();
   G={key,i,L:d.levels[i],hint:0,rec:keep,tries:0,miss:0,done:false,detail:{},t:{n:0,right:0}};
   show('s-ng');scGame=key;$('s-ng').classList.toggle('testing',ngT());
-  const r=$('ngResult');r.hidden=true;r.classList.remove('sciwait');
+  const r=$('ngResult');r.hidden=true;r.classList.remove('sciwait','sciwait-btns');
   const hb=$('ngHintBox');hb.hidden=true;hb.dataset.closed='';
   $('s-ng').dataset.g=key;
   $('ngLvl').textContent=i+1;$('ngLvlN').textContent=d.n;
@@ -166,9 +166,7 @@ function ngRetry(line){
   fx.pop({icon:'bulb',text:'Not yet. Read the feedback!',kind:'try',size:'big'});
   const box=$('ngResult');
   setTimeout(()=>{if(!G||G.key!==k||G.i!==i)return;
-    ngRC(box,h('div',{class:'big'},h('span',{class:'dimstar'},'★★★')),h('p',null,...(Array.isArray(line)?line:ngRich(line))),
-      h('div',{style:'display:flex;gap:8px;justify-content:center;flex-wrap:wrap'},ngBtn('Look at my answers',()=>{box.hidden=true;},'ghost'),ngBtn('Try again',()=>ngStart(k,i),'good'),ngBtn('Levels',()=>ngSetup(k),'ghost')));
-    box.hidden=false;},700);
+    levelRetry(box,{line:Array.isArray(line)?line:ngRich(line),onRetry:()=>ngStart(k,i),onLevels:()=>ngSetup(k),onLook:()=>{box.hidden=true;}});},700);
 }
 $('ngHint').onclick=()=>{if(!G||G.hint>=3||G.done)return;G.hint++;const d=ngD();if(d.onHint)d.onHint(G);$('ngHintBox').dataset.closed='';ngRender();};
 $('ngBack').onclick=()=>{if(ngT())return tstQuit();if(G)ngSetup(G.key);else goMenu();};

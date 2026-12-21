@@ -102,3 +102,44 @@ svg .art-picked{filter:drop-shadow(0 0 6px #2f6bff)}
 .ngbrief li{counter-increment:nb;display:flex;gap:10px;align-items:flex-start;font-size:15.5px;line-height:1.35}
 .ngbrief li::before{content:counter(nb);flex:none;width:28px;height:28px;border-radius:50%;background:var(--accent,#2f6bff);color:#fff;font-weight:900;display:grid;place-items:center}
 .ngbrief .nbgo{display:flex;gap:10px;justify-content:flex-end}
+/* ---------- end-of-level card (levelResult / levelRetry in src/games/common.js) ---------- */
+.spresult:has(.lvres){background:radial-gradient(130% 70% at 50% 0,#fff3cf 0,#fffaf0 34%,#fff 62%);padding:18px 22px 18px!important;border-radius:22px!important;animation:lvrCard .38s cubic-bezier(.34,1.56,.64,1) both}
+.spresult:has(.lvr-no){background:radial-gradient(130% 70% at 50% 0,#ece6ff 0,#f8f6ff 34%,#fff 62%)}
+@keyframes lvrCard{from{opacity:0;transform:translate(-50%,-50%) scale(.9)}}
+.lvres{text-align:center}
+.lvr-kick{display:inline-block;font-weight:900;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#7a4b00;background:#ffe7a8;padding:6px 14px;border-radius:999px;box-shadow:inset 0 0 0 1px #f4b13a88}
+.lvr-no .lvr-kick{color:#4b2a9e;background:#e4dbff;box-shadow:inset 0 0 0 1px #9b7bff88}
+.lvr-stars{display:flex;justify-content:center;align-items:flex-end;gap:10px;margin:10px 0 4px;height:96px}
+.lvr-star svg{width:70px;height:70px;display:block;overflow:visible}
+.lvr-star.mid svg{width:90px;height:90px}
+.lvr-star path{fill:#e3e8f2;stroke:#c9d2e3;stroke-width:4;stroke-linejoin:round}
+.lvr-star.on path{fill:#ffc21a;stroke:#d98a00;filter:drop-shadow(0 4px 0 #c97a00) drop-shadow(0 8px 14px rgba(245,170,0,.45))}
+.lvr-star.on{animation:lvrStar .55s cubic-bezier(.34,1.56,.64,1) both;animation-delay:calc(.22s + var(--i)*.28s)}
+@keyframes lvrStar{0%{opacity:0;transform:scale(0) rotate(-50deg)}70%{opacity:1;transform:scale(1.18) rotate(6deg)}100%{transform:scale(1) rotate(0)}}
+.lvr-line{font-size:17px;font-weight:650;color:#1d2a44;line-height:1.4;margin:8px auto 10px;max-width:46ch}
+.lvr-fact{display:flex;gap:12px;align-items:flex-start;text-align:left;background:linear-gradient(135deg,#eef4ff,#e8f8f1);border-radius:14px;padding:10px 14px;margin:0 0 14px;box-shadow:inset 4px 0 0 #2f6bff}
+.lvr-fact b{display:block;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#2f6bff;margin-bottom:2px}
+.lvr-fact p{margin:0;font-size:14.5px;line-height:1.4;color:#24324f}
+.lvr-fi{flex:none;width:36px;height:36px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;color:#2f6bff;box-shadow:0 2px 6px rgba(47,107,255,.25)}
+.lvr-fi .ico{width:20px;height:20px}
+.lvr-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;align-items:center}
+.lvr-btns .lvr-go{font-size:18px;padding:11px 26px;border-radius:14px;box-shadow:0 4px 0 #13703c,0 8px 18px rgba(31,157,85,.35)}
+.lvr-btns .lvr-go:active{transform:translateY(2px);box-shadow:0 2px 0 #13703c}
+.lvr-noic{width:64px;height:64px;margin:10px auto 0;border-radius:50%;background:linear-gradient(135deg,#7c4dff,#b07cff);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(124,77,255,.35)}
+.lvr-noic .ico{width:32px;height:32px}
+.lvr-no .lvr-line{font-size:18px}
+@media (prefers-reduced-motion:reduce){.spresult:has(.lvres),.lvr-star.on{animation:none}}
+.art-still .spresult:has(.lvres),.art-still .lvr-star.on{animation:none}
+/* ---------- corner toast (badges) ---------- */
+.ttoast{position:absolute;right:18px;bottom:18px;display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#1b2a52,#2b3f78);color:#fff;padding:10px 16px 10px 10px;border-radius:16px;box-shadow:0 10px 30px rgba(10,16,40,.35),inset 0 0 0 1px rgba(255,255,255,.12);max-width:340px;animation:ttIn .45s cubic-bezier(.34,1.56,.64,1) both}
+.ttoast.out{animation:ttOut .45s ease-in forwards}
+.ttoast b{display:block;font-size:15.5px}.ttoast small{display:block;font-size:12.5px;opacity:.8;margin-top:1px}
+.tti{flex:none;width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#f5b700,#ff8a00);color:#3a2300;display:flex;align-items:center;justify-content:center}
+.tti .ico{width:24px;height:24px}
+@keyframes ttIn{from{opacity:0;transform:translateY(24px) scale(.9)}}
+@keyframes ttOut{to{opacity:0;transform:translateX(30px)}}
+@media (prefers-reduced-motion:reduce){.ttoast,.ttoast.out{animation:none}}
+/* ---------- sound button (header) ---------- */
+.snd-btn{display:inline-flex;align-items:center;justify-content:center;padding-left:8px!important;padding-right:8px!important}
+.snd-btn .snd-x{display:none}.snd-btn.off .snd-w{display:none}.snd-btn.off .snd-x{display:inline}.snd-btn.off{opacity:.7}
+.lvr-btns .lvr-go{letter-spacing:normal;text-transform:none}

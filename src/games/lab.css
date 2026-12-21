@@ -98,3 +98,5 @@
   .lbpt{gap:2px}
 }
 @media (prefers-reduced-motion:reduce){.lbatom .lbbody,.lbstub,.lbhalo,.lbel.lbneed,#lbAtoms.lbwin{animation:none!important}}
+/* Pre-Test bar takes a line: keep the bench on one Chromebook screen */
+#s-lab.testing .lbbtns{grid-template-columns:1fr 1fr}#s-lab.testing .lbbtns #lbCombine{grid-column:auto}

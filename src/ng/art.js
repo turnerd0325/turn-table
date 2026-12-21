@@ -482,6 +482,7 @@ ${leaf(50, 58, 200, 1)}${leaf(50, 50, -20, .95)}${leaf(51, 38, 205, .85)}${leaf(
       st = { item, mode, hot: null, keyI: -1 };
       item.classList.add('art-picked'); item.setAttribute('aria-pressed', 'true');
       mark(true);
+      Snd.play('pick');
       cfg.onPick && cfg.onPick(item);
       if (mode === 'key') say(`Picked up ${name(item)}. Use the arrow keys to choose a spot, Enter to drop, Escape to cancel.`);
     }
@@ -506,7 +507,7 @@ ${leaf(50, 58, 200, 1)}${leaf(50, 50, -20, .95)}${leaf(51, 38, 205, .85)}${leaf(
       const s = st;
       if (!t || !accept(s.item, t)) {   /* bounce back */
         if (s.ghost) { await to(s.ghost, { transform: 'translate(0px,0px) rotate(0deg) scale(1)' }, { dur: 260, ease: 'outBack' }); s.ghost.remove(); }
-        if (t) bad(t);
+        if (t) { bad(t); Snd.play('nope'); }
         if (s.mode === 'key') say(t ? `${name(s.item)} can't go there.` : 'Cancelled.');
         cfg.onCancel && cfg.onCancel(s.item, t);
         if (s.mode === 'key' && t) return;   /* stay picked up, try another spot */
@@ -519,7 +520,7 @@ ${leaf(50, 58, 200, 1)}${leaf(50, 50, -20, .95)}${leaf(51, 38, 205, .85)}${leaf(
         s.ghost.remove();
       }
       clear();
-      pop(t, 1.08);
+      pop(t, 1.08); Snd.play('drop');
       if (s.mode === 'key') say(`Dropped ${name(s.item)}.`);
       cfg.onDrop && cfg.onDrop(s.item, t);
     }
@@ -642,7 +643,7 @@ const Guide = (() => {
     if (cy < .3) return ['TOP', '⬆', 'Look at the top'];
     return ['CENTER', '◉', 'Look at the middle'];
   }
-  function clear() { if (live) { live.hand.remove(); live.ring.remove(); if (live.el) live.el.classList.remove('gd-focus'); clearTimeout(live.t); live = null; } }
+  function clear() { if (live) { live.hand.remove(); live.ring.remove(); if (live.el) live.el.classList.remove('gd-focus'); clearTimeout(live.t); clearInterval(live.w); live = null; } }
   function point(target, o) {
     o = o || {}; const el = resolve(target, o.root); clear(); if (!visible(el)) return;
     const r0 = el.getBoundingClientRect();
@@ -663,6 +664,10 @@ const Guide = (() => {
     if (up) hand.classList.add('up');
     document.body.append(ring, hand); el.classList.add('gd-focus');
     live = { hand, ring, el, t: setTimeout(clear, Art.reduced() ? 2200 : 3600) };
+    /* the ring and hand never outlive their target: if it goes away, hides or moves, they go too */
+    const me = live;
+    live.w = setInterval(() => { if (live !== me) return; if (!visible(el)) { clear(); return; }
+      const q = el.getBoundingClientRect(); if (Math.abs(q.left - r.left) > 3 || Math.abs(q.top - r.top) > 3) clear(); }, 150);
     const kill = () => { clear(); removeEventListener('pointerdown', kill, true); removeEventListener('scroll', kill, true); removeEventListener('resize', kill); };
     setTimeout(() => { addEventListener('pointerdown', kill, true); addEventListener('scroll', kill, true); addEventListener('resize', kill); }, 60);
   }
@@ -684,4 +689,83 @@ const Guide = (() => {
     });
   }
   return { coach, point, clear, reset: c => { if (c) last.delete(c); clear(); }, where };
+})();
+
+/* ===================== SOUND KIT (Snd) =====================
+   Short sounds made in the browser (no files, nothing to download). Quiet by design.
+   Snd.play(name)  names: pick, drop, nope, tap, good, great, oops, try, star (Snd.star(i)), win, badge, whoosh
+   Snd.on / Snd.set(true|false)   saved per device ('tt_gsnd'); on by default.
+   Silent during Pre-Test and Post-Test, while the tab is hidden, and before the first click
+   (browsers only allow sound after a click). Never needed for game logic. */
+const Snd = (() => {
+  let ctx = null, master = null, on = true, noise = null;
+  try { const v = localStorage.getItem('tt_gsnd'); if (v === '0') on = false; } catch (e) {}
+  const last = {};
+  const testing = () => { try { return (typeof TST !== 'undefined' && !!TST) || (typeof NGT !== 'undefined' && !!NGT); } catch (e) { return false; } };
+  const ready = () => {
+    if (ctx) return ctx;
+    try { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+      ctx = new AC(); master = ctx.createGain(); master.gain.value = .32;
+      const comp = ctx.createDynamicsCompressor(); master.connect(comp); comp.connect(ctx.destination);
+      const n = ctx.createBuffer(1, ctx.sampleRate * .5, ctx.sampleRate), d = n.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; noise = n;
+    } catch (e) { ctx = null; }
+    return ctx;
+  };
+  function tone(f, dur, o) {
+    o = o || {}; const t = ctx.currentTime + (o.at || 0);
+    const osc = ctx.createOscillator(), g = ctx.createGain();
+    osc.type = o.type || 'sine'; osc.frequency.setValueAtTime(f, t);
+    if (o.to) osc.frequency.exponentialRampToValueAtTime(o.to, t + dur);
+    const v = o.v || .5;
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + (o.att || .008));
+    g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    osc.connect(g); g.connect(master); osc.start(t); osc.stop(t + dur + .05);
+  }
+  function hiss(dur, o) {
+    o = o || {}; const t = ctx.currentTime + (o.at || 0);
+    const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    src.buffer = noise; f.type = o.ftype || 'bandpass'; f.frequency.setValueAtTime(o.f || 1200, t);
+    if (o.fto) f.frequency.exponentialRampToValueAtTime(o.fto, t + dur); f.Q.value = o.q || 1.2;
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(o.v || .25, t + dur * .3);
+    g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    src.connect(f); f.connect(g); g.connect(master); src.start(t); src.stop(t + dur + .05);
+  }
+  const N = { c5: 523.3, d5: 587.3, e5: 659.3, f5: 698.5, g5: 784, a5: 880, b5: 987.8, c6: 1046.5, e6: 1318.5, g6: 1568 };
+  const S = {
+    tap: () => tone(1800, .035, { type: 'triangle', v: .12 }),
+    pick: () => tone(520, .07, { type: 'triangle', v: .22, to: 780 }),
+    drop: () => { tone(260, .09, { type: 'sine', v: .45, to: 150 }); tone(1300, .04, { type: 'triangle', v: .12, at: .005 }); },
+    nope: () => tone(220, .14, { type: 'triangle', v: .2, to: 160 }),
+    good: () => { tone(N.e5, .1, { type: 'triangle', v: .3 }); tone(N.a5, .16, { type: 'triangle', v: .3, at: .07 }); },
+    great: () => { [N.c5, N.e5, N.g5].forEach((f, i) => tone(f, .14, { type: 'triangle', v: .28, at: i * .06 })); tone(N.c6, .32, { type: 'triangle', v: .3, at: .18 }); },
+    oops: () => { tone(196, .2, { type: 'sine', v: .4, to: 150 }); tone(185, .22, { type: 'triangle', v: .12, at: .02 }); },
+    try: () => { tone(N.g5, .12, { type: 'triangle', v: .22 }); tone(N.e5, .2, { type: 'triangle', v: .22, at: .1 }); },
+    whoosh: () => hiss(.45, { f: 500, fto: 2600, v: .18 }),
+    badge: () => { [N.g5, N.c6, N.e6].forEach((f, i) => tone(f, .18, { type: 'sine', v: .25, at: i * .08 })); hiss(.3, { f: 6000, ftype: 'highpass', v: .05, at: .1 }); },
+    win: () => { [N.c5, N.e5, N.g5, N.c6].forEach((f, i) => tone(f, i === 3 ? .5 : .16, { type: 'triangle', v: .26, at: i * .11 }));
+      tone(N.g6, .4, { type: 'sine', v: .1, at: .33 }); tone(261.6, .7, { type: 'sine', v: .2, at: .33 }); }
+  };
+  function star(i) {   /* 1st, 2nd, 3rd star: each one higher */
+    const f = [N.e5, N.g5, N.c6][Math.max(0, Math.min(2, i))];
+    tone(f, .22, { type: 'triangle', v: .3 }); tone(f * 2, .18, { type: 'sine', v: .08, at: .01 });
+  }
+  function play(name) {
+    if (!on || testing() || document.hidden || !ready()) return;
+    if (ctx.state === 'suspended') { try { ctx.resume(); } catch (e) {} }
+    const now = performance.now(); if (last[name] && now - last[name] < 70) return; last[name] = now;
+    try { if (name === 'star') star(0); else if (S[name]) S[name](); } catch (e) {}
+  }
+  function set(v) {
+    on = !!v; try { localStorage.setItem('tt_gsnd', on ? '1' : '0'); } catch (e) {}
+    document.querySelectorAll('.snd-btn').forEach(b => { b.classList.toggle('off', !on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.title = on ? 'Game sounds on (click to mute)' : 'Game sounds off (click to turn on)'; b.setAttribute('aria-label', b.title); });
+  }
+  /* soft click on game buttons; browsers need a click before any sound, so this also wakes the audio */
+  document.addEventListener('pointerdown', e => {
+    if (ctx && ctx.state === 'suspended') { try { ctx.resume(); } catch (x) {} }
+    const b = e.target.closest && e.target.closest('button, .btn');
+    if (b && !b.disabled && document.body.classList.contains('ingame') && !b.classList.contains('snd-btn')) play('tap');
+  }, true);
+  return { play, star: i => { if (on && !testing() && !document.hidden && ready()) { try { star(i); } catch (e) {} } }, set, get on() { return on; } };
 })();
