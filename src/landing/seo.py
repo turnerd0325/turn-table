@@ -3,7 +3,8 @@ import json,re,html
 SITE='https://turntable.thesciencehooklab.com'
 SUBJ={'life':'Life science','phys':'Physics','chem':'Chemistry','earth':'Earth and space science'}
 def games_list(g):
-    li=''.join(f'<li><b>{html.escape(x["name"])}</b> ({SUBJ[x["subj"]]}, {html.escape(x["std"])}): {html.escape(x["desc"])}</li>' for x in g)
+    from pages import slug
+    li=''.join(f'<li><b><a href="/games/{slug(x["name"])}/">{html.escape(x["name"])}</a></b> ({SUBJ[x["subj"]]}, {html.escape(x["std"])}): {html.escape(x["desc"])}</li>' for x in g)
     return f'<ul class="seo-games">{li}</ul>'
 def ld_json(t,g):
     faq=[]

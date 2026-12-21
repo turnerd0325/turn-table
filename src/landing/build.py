@@ -38,10 +38,12 @@ t=t.replace('{{NGSS_GRID}}',ngss)
 t=(t.replace('{{N_GAMES}}',str(len(g))).replace('{{N_STD}}',str(n_std)).replace('{{N_TESTS}}',str(n_tests))
     .replace('{{STUDENTS}}',stats['students']).replace('{{STUDENTS_LABEL}}',stats['students_label']))
 print('standards',n_std,'tests',n_tests,'students',stats['students'])
-t=t.replace('{{GAMES}}',json.dumps([{k:x[k] for k in ('subj','name','std','desc','svg')} for x in g]))
+import sys;sys.path.insert(0,str(here));from pages import slug as _slug
+t=t.replace('{{GAMES}}',json.dumps([{**{k:x[k] for k in ('subj','name','std','desc','svg')},'slug':_slug(x['name'])} for x in g]))
 import sys;sys.path.insert(0,str(here));import seo;t=seo.apply(t,g)
 t=t.replace('{{BASE}}','welcome/')
 out=here.parent.parent/'index.html';out.write_text(t)
 stub=here.parent.parent/'welcome'/'index.html'
 stub.write_text('<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Turn-Table</title><meta name="robots" content="noindex"><link rel="canonical" href="https://turntable.thesciencehooklab.com/"><meta http-equiv="refresh" content="0;url=/"><script>location.replace("/"+location.search+location.hash)</script></head><body><a href="/">Turn-Table</a></body></html>\n')
 print('games',len(g),'bytes',len(t))
+import pages;print('seo pages',pages.build(g,SD))

@@ -4,6 +4,9 @@
 
 - Teacher site and pricing: https://turntable.thesciencehooklab.com/
 - Student login (nickname, 4-digit PIN and a class code from the teacher; no email or real name): https://turntable.thesciencehooklab.com/play/
+- Every game, with what students do and the standards it covers: https://turntable.thesciencehooklab.com/games/
+- Games by subject: https://turntable.thesciencehooklab.com/games/life-science/ · https://turntable.thesciencehooklab.com/games/physics/ · https://turntable.thesciencehooklab.com/games/chemistry/ · https://turntable.thesciencehooklab.com/games/earth-and-space-science/
+- Find a game by NGSS standard (one page per middle school standard, e.g. https://turntable.thesciencehooklab.com/standards/ms-ps1-4/): https://turntable.thesciencehooklab.com/standards/
 
 ## What teachers get
 - 41 games across life science, physics, chemistry and Earth and space, each tagged to NGSS / NY (NYSSLS) middle school standards
@@ -16,50 +19,55 @@
 - Runs in any browser, built for school Chromebooks; nothing to install
 
 ## Life science games
-- Cell Shop (MS-LS1-1 · LS1-2): A job order comes in. Build a cell with the right parts, then run a day to see if it survives.
-- Ripple (MS-LS2-2 · LS2-3 · LS2-4): Something changes in an ecosystem. Predict which populations rise or fall, then watch the season play out.
-- Pup Predictor (MS-LS3-2): Pick the parents, fill in the Punnett square and predict the chances before the puppies arrive.
-- Island Drift (MS-LS4-4 · LS4-6): The environment changes. Predict which variation takes over, then watch the generations go by.
-- Case Files (SEP-7 · MS-LS · MS-PS · MS-ESS): Inspect a science mystery scene, dodge the red herrings, then argue your case with claim, evidence and reasoning.
-- Sun Factory (MS-LS1-6 · LS1-7): Set the plants, snails and lamp in a sealed jar. Predict the oxygen graph, then watch photosynthesis and respiration trade atoms.
-- Code Blue (MS-LS1-3 · LS1-8): Patients arrive with symptoms. Predict which body system starts the problem, run tests and build the cause chain, then send signals through the nerves.
-- Ecosystem Engineer (MS-LS2-1 · LS1-4 · LS2-5): Predict where a population stops growing, design flowers and fruit for pollinators and seed carriers, then restore habitats on a budget.
-- Breeder’s Choice (MS-LS1-5 · LS3-1 · LS4-5): See what genes and the environment decide, change DNA letters to see what a mutation does, then breed corn and guide dogs over generations.
-- Bone Detective (MS-LS4-2 · LS4-3): Find the same bones in wings, flippers and legs, order walking-whale fossils, compare embryos and build the case for common ancestry.
+- [Cell Shop](https://turntable.thesciencehooklab.com/games/cell-shop/) (MS-LS1-1 · LS1-2): A job order comes in. Build a cell with the right parts, then run a day to see if it survives.
+- [Ripple](https://turntable.thesciencehooklab.com/games/ripple/) (MS-LS2-2 · LS2-3 · LS2-4): Something changes in an ecosystem. Predict which populations rise or fall, then watch the season play out.
+- [Pup Predictor](https://turntable.thesciencehooklab.com/games/pup-predictor/) (MS-LS3-2): Pick the parents, fill in the Punnett square and predict the chances before the puppies arrive.
+- [Island Drift](https://turntable.thesciencehooklab.com/games/island-drift/) (MS-LS4-4 · LS4-6): The environment changes. Predict which variation takes over, then watch the generations go by.
+- [Case Files](https://turntable.thesciencehooklab.com/games/case-files/) (SEP-7 · MS-LS · MS-PS · MS-ESS): Inspect a science mystery scene, dodge the red herrings, then argue your case with claim, evidence and reasoning.
+- [Sun Factory](https://turntable.thesciencehooklab.com/games/sun-factory/) (MS-LS1-6 · LS1-7): Set the plants, snails and lamp in a sealed jar. Predict the oxygen graph, then watch photosynthesis and respiration trade atoms.
+- [Code Blue](https://turntable.thesciencehooklab.com/games/code-blue/) (MS-LS1-3 · LS1-8): Patients arrive with symptoms. Predict which body system starts the problem, run tests and build the cause chain, then send signals through the nerves.
+- [Ecosystem Engineer](https://turntable.thesciencehooklab.com/games/ecosystem-engineer/) (MS-LS2-1 · LS1-4 · LS2-5): Predict where a population stops growing, design flowers and fruit for pollinators and seed carriers, then restore habitats on a budget.
+- [Breeder’s Choice](https://turntable.thesciencehooklab.com/games/breeders-choice/) (MS-LS1-5 · LS3-1 · LS4-5): See what genes and the environment decide, change DNA letters to see what a mutation does, then breed corn and guide dogs over generations.
+- [Bone Detective](https://turntable.thesciencehooklab.com/games/bone-detective/) (MS-LS4-2 · LS4-3): Find the same bones in wings, flippers and legs, order walking-whale fossils, compare embryos and build the case for common ancestry.
 
 ## Physics games
-- Laser Maze (MS-PS4-2): Bounce a laser off mirrors, through glass and around walls to light every crystal.
-- Blackout! (MS-PS3-6): The city has gone dark! Wire batteries, bulbs and switches to bring the lights back.
-- Coaster Architect (MS-PS3-1 · PS3-2): Design a roller coaster. Watch potential energy turn into kinetic energy as the cart rolls.
-- Space Courier (MS-PS2-2): Plan every thruster burn before launch. In space, the pod keeps moving until a force stops it.
-- Keep It Frozen (MS-PS3-3 · PS3-4): Design a cooler that keeps ice cream frozen, and predict how mass and materials change temperature.
-- Field Golf (MS-PS2-3 · PS2-5): No aiming allowed! Place charges and magnets so invisible pushes and pulls steer the ball into the hole.
-- Wave Tuner (MS-PS4-1): Measure amplitude and wavelength on a grid, then use them to predict a wave’s energy and frequency.
-- Siege Lab (MS-PS2-1 · PS2-2 · PS3-1 · PS3-5): Store energy in a catapult, predict the shot, then fire. Mass, energy and Newton’s 3rd law decide the result.
-- Gravity & Scale (MS-PS2-4 · ESS1-2 · ESS1-3): Bend a space probe with planets, launch satellites into orbit and build the solar system to scale.
-- Signal Station (MS-PS4-3): Turn pictures and words into bits, race analog and digital signals through noise, catch a flipped bit and bring a photo home from Mars.
-- Crash Lab (MS-PS2-1): Crash trucks, carts and eggs to see Newton’s third law, then design crumple zones, bumpers, a phone case and a five-star car.
+- [Laser Maze](https://turntable.thesciencehooklab.com/games/laser-maze/) (MS-PS4-2): Bounce a laser off mirrors, through glass and around walls to light every crystal.
+- [Blackout!](https://turntable.thesciencehooklab.com/games/blackout/) (MS-PS3-6): The city has gone dark! Wire batteries, bulbs and switches to bring the lights back.
+- [Coaster Architect](https://turntable.thesciencehooklab.com/games/coaster-architect/) (MS-PS3-1 · PS3-2): Design a roller coaster. Watch potential energy turn into kinetic energy as the cart rolls.
+- [Space Courier](https://turntable.thesciencehooklab.com/games/space-courier/) (MS-PS2-2): Plan every thruster burn before launch. In space, the pod keeps moving until a force stops it.
+- [Keep It Frozen](https://turntable.thesciencehooklab.com/games/keep-it-frozen/) (MS-PS3-3 · PS3-4): Design a cooler that keeps ice cream frozen, and predict how mass and materials change temperature.
+- [Field Golf](https://turntable.thesciencehooklab.com/games/field-golf/) (MS-PS2-3 · PS2-5): No aiming allowed! Place charges and magnets so invisible pushes and pulls steer the ball into the hole.
+- [Wave Tuner](https://turntable.thesciencehooklab.com/games/wave-tuner/) (MS-PS4-1): Measure amplitude and wavelength on a grid, then use them to predict a wave’s energy and frequency.
+- [Siege Lab](https://turntable.thesciencehooklab.com/games/siege-lab/) (MS-PS2-1 · PS2-2 · PS3-1 · PS3-5): Store energy in a catapult, predict the shot, then fire. Mass, energy and Newton’s 3rd law decide the result.
+- [Gravity & Scale](https://turntable.thesciencehooklab.com/games/gravity-and-scale/) (MS-PS2-4 · ESS1-2 · ESS1-3): Bend a space probe with planets, launch satellites into orbit and build the solar system to scale.
+- [Signal Station](https://turntable.thesciencehooklab.com/games/signal-station/) (MS-PS4-3): Turn pictures and words into bits, race analog and digital signals through noise, catch a flipped bit and bring a photo home from Mars.
+- [Crash Lab](https://turntable.thesciencehooklab.com/games/crash-lab/) (MS-PS2-1): Crash trucks, carts and eggs to see Newton’s third law, then design crumple zones, bumpers, a phone case and a five-star car.
 
 ## Chemistry games
-- Speed Find (MS-PS1-1 · HS-PS1-1): Find elements by name, number, group or family. Beat your best average time!
-- Element Trivia (MS-PS1-1 · HS-PS1-1): Guess the mystery element from 4 hints. Fewer hints = more points!
-- Explore the Table (MS-PS1-1): Click any element to learn about it. No score, just discovery.
-- Compound Lab (MS-PS1-1 · HS-PS1-2): Build real compounds like H₂O by combining atoms from the table.
-- Atom Builder (MS-PS1-1 · HS-PS1-1): Add protons, neutrons and electrons to build atoms, ions and isotopes.
-- Balance It (MS-PS1-5 · HS-PS1-7): Balance chemical equations to show that atoms are never lost.
-- Atom Diner (MS-PS1-5): Smash ingredients into atoms and rebuild them into dishes before customers lose patience!
-- Separation Station (MS-PS1-8): Build a factory line of magnets, sieves, filters, funnels and stills to split mixtures apart.
-- Evidence Lab (MS-PS1-2 · PS1-7): Run tests on mystery samples and name each one. Fewer tests earns a higher detective rank.
-- Particle Pen (MS-PS1-4 · PS1-6): Control the energy in a chamber of particles to melt, boil and lift a piston, then design hand warmers and cold packs.
-- Material Lab (MS-PS1-3): Trace plastics and medicines back to natural resources, test for new substances, cook a bioplastic and choose materials that help people.
+- [Speed Find](https://turntable.thesciencehooklab.com/games/speed-find/) (MS-PS1-1 · HS-PS1-1): Find elements by name, number, group or family. Beat your best average time!
+- [Element Trivia](https://turntable.thesciencehooklab.com/games/element-trivia/) (MS-PS1-1 · HS-PS1-1): Guess the mystery element from 4 hints. Fewer hints = more points!
+- [Explore the Table](https://turntable.thesciencehooklab.com/games/explore-the-table/) (MS-PS1-1): Click any element to learn about it. No score, just discovery.
+- [Compound Lab](https://turntable.thesciencehooklab.com/games/compound-lab/) (MS-PS1-1 · HS-PS1-2): Build real compounds like H₂O by combining atoms from the table.
+- [Atom Builder](https://turntable.thesciencehooklab.com/games/atom-builder/) (MS-PS1-1 · HS-PS1-1): Add protons, neutrons and electrons to build atoms, ions and isotopes.
+- [Balance It](https://turntable.thesciencehooklab.com/games/balance-it/) (MS-PS1-5 · HS-PS1-7): Balance chemical equations to show that atoms are never lost.
+- [Atom Diner](https://turntable.thesciencehooklab.com/games/atom-diner/) (MS-PS1-5): Smash ingredients into atoms and rebuild them into dishes before customers lose patience!
+- [Separation Station](https://turntable.thesciencehooklab.com/games/separation-station/) (MS-PS1-8): Build a factory line of magnets, sieves, filters, funnels and stills to split mixtures apart.
+- [Evidence Lab](https://turntable.thesciencehooklab.com/games/evidence-lab/) (MS-PS1-2 · PS1-7): Run tests on mystery samples and name each one. Fewer tests earns a higher detective rank.
+- [Particle Pen](https://turntable.thesciencehooklab.com/games/particle-pen/) (MS-PS1-4 · PS1-6): Control the energy in a chamber of particles to melt, boil and lift a piston, then design hand warmers and cold packs.
+- [Material Lab](https://turntable.thesciencehooklab.com/games/material-lab/) (MS-PS1-3): Trace plastics and medicines back to natural resources, test for new substances, cook a bioplastic and choose materials that help people.
 
 ## Earth and space games
-- Moonwatch (MS-ESS1-1): Use a model of the Sun, Earth and Moon to predict moon phases, make eclipses and explain the seasons.
-- Deep Time (MS-ESS1-4 · LS4-1): Read rock layers, faults and fossils like a geologist, then put Earth’s history in order.
-- Pangaea Rebuild (MS-ESS2-3): Use fossils, glacier scratches and matching rocks to rebuild Pangaea, then predict what forms where plates meet.
-- Weather Desk (MS-ESS2-5 · ESS2-6): You are the forecaster. Read fronts, air masses, highs and lows, then predict tomorrow’s weather for each city.
-- Water’s Journey (MS-ESS2-4): Plan a water drop’s trip through the water cycle, then tag what powers every move: the Sun, gravity or cooling.
-- Earth Engine (MS-ESS2-1 · ESS2-2): Run the rock cycle: route a sample to fill rock orders, then tag what powers each step, the Sun or Earth’s heat.
-- Planet Steward (MS-ESS3-3 · ESS3-4 · ESS3-5): Find a river polluter with sensors, see how population and resource use fill a landfill, and read climate data to plan a path to 2100.
-- Hazard HQ (MS-ESS3-2): Use 50 years of hazard data to forecast floods, hurricanes and earthquakes, place warning sensors and defend a town on a budget.
-- Prospector (MS-ESS3-1): Use how resources formed to predict where copper, oil, groundwater and gold are, then manage an aquifer and a mine so they last.
+- [Moonwatch](https://turntable.thesciencehooklab.com/games/moonwatch/) (MS-ESS1-1): Use a model of the Sun, Earth and Moon to predict moon phases, make eclipses and explain the seasons.
+- [Deep Time](https://turntable.thesciencehooklab.com/games/deep-time/) (MS-ESS1-4 · LS4-1): Read rock layers, faults and fossils like a geologist, then put Earth’s history in order.
+- [Pangaea Rebuild](https://turntable.thesciencehooklab.com/games/pangaea-rebuild/) (MS-ESS2-3): Use fossils, glacier scratches and matching rocks to rebuild Pangaea, then predict what forms where plates meet.
+- [Weather Desk](https://turntable.thesciencehooklab.com/games/weather-desk/) (MS-ESS2-5 · ESS2-6): You are the forecaster. Read fronts, air masses, highs and lows, then predict tomorrow’s weather for each city.
+- [Water’s Journey](https://turntable.thesciencehooklab.com/games/waters-journey/) (MS-ESS2-4): Plan a water drop’s trip through the water cycle, then tag what powers every move: the Sun, gravity or cooling.
+- [Earth Engine](https://turntable.thesciencehooklab.com/games/earth-engine/) (MS-ESS2-1 · ESS2-2): Run the rock cycle: route a sample to fill rock orders, then tag what powers each step, the Sun or Earth’s heat.
+- [Planet Steward](https://turntable.thesciencehooklab.com/games/planet-steward/) (MS-ESS3-3 · ESS3-4 · ESS3-5): Find a river polluter with sensors, see how population and resource use fill a landfill, and read climate data to plan a path to 2100.
+- [Hazard HQ](https://turntable.thesciencehooklab.com/games/hazard-hq/) (MS-ESS3-2): Use 50 years of hazard data to forecast floods, hurricanes and earthquakes, place warning sensors and defend a town on a budget.
+- [Prospector](https://turntable.thesciencehooklab.com/games/prospector/) (MS-ESS3-1): Use how resources formed to predict where copper, oil, groundwater and gold are, then manage an aquifer and a mine so they last.
+
+## Pricing
+- Teachers can try every game free for 7 days: https://turntable.thesciencehooklab.com/#pricing
+- Turn-Table Founding: $36 a year for the first 100 teachers, locked in while they stay ($49 a year after founding spots fill), or $7 a month. Covers 6 classes and 130 students; extra sections are $15 a year.
+- If a teacher doesn't continue after the trial, their students keep a free version with 3 games (Speed Find, Cell Shop and Moonwatch).
