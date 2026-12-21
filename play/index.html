@@ -16082,7 +16082,7 @@ function mwNodeView(G,R){
 <linearGradient id="${u}m" x1="1" x2="0"><stop offset="0" stop-color="#000" stop-opacity=".85"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></linearGradient></defs>`;
   t+=`<rect width="${MW_VW}" height="${MW_H}" fill="url(#${u}b)"/>${mwStars(50,MW_VW,MW_H,51)}`;
   t+=mwSunGlow(MW_VW+30,cy,64,u);
-  t+=`<line x1="${ex}" y1="${cy}" x2="${MW_VW}" y2="${cy}" stroke="#ffd23f" stroke-width="2.5" stroke-dasharray="7 6" opacity=".9"/><text x="${MW_VW-12}" y="${cy-10}" text-anchor="end" class="mwtxt" font-size="11.5" fill="#ffd23f">to the Sun</text>`;
+  t+=`<line x1="${ex}" y1="${cy}" x2="${MW_VW}" y2="${cy}" stroke="#ffd23f" stroke-width="2.5" stroke-dasharray="7 6" opacity=".9"/><text x="${MW_VW-62}" y="${cy+24}" text-anchor="end" class="mwtxt" font-size="11.5" fill="#ffd23f">to the Sun</text>`;
   t+=`<line class="mworb" x1="${ex-40}" y1="${cy}" x2="${mx+70}" y2="${cy}" stroke="#bfe6ff" stroke-width="2" stroke-dasharray="3 5" opacity=".7"/>`;
   t+=`<g transform="translate(${ex} ${cy})">${mwEarthSmall(28,u,true)}</g><circle class="mwspot" cx="${ex+24}" cy="${cy}" r="9" fill="#000" opacity="0"/>`;
   t+=`<path class="mwcone" d="" fill="url(#${u}m)"/><g class="mwside">${mwMoonG(90,0,0,11,{dark:.9})}</g>`;
