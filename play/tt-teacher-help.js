@@ -18,6 +18,15 @@
   /* ------------------------------------------------------------------ content */
   var CHANGELOG = [
     {
+      id: '2026-12-21b', date: '2026-12-21', title: 'Game sounds and a new win screen',
+      improvements: [
+        ['Game sounds', 'Every game now plays short, quiet sounds when students pick up and place pieces, get an answer right or wrong, and earn stars. Sounds are off during Pre-Tests and Post-Tests. Students can mute them with the speaker button at the top of the screen, and the choice is remembered on that Chromebook.'],
+        ['New win screen', 'Stars now land one at a time, followed by a Science says fact and a big Next level button. When a level is not passed yet, a clear Not yet card explains what went wrong and puts Try again first.'],
+        ['Science Check after the stars', 'Students see their stars first. The Science Check question opens right after, and the Next level button waits until it is answered.'],
+        ['Smaller fixes', 'Badges now appear as a small card in the corner instead of over the game, the orange pointer no longer stays on screen after a click, and Cell Shop, Deep Time and Compound Lab no longer scroll on a 13-inch Chromebook.']
+      ]
+    },
+    {
       id: '2026-12-21', date: '2026-12-21', title: 'Eleven new games and a fairer Science Check',
       games: [
         { name: 'Particle Pen', where: 'Chemistry menu', alignment: 'MS-PS1-4 (particle motion, temperature and state when thermal energy is added or removed) and MS-PS1-6 (devices that release or absorb thermal energy).',
