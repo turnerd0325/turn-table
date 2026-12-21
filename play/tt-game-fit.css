@@ -74,8 +74,8 @@
 /* ---------- Game lane (tt-lane.js): the picture gets the play area; directions, controls and info
    cards float in one glass lane on the right that folds away ---------- */
 @media (min-width:1100px) and (min-height:480px){
-  body.ingame .tt-lane-on{--lane-w:clamp(300px,23vw,370px)}
-  body.ingame :is(#s-ng,#s-laser,#s-blackout,#s-coaster).tt-lane-on{--lane-w:clamp(300px,23vw,370px);background:linear-gradient(180deg,#eef3fb 0,#e1e8f4 100%)}
+  body.ingame .tt-lane-on{--lane-w:clamp(344px,25vw,390px)}
+  body.ingame :is(#s-ng,#s-laser,#s-blackout,#s-coaster).tt-lane-on{--lane-w:clamp(344px,25vw,390px);background:linear-gradient(180deg,#eef3fb 0,#e1e8f4 100%)}
   body.ingame :is(#s-ng,#s-laser,#s-blackout,#s-coaster).tt-lane-on:not([hidden])::before{display:none}
   body.ingame :is(#s-ng,#s-laser,#s-blackout,#s-coaster).tt-lane-on :is(.ngmain,.omain,.camain){grid-column:1 / -1!important;grid-row:2 / -1!important;margin-right:calc(var(--lane-w) + 14px)}
   body.ingame :is(#s-ng,#s-laser,#s-blackout,#s-coaster).tt-lane-on.tt-lane-off :is(.ngmain,.omain,.camain){margin-right:46px}
