@@ -66,7 +66,7 @@ footer{background:var(--night);color:#c9d3ea;margin-top:60px;padding:30px 0;font
 """
 
 def head(title, desc, path, ld, img=None):
-    img = img or SITE + '/welcome/img/og-games.jpg'
+    img = img or SITE + '/welcome/img/og-turntable.jpg'
     return (f'<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n'
             f'<title>{E(title)}</title>\n<meta name="description" content="{E(desc)}">\n'
             f'<link rel="canonical" href="{SITE}{path}">\n<meta name="robots" content="index,follow,max-image-preview:large">\n'

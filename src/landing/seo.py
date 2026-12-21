@@ -18,7 +18,7 @@ def ld_json(t,g):
       "audience":{"@type":"EducationalAudience","educationalRole":"teacher"},"educationalLevel":"Grades 6-8 (middle school)",
       "teaches":stds,"featureList":[x["name"]+": "+x["desc"] for x in g]+["Live Quiz: 4-choice trivia students answer on their Chromebooks","Quiz Board Maker: game-show review board built from NY science standards"],"abstract":"Teachers in 34 states have tried Turn-Table.",
       "author":{"@type":"Person","name":"Dennis Turner","jobTitle":"Middle school science teacher"},"publisher":{"@id":pub["@id"]},
-      "image":SITE+"/welcome/img/og-games.jpg","inLanguage":"en-US"}
+      "image":SITE+"/welcome/img/og-turntable.jpg","inLanguage":"en-US"}
     graph=[pub,app]+([{"@type":"FAQPage","mainEntity":faq}] if faq else [])
     return '<script type="application/ld+json">'+json.dumps({"@context":"https://schema.org","@graph":graph},ensure_ascii=False).replace('</','<\\/')+'</script>'
 def apply(t,g):

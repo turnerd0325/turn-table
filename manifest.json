@@ -1,7 +1,7 @@
 {
   "name": "Turn-Table™: Science Games",
   "short_name": "Turn-Table",
-  "description": "A periodic table learning game for 7th grade science.",
+  "description": "Over 40 standards-aligned science study and learning games for middle school (grades 6 to 8).",
   "start_url": "/play/",
   "scope": "/play/",
   "display": "standalone",
