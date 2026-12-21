@@ -215,3 +215,7 @@
 @media (min-width:1100px) and (min-height:480px) and (max-height:620px){
   body.ingame #s-ng.tt-lane-on .tt-lane .sfctl:not(.sfhr){flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap}
 }
+/* Pup Predictor: its two-line story made the screen 8px too tall; the bottom margin goes instead */
+@media (min-width:1100px) and (min-height:480px){
+  body.ingame #s-ng[data-g=pup].tt-lane-on:not([hidden]){padding-bottom:0}
+}

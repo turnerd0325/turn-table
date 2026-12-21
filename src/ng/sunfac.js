@@ -158,7 +158,7 @@ function sfJar(L,c,st){
 function sfLedger(L,co2,g){
   const air=Math.round(co2),pl=Math.round(g*6),tot=air+pl||1;
   return h('div',{class:'sfledger'},h('div',{class:'sfledt'},h('b',null,'Carbon ledger'),h('small',null,`${air+pl} carbon atoms in the jar`)),
-    h('div',{class:'sfbar'},h('span',{class:'air',style:`width:${air/tot*100}%`},air?`air (CO₂): ${air}`:''),h('span',{class:'pl',style:`width:${pl/tot*100}%`},pl?`plant (sugar & body): ${pl}`:'')));
+    h('div',{class:'sfbar'},h('span',{class:'air',style:`width:${air/tot*100}%`,title:`air (CO₂): ${air}`},air?(air/tot>=.4?`air (CO₂): ${air}`:air/tot>=.18?`CO₂ ${air}`:`${air}`):''),h('span',{class:'pl',style:`width:${pl/tot*100}%`,title:`plant (sugar & body): ${pl}`},pl?(pl/tot>=.55?`plant (sugar & body): ${pl}`:pl/tot>=.2?`plant ${pl}`:`${pl}`):'')));
 }
 function sfEq(st){
   return h('div',{class:'sfeq'},

@@ -168,7 +168,8 @@
     [].forEach.call(w.querySelectorAll('.el .nm'),function(n){
       if(!n.offsetParent||n.scrollWidth<=n.clientWidth+.5)return;
       var fs=parseFloat(getComputedStyle(n).fontSize)||8;
-      n.style.fontSize=Math.max(5,Math.floor(fs*(n.clientWidth-1)/n.scrollWidth*10)/10)+'px';});
+      var f=Math.max(5,Math.floor(fs*(n.clientWidth-1)/n.scrollWidth*10)/10),k=0;n.style.fontSize=f+'px';
+      while(n.scrollWidth>n.clientWidth+.5&&f>5&&k++<8){f=Math.max(5,Math.round((f-.3)*10)/10);n.style.fontSize=f+'px';}});
   }
   var q=false;
   function all(){q=false;IDS.forEach(function(id){fit(document.getElementById(id));});}
