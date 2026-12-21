@@ -20,7 +20,7 @@ SRC = pathlib.Path(__file__).resolve().parent
 GAMES = ROOT / 'src' / 'games'
 INDEX = ROOT / 'play' / 'index.html'
 
-JS_ORDER = ['shell.js', 'cell.js', 'ripple.js', 'pup.js', 'drift.js',
+JS_ORDER = ['real.js', 'shell.js', 'cell.js', 'ripple.js', 'pup.js', 'drift.js',
             'moon.js', 'strata.js', 'pangaea.js', 'weather.js',
             'courier.js', 'frozen.js', 'fields.js', 'waves.js', 'casefile.js', 'water.js', 'rocks.js', 'sunfac.js', 'siege.js', 'gravity.js', 'ppen.js', 'codeblue.js', 'ecoeng.js', 'breeder.js', 'steward.js', 'hazard.js', 'bones.js', 'prospect.js', 'matlab.js', 'signal.js', 'crash.js',
             'content.js', 'wire.js', 'test.js']
