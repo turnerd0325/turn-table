@@ -15,7 +15,7 @@
    animation frame without rebuilding gradients. Call RK.init() once (done on load below).
 
    RK.defs ids (fill="url(#...)"):
-     overlays on any shape  rk-lit (top light / bottom shade)  rk-litH (left light)  rk-sph (ball)
+     overlays on any shape  rk-lit (top light / bottom shade)  rk-paint (glossy car paint)  rk-litH (left light)  rk-sph (ball)
                             rk-cyl (rod / tyre side)  rk-gloss (clear-coat streak)  rk-ao (soft contact shadow)
      materials              rk-glass  rk-chrome  rk-steel  rk-rubber  rk-rim  rk-lamp  rk-tail  rk-cloud  rk-cloudS
      skies + water          rk-sky-day  rk-sky-storm  rk-sky-dusk  rk-sky-night  rk-sea  rk-river  rk-haze
@@ -92,6 +92,7 @@ const RK = (() => {
     x.putImageData(im, 0, 0);
     return c.toDataURL('image/png');
   }
+  const ART_IMGS = ['moon.webp', 'space.webp', 'earth-np.webp', 'earth-am.webp', 'crash-hall.webp', 'valley.webp', 'volcano.webp'], KEEP = [];
   const TILES = ['grain', 'asphalt', 'concrete', 'grass', 'rock', 'soil', 'wood', 'foam', 'ripple'];
 
   /* ---------- shared definitions ---------- */
@@ -100,6 +101,7 @@ const RK = (() => {
   function defsMarkup() {
     let t = '';
     t += lin('rk-lit', [[0, '#fff', .34], [.3, '#fff', .06], [.62, '#000', 0], [1, '#000', .34]]);
+    t += lin('rk-paint', [[0, '#fff', .5], [.1, '#fff', .16], [.44, '#fff', .04], [.5, '#000', .3], [.54, '#fff', .12], [.62, '#000', .05], [1, '#000', .42]]);   /* car paint: sky above, horizon line, floor below */
     t += lin('rk-litH', [[0, '#fff', .22], [.45, '#fff', 0], [1, '#000', .3]], 1, 0);
     t += rad('rk-sph', [[0, '#fff', .6], [.28, '#fff', .12], [.62, '#000', .05], [1, '#000', .55]], .34, .3, .78);
     t += lin('rk-cyl', [[0, '#000', .42], [.22, '#fff', .3], [.38, '#fff', .05], [.75, '#000', .2], [1, '#000', .5]], 1, 0);
@@ -134,6 +136,8 @@ const RK = (() => {
     d.setAttribute('style', 'position:absolute;width:0;height:0;overflow:hidden;pointer-events:none');
     d.innerHTML = defsMarkup();
     (document.body || document.documentElement).appendChild(d);
+    /* rendered art (play/art/*.webp): fetch and decode early so a board that repaints every frame never flickers */
+    ART_IMGS.forEach(n => { const im = new Image(); im.decoding = 'async'; im.src = 'art/' + n; KEEP.push(im); });
     /* textures: made after first paint so they never slow the page load */
     const make = () => TILES.forEach(k => { const im = document.getElementById('rk-i-' + k); if (!im) return;
       try { const u = tile(k); if (u) { [im, ...document.querySelectorAll('.rk-u-' + k)].forEach(e => { e.setAttribute('href', u); e.setAttributeNS('http://www.w3.org/1999/xlink', 'href', u); }); } } catch (e) {} });
@@ -212,7 +216,7 @@ ${T.map(([ty, w]) => `<path d="M0 ${ty}L${w} ${ty + 20}Q0 ${ty + 23} ${-w} ${ty 
     const body = 'M-74 -10C-75 -20 -72 -27 -63 -30L-44 -34C-34 -48 -22 -58 -2 -59L22 -58C36 -56 46 -46 56 -36L66 -34C74 -32 78 -26 77 -16L76 -6C75 -2 72 0 68 0H-70C-73 0 -74 -4 -74 -10Z';
     const glass = 'M-38 -35C-30 -47 -20 -53 -4 -54L20 -53C31 -51 40 -43 48 -35Z';
     let t = `<g transform="translate(${f(x)} ${f(y)}) scale(${o.flip ? -s : s} ${s})">${shadow(2, 1, 86, 7, .9)}`;
-    t += `<path d="${body}" fill="${c}"/><path d="${body}" fill="url(#rk-lit)"/>`;
+    t += `<path d="${body}" fill="${c}"/><path d="${body}" fill="url(#rk-paint)"/>`;
     t += `<path d="M-74 -12H77" stroke="${dk}" stroke-width="7" opacity=".55"/><path d="M-73 -8C-40 -7 40 -7 76 -8L75 -4C40 -3 -40 -3 -73 -4Z" fill="#1d2026" opacity=".75"/>`;
     t += `<path d="${glass}" fill="url(#rk-glass)"/><path d="M8 -54L6 -35" stroke="${dk}" stroke-width="4"/><path d="M-38 -35C-30 -47 -20 -53 -4 -54" stroke="${md}" stroke-width="2" fill="none"/>`;
     t += `<path d="M-30 -38L-8 -52L2 -52L-22 -36Z" fill="#fff" opacity=".28"/><path d="M14 -51L24 -51L12 -37L4 -37Z" fill="#fff" opacity=".18"/>`;
@@ -232,7 +236,7 @@ ${T.map(([ty, w]) => `<path d="M0 ${ty}L${w} ${ty + 20}Q0 ${ty + 23} ${-w} ${ty 
       `<g stroke="#b9c1ca" stroke-width="1.3">${[...Array(12)].map((_, i) => `<path d="M${-120 + i * 13} -102v82"/>`).join('')}</g><rect x="-128" y="-104" width="156" height="86" rx="3" fill="url(#rk-lit)" opacity=".8"/>` +
       `<rect x="-128" y="-104" width="156" height="5" fill="#cdd3da"/><rect x="-128" y="-22" width="156" height="5" fill="#9aa3ad"/>`;
     if (o.label) t += `<text x="-50" y="-55" text-anchor="middle" font-size="17" font-weight="900" fill="#1f2937">${o.label}</text>`;
-    t += `<path d="M30 -16V-86C30 -89 32 -90 35 -90H62C67 -90 70 -88 72 -84L90 -56L98 -50C101 -48 102 -45 102 -42V-16Z" fill="${c}"/><path d="M30 -16V-86C30 -89 32 -90 35 -90H62C67 -90 70 -88 72 -84L90 -56L98 -50C101 -48 102 -45 102 -42V-16Z" fill="url(#rk-lit)"/>`;
+    t += `<path d="M30 -16V-86C30 -89 32 -90 35 -90H62C67 -90 70 -88 72 -84L90 -56L98 -50C101 -48 102 -45 102 -42V-16Z" fill="${c}"/><path d="M30 -16V-86C30 -89 32 -90 35 -90H62C67 -90 70 -88 72 -84L90 -56L98 -50C101 -48 102 -45 102 -42V-16Z" fill="url(#rk-paint)"/>`;
     t += `<path d="M40 -84H63C66 -84 67 -83 68 -81L84 -56H40Z" fill="url(#rk-glass)"/><path d="M52 -82L62 -82L48 -58L40 -58Z" fill="#fff" opacity=".22"/><path d="M58 -56V-20" stroke="${dk}" stroke-width="1.2"/><rect x="44" y="-50" width="9" height="2.4" rx="1.2" fill="${dk}"/>`;
     t += `<rect x="96" y="-40" width="7" height="10" rx="2" fill="url(#rk-lamp)"/><rect x="94" y="-26" width="10" height="9" rx="2" fill="#2a2e35"/><path d="M32 -64H28V-54H32" fill="#2a2e35"/>`;
     t += `<rect x="-134" y="-20" width="240" height="10" rx="2" fill="#2a2e35"/><rect x="-134" y="-20" width="240" height="10" rx="2" fill="url(#rk-lit)" opacity=".6"/><rect x="-132" y="-17" width="6" height="7" fill="url(#rk-tail)"/>`;

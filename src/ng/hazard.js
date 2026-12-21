@@ -126,22 +126,19 @@ const hzRain=(n,op,seed)=>{let s=seed||3,t='';const r=()=>(s=(s*9301+49297)%2332
 const HZ_FLOOD_ICON={A:'tree',B:'tree',G:'pine',C:'town',F:'mill',E:'farm',D:'town2',H:'marsh'};
 function hzFloodArt(G){const S=G.st,L=G.L,T=S.res?(S.t||0):0;
   let t=`<defs>${hzLG('hzv1','#a7d58a','#e9e2a8',true)}${hzLG('hzriv','#4fb3e8','#1f6fb8')}${hzVig}<radialGradient id="hzhill" cx=".3" cy=".1" r=".8"><stop offset="0" stop-color="#7fbf5e"/><stop offset="1" stop-color="#7fbf5e" stop-opacity="0"/></radialGradient></defs>
-  <rect width="${HZ_W}" height="${HZ_H}" fill="url(#hzv1)"/><rect width="${HZ_W}" height="240" fill="url(#hzhill)"/>${RK.tex([0,0,HZ_W,HZ_H],'grass',.85)}${RK.tex([0,0,HZ_W,HZ_H],'rock',.22)}<rect width="${HZ_W}" height="${HZ_H}" fill="url(#rk-litH)" opacity=".5"/>
-  <g fill="none" stroke="#6a8a4a" stroke-opacity=".28" stroke-width="2">${[60,110,160,200,240,290].map((y,i)=>`<path d="M0 ${y}q190 ${-18+i*4} 380 ${4-i*2}t380 ${-6+i}"/>`).join('')}</g>
-  <text x="742" y="64" text-anchor="end" font-size="13" font-weight="800" fill="#4a6a2a" opacity=".8">contour lines = height</text>`;
-  /* river and flood plain */
-  t+=`<path d="M0 404q180-28 360-12t400-18V420H0z" fill="#6a8a3a" opacity=".35"/><path d="M-10 402q190-30 370-12t400-20" stroke="#c9b98a" stroke-width="36" fill="none" stroke-linecap="round"/><path d="M-10 402q190-30 370-12t400-20" stroke="#8a7a4a" stroke-width="31" fill="none" stroke-linecap="round" opacity=".5"/><path d="M-10 402q190-30 370-12t400-20" stroke="#2f7fbe" stroke-width="26" fill="none" stroke-linecap="round"/><path d="M-10 398q190-30 370-12t400-20" stroke="#6ab8e8" stroke-width="8" fill="none" stroke-linecap="round" opacity=".55"/>${RK.tex('M-10 389q190-30 370-12t400-20V402q-210 8-400 20T-10 415Z','ripple',.9)}<path d="M-10 402q190-30 370-12t400-20" stroke="#e6f6ff" stroke-width="1.6" stroke-dasharray="10 34" fill="none" opacity=".6"/>`;
+  <rect width="${HZ_W}" height="${HZ_H}" fill="#6f8f4a"/><image href="art/valley.webp" width="${HZ_W}" height="${HZ_H}" preserveAspectRatio="none"/>
+  ${hzPill(748,22,'brown lines = height, every 20 m',{anchor:'end',fs:12,op:.85})}`;
+  /* river and flood plain are in the valley picture */
   HZ_ZONES.forEach(z=>{const on=S.site===z.id,pk=S.top===z.id,n=L.floods[z.id],ic=HZ_FLOOD_ICON[z.id],cx=z.x+z.w-38,cy=z.y+z.h-10;
     let deco='';
-    if(ic==='tree')deco=hzTree(cx-10,cy,1.05,'#3f8f45')+hzTree(cx+18,cy+4,.85,'#4f9f4a');
-    else if(ic==='pine')deco=hzPine(cx-14,cy,1)+hzPine(cx+8,cy+4,.85)+hzPine(cx+26,cy,1.05);
+    if(ic==='tree'||ic==='pine')deco='';   /* the forest is in the valley picture */
     else if(ic==='town'||ic==='town2')deco=hzHouse(cx-18,cy,.9)+hzHouse(cx+12,cy-2,.9,{roof:'#3a6aa8'})+(ic==='town'?hzHouse(cx-48,cy+2,.8,{roof:'#8a5aa8'}):'');
     else if(ic==='mill')deco=`<g transform="translate(${cx} ${cy})"><rect x="-16" y="-26" width="28" height="26" fill="#c8a070" stroke="#6a4a2a" stroke-width="1.5"/><path d="M-19 -25L-2 -38 15 -25z" fill="#8a4a2a"/><circle cx="20" cy="-12" r="12" fill="none" stroke="#6a4a2a" stroke-width="3"/><path d="M8 -12h24M20 -24v24" stroke="#6a4a2a" stroke-width="2"/></g>`;
-    else if(ic==='farm')deco=`<g transform="translate(${cx-40} ${cy-28})">${[0,1,2,3,4].map(i=>`<path d="M0 ${i*7}h70" stroke="#a8862a" stroke-width="3.4" opacity=".7"/>`).join('')}<path d="M70 -6v40" stroke="#6a4a2a" stroke-width="2"/></g>`;
+    else if(ic==='farm')deco='';
     else deco=`<g>${hzReeds(cx-30,cy,9)}</g>`;
     const dots=[...Array(n)].map((_,i)=>`<circle cx="${z.x+16+(i%12)*14}" cy="${z.y+58+Math.floor(i/12)*14}" r="5.6" fill="#1f6fd0" stroke="#fff" stroke-width="1.6"/>`).join('');
     t+=`<g data-z="${z.id}" role="button" tabindex="0" aria-label="Zone ${z.id}, ${z.n}, ${z.el} meters above the river, ${n} floods" class="hzz${on?' on':''}">
-      <rect x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" rx="14" fill="#fff" fill-opacity="${on?.42:.22}" stroke="${on?'#2153d6':pk?'#e07a1a':'#fff'}" stroke-width="${on||pk?4.5:2}" stroke-dasharray="${on||pk?'':'7 5'}"/>
+      <rect x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" rx="14" fill="#fff" fill-opacity="${on?.34:.1}" stroke="${on?'#2153d6':pk?'#e07a1a':'#fff'}" stroke-width="${on||pk?4.5:2}" stroke-dasharray="${on||pk?'':'7 5'}"/>
       ${deco}<rect x="${z.x+8}" y="${z.y+8}" width="${Math.min(z.w-16,(z.id+' · '+z.n).length*9.6+16)}" height="26" rx="13" fill="#fff" opacity=".95"/><text x="${z.x+16}" y="${z.y+27}" font-size="16" font-weight="900" fill="#1b2a4a">${z.id} · ${z.n}</text>
       <text x="${z.x+12}" y="${z.y+50}" font-size="13" font-weight="900" fill="#2a3a5a" stroke="#fff" stroke-width="3" paint-order="stroke">${z.el} m up</text>${dots}${n?'':hzTxt(z.x+12,z.y+70,'no floods',13,'#bff5c6')}
       ${on?`<g transform="translate(${z.x+z.w-36} ${z.y+30})"><rect x="-26" y="-14" width="52" height="28" rx="3" fill="#f2c23a" stroke="#7a5a0a" stroke-width="2"/><path d="M-30 -12l30-16 30 16z" fill="#c84a3a" stroke="#7a2a1a" stroke-width="2"/><text y="6" text-anchor="middle" font-size="11" font-weight="900" fill="#3a2a0a">SCHOOL</text></g>`:''}</g>`;});
@@ -221,11 +218,10 @@ function hzWaveArt(G){const S=G.st,L=G.L,ts=L.kind==='tsunami',T=S.res?(S.t||0):
 /* L5: volcano observatory */
 function hzVolcArt(G){const S=G.st,L=G.L,T=S.res?(S.t||0):0,er=T>.35,ready=['red','orange'].includes(S.top);
   let t=`<defs>${hzLG('hzsk5','#2a3a6a','#c88a6a',true)}${hzLG('hzvo','#7a5a44','#3a2a20',true)}${hzVig}<radialGradient id="hzlv" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe07a"/><stop offset=".5" stop-color="#ff7a2a"/><stop offset="1" stop-color="#ff5a1a" stop-opacity="0"/></radialGradient></defs>
-    ${RK.sky(HZ_W,HZ_H,'dusk',{horizon:372})}${RK.stars(HZ_W,140,40,3)}${hzCloud(80,50,.8,'#e8d8d0',.5)}${RK.ridge(440,300,22,4,'#5a4a62',{haze:.25,h:372})}
-    <path d="M10 372L190 150q26-12 52 0L420 372z" fill="#6a5240"/>${RK.tex('M10 372L190 150q26-12 52 0L420 372z','rock',1)}<path d="M216 146L242 150L420 372H216Z" fill="#1a120c" opacity=".38"/><path d="M10 372L190 150L200 152L60 372Z" fill="#e8b48a" opacity=".18"/><path d="M10 372L190 150q26-12 52 0L420 372z" fill="url(#hzvo)" opacity=".45"/><path d="M190 150q26-12 52 0l-6 18h-40z" fill="#2a1a10"/><path d="M200 168l-40 90M232 168l50 110M216 170v80" stroke="#2a1a10" stroke-width="3" opacity=".35"/>
+    <rect width="${HZ_W}" height="${HZ_H}" fill="#3a3558"/><image href="art/volcano.webp" width="${HZ_W}" height="${HZ_H}" preserveAspectRatio="none"/>${RK.stars(HZ_W,110,30,3)}
     <ellipse cx="216" cy="152" rx="28" ry="9" fill="url(#hzlv)" opacity="${.55+L.gas[3]/2400*.3}"/>
     ${[0,1,2,3].map(i=>`<circle cx="${216+i*10}" cy="${126-i*24}" r="${14+i*8}" fill="url(#rk-cloudS)" opacity="${.92-i*.08}"/>`).join('')}
-    <path d="M0 372h440v48H0z" fill="#4a6a32"/><path d="M0 372h440v48H0z" fill="url(#rk-t-grass)" pointer-events="none"/><path d="M0 372h440v48H0z" fill="url(#rk-lit)" opacity=".35"/>${RK.tex([0,372,440,48],'grass',1)}<rect y="372" width="440" height="48" fill="url(#rk-lit)" opacity=".5"/>${hzPine(30,380,1)}${hzPine(400,384,1.1)}${hzPine(372,378,.9)}${hzHouse(70,392,1,{})}${hzHouse(100,398,.9,{roof:'#3a6aa8'})}${hzHouse(330,396,.95,{})}${hzHouse(300,402,.8,{roof:'#8a5aa8'})}${hzTxt(200,410,'Valley towns',14,'#fff','middle')}`;
+    ${hzPine(30,380,1)}${hzPine(400,384,1.1)}${hzPine(372,378,.9)}${hzHouse(70,392,1,{})}${hzHouse(100,398,.9,{roof:'#3a6aa8'})}${hzHouse(330,396,.95,{})}${hzHouse(300,402,.8,{roof:'#8a5aa8'})}${hzTxt(200,410,'Valley towns',14,'#fff','middle')}`;
   if(er){const k=Math.min(1,(T-.35)/.65);t+=`<g pointer-events="none">${[0,1,2,3,4].map(i=>`<circle cx="${216+(i-2)*16*k}" cy="${140-k*(40+i*24)}" r="${18+k*(18+i*8)}" fill="url(#rk-cloudS)" opacity="${.92-i*.1}"/>`).join('')}<path d="M196 150q-20 60-50 120M236 150q30 70 60 130" stroke="#ff7a2a" stroke-width="${6*k}" fill="none" stroke-linecap="round"/></g>`;
     if(T>=1)t+=hzPill(216,48,ready?'Erupted. The valley was ready.':'Erupted. No one was warned!',{anchor:'middle',bg:ready?'#1f9d55':'#e5484d',fg:'#fff',fs:15});}
   const ch=(y0,vals,mx,col,lab,unit)=>{let s=`<g transform="translate(446 ${y0})"><rect width="302" height="124" rx="12" fill="#0f1d3a" opacity=".92"/><text x="12" y="22" font-size="16" font-weight="900" fill="${col}">${lab}</text><text x="290" y="22" text-anchor="end" font-size="13" font-weight="800" fill="#9fb4d8">${unit}</text>`;
