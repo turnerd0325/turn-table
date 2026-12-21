@@ -14,9 +14,9 @@ def ld_json(t,g):
     pub={"@type":"Organization","@id":"https://thesciencehooklab.com/#org","name":"The Science Hook Lab","url":"https://thesciencehooklab.com"}
     app={"@type":"WebApplication","@id":SITE+"/#app","name":"Turn-Table","url":SITE+"/",
       "applicationCategory":"EducationalApplication","operatingSystem":"Web browser, ChromeOS",
-      "description":"Standards-aligned science games for middle school (grades 6 to 8). The science is the game: students find elements, build atoms, run separation machines, build cells, drive the Moon through its phases and more. Teachers get class codes, per-class game switches, Pre-Test and Post-Test growth reports, a live 4-choice quiz and a game-show quiz board builder.",
+      "description":"Over 40 standards-aligned science study and learning games for middle school (grades 6 to 8). Most review games ask a couple of science questions, then reward students with game time that has nothing to do with science. In Turn-Table, the game is the science: students find elements, build atoms, run separation machines, build cells, drive the Moon through its phases and more. Teachers get class codes, per-class game switches, Pre-Test and Post-Test growth reports, a live 4-choice quiz and a game-show quiz board builder.",
       "audience":{"@type":"EducationalAudience","educationalRole":"teacher"},"educationalLevel":"Grades 6-8 (middle school)",
-      "teaches":stds,"featureList":[x["name"]+": "+x["desc"] for x in g]+["Live Quiz: 4-choice trivia students answer on their Chromebooks","Quiz Board Maker: game-show review board built from NY science standards"],
+      "teaches":stds,"featureList":[x["name"]+": "+x["desc"] for x in g]+["Live Quiz: 4-choice trivia students answer on their Chromebooks","Quiz Board Maker: game-show review board built from NY science standards"],"abstract":"Teachers in 34 states have tried Turn-Table.",
       "author":{"@type":"Person","name":"Dennis Turner","jobTitle":"Middle school science teacher"},"publisher":{"@id":pub["@id"]},
       "image":SITE+"/welcome/img/og-games.jpg","inLanguage":"en-US"}
     graph=[pub,app]+([{"@type":"FAQPage","mainEntity":faq}] if faq else [])

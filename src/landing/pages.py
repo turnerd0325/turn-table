@@ -81,8 +81,8 @@ def head(title, desc, path, ld, img=None):
             '<a href="/games/">All games</a><a href="/standards/">Standards</a><a href="/#pricing">Pricing</a>'
             '<a href="/play/">Student sign-in</a><a class="cta" href="/play/?teacher=new">Free 7-day trial</a></div></header>\n<main class="wrap">\n')
 
-FOOT = ('</main>\n<footer><div class="wrap"><p><b>Turn-Table</b> is standards-aligned science games for middle school (grades 6 to 8), '
-        'built by Dennis Turner, a 7th grade science teacher in New York. A <a href="https://thesciencehooklab.com">Science Hook Lab</a> product.</p>'
+FOOT = ('</main>\n<footer><div class="wrap"><p><b>Turn-Table</b> is over 40 standards-aligned science study and learning games for middle school (grades 6 to 8), '
+        'built by Dennis Turner, a 7th grade science teacher in New York. Teachers in 34 states have tried it. A <a href="https://thesciencehooklab.com">Science Hook Lab</a> product.</p>'
         '<p><a href="/">Home</a> · <a href="/games/">All games</a> · <a href="/standards/">Standards</a> · <a href="/privacy/">Privacy and student data</a> · '
         '<a href="/terms/">Terms</a> · <a href="/refund/">Refunds</a></p></div></footer>\n</body>\n</html>\n')
 
@@ -162,6 +162,8 @@ def build(games, SD):
         b += '</div><div>'
         if p.get('miss'): b += '<h2>When a student gets it wrong</h2>' + ''.join(f'<p>{E(x)}</p>' for x in p['miss'])
         b += f'<h2>Standards</h2><ul class="std">{std_li}</ul></div></div>\n'
+        if g['name'] != 'Explore the Table': b += ('<h2>Why it’s different</h2><p>Most review games ask a couple of science questions, then reward students with game time that has nothing to do with science. '
+              f'In Turn-Table, the game is the science: in {E(g["name"])}, every move is a science decision, so students can only win by understanding it.</p>\n')
         b += ('<h2>Using it in class</h2><div class="box"><ul>'
               '<li>Students sign in on a Chromebook with a nickname, a 4-digit PIN and your class code. No student email or real name.</li>'
               '<li>Every move is a science decision. Students predict first, and misses explain the science instead of just marking it wrong.</li>'
@@ -169,11 +171,11 @@ def build(games, SD):
               + '<li>Switch the game on or off for each class, assign it with an optional due date, and see every student’s scores on your dashboard.</li>'
               '</ul></div>\n')
         b += (f'<h2>More {E(subj["name"].lower())} games</h2><div class="grid">' + ''.join(card(x) for x in rel) + '</div>'
-              f'<p><a href="/games/{subj["slug"]}/">See all {E(subj["name"].lower())} games</a> · <a href="/games/">See all {len(games)} games</a></p>\n')
+              f'<p><a href="/games/{subj["slug"]}/">See all {E(subj["name"].lower())} games</a> · <a href="/games/">See all science study and learning games</a></p>\n')
         b += ('<h2>Questions teachers ask</h2><dl class="faq">'
               f'<dt>What grade is {E(g["name"])} for?</dt><dd>Middle school science, grades 6 to 8. It is built on '
               + (', '.join(f'{std_org(c)} MS-{c}' for c in codes) or 'science practice 7') + '.</dd>'
-              f'<dt>Is {E(g["name"])} free?</dt><dd>Teachers can try every Turn-Table game free for 7 days. After that it is part of a Turn-Table membership, which covers all {len(games)} games. '
+              f'<dt>Is {E(g["name"])} free?</dt><dd>Teachers can try every Turn-Table game free for 7 days. After that it is part of a Turn-Table membership, which covers every game. '
               + ('It is also one of the 3 games in the free version. ' if g['name'] in FREE else '') + '<a href="/#pricing">See pricing</a>.</dd>'
               '<dt>Do students need to install anything?</dt><dd>No. It runs in the browser on Chromebooks, laptops and tablets.</dd></dl>\n')
         ld = [ORG, APP, lr, c_ld]
@@ -203,16 +205,16 @@ def build(games, SD):
     c_html, c_ld = crumbs([('Turn-Table', '/'), ('Games', None)])
     il = {"@type": "ItemList", "name": "Turn-Table middle school science games", "itemListElement": [
         {"@type": "ListItem", "position": i + 1, "url": f'{SITE}/games/{slug(g["name"])}/', "name": g['name']} for i, g in enumerate(games)]}
-    b = c_html + (f'<h1>{len(games)} Middle School Science Games and Interactive Simulations</h1>'
-                  f'<p class="lead">Every Turn-Table game is built on a middle school NGSS standard, and the science is the game: students predict, build and test, '
-                  f'and every wrong move explains the science. Together the games cover {len(std_games)} middle school standards in life, physical, and Earth and space science.</p>'
+    b = c_html + (f'<h1>Over 40 Science Study and Learning Games and Interactive Simulations for Middle School</h1>'
+                  f'<p class="lead">Most review games ask a couple of science questions, then reward students with game time that has nothing to do with science. In Turn-Table, the game is the science: students predict, build and test, '
+                  f'and every wrong move explains the science. All {len(games)} games are built on middle school NGSS standards and together cover {len(std_games)} of them. Teachers in 34 states have tried it.</p>'
                   '<div class="btns"><a class="btn go" href="/play/?teacher=new">Try every game free for 7 days</a><a class="btn ghost" href="/standards/">Find a game by standard</a></div>')
     for s in SUBJ_ORDER:
         subj, gs = SUBJECTS[s], [g for g in games if g['subj'] == s]
         b += (f'<h2 id="{subj["slug"]}"><a href="/games/{subj["slug"]}/" style="color:inherit;text-decoration:none">{E(subj["name"])}</a> <small class="note">{len(gs)} games</small></h2>'
               '<div class="grid">' + ''.join(card(g) for g in gs) + '</div>')
-    write(path, head(f'{len(games)} Middle School Science Games and Interactive Simulations (NGSS) | Turn-Table',
-                     trim(f'{len(games)} standards-aligned science games and interactive simulations for grades 6 to 8, covering {len(std_games)} NGSS middle school standards. Built for Chromebooks.'),
+    write(path, head(f'Over 40 Middle School Science Study and Learning Games (NGSS) | Turn-Table',
+                     trim(f'Over 40 science study and learning games and interactive simulations for grades 6 to 8, covering {len(std_games)} NGSS middle school standards. Teachers in 34 states have tried it.'),
                      path, [ORG, APP, il, c_ld]) + b + FOOT)
 
     # ---------- one page per standard ----------
