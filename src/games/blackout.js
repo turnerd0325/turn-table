@@ -331,7 +331,7 @@ function boHintUI(){
   const nm={w:'wire',S:'switch',B:'battery',L:'bulb'},list=Object.keys(cnt).map(t=>cnt[t]+' '+nm[t]+(cnt[t]>1?'s':''));
   b.hidden=n===0;b.replaceChildren(...[n>=1?h('div',null,I('bulb'),' ',h('b',null,'Clue: '),d.clue):null,
     n>=2?h('div',null,I('lens'),' ',h('b',null,'Pieces: '),'This level can be solved with '+Object.keys(d.sol.parts).length+' pieces: '+andList(list)+'.'+(d.sol.flip?' You will also need to flip a battery.':'')):null,
-    n>=3?h('div',null,I('eye'),' ',h('b',null,'Answer: '),'The teal dashes on the board show where the pieces go.'+(d.sol.flip?' The teal box shows which battery to flip.':'')):null]);
+    n>=3?h('div',null,I('eye'),' ',h('b',null,'Answer: '),'The teal dashes on the board show where the pieces go.'+(d.sol.flip?' The teal box shows which battery to flip.':'')):null].filter(Boolean));
 }
 $('boHint').onclick=()=>{if(BO.hint<3){BO.hint++;boRender();}};
 $('boTest').onclick=boRunTests;

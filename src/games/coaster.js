@@ -309,7 +309,7 @@ function caHintUI(){
   const b=$('caHintBox');b.hidden=n===0;
   b.replaceChildren(...[n>=1?h('div',null,I('bulb'),' ',h('b',null,'Clue: '),L.clue):null,
     n>=2?h('div',null,I('lens'),' ',h('b',null,'Tip: '),`The best start hill is between ${Math.max(L.pts[0].lo,L.par-2)} and ${L.par+2} m tall.`):null,
-    n>=3?h('div',null,I('eye'),' ',h('b',null,'Answer: '),`Start at ${L.par} m.${sp.length?' Use a '+sp.join(', ')+'.':''}${st} The teal marks show where.`):null]);
+    n>=3?h('div',null,I('eye'),' ',h('b',null,'Answer: '),`Start at ${L.par} m.${sp.length?' Use a '+sp.join(', ')+'.':''}${st} The teal marks show where.`):null].filter(Boolean));
 }
 $('caHint').onclick=()=>{if(CAS.hint<3){CAS.hint++;caRender();}};
 $('caLaunch').onclick=caLaunch;

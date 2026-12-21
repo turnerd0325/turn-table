@@ -105,9 +105,9 @@
   /* subject games: the game's info cards join the bottom of the lane */
   body.ingame #s-ng.tt-lane-on .stg>.stg-dock{position:fixed!important;right:12px!important;left:auto!important;top:auto!important;bottom:10px!important;width:var(--lane-w)!important;
     max-height:var(--dock-max,min(46vh,340px))!important;z-index:21;padding:8px!important;border-radius:18px}
-  body.ingame #s-ng.tt-lane-on .stg>.stg-dock.tt-mini{max-height:46px!important;overflow:hidden!important;cursor:pointer;padding:6px 8px!important}
+  body.ingame #s-ng.tt-lane-on .stg>.stg-dock.tt-mini{max-height:50px!important;overflow:hidden!important;cursor:pointer;padding:6px 8px!important}
   body.ingame #s-ng.tt-lane-on .stg>.stg-dock.tt-mini::after{content:"Show \25B4";position:absolute;right:10px;top:8px;font:800 12px/1 Inter,system-ui,sans-serif;color:#fff;background:#2153d6;border-radius:999px;padding:6px 10px;box-shadow:0 2px 6px rgba(33,83,214,.35)}
-  body.ingame #s-ng.tt-lane-on .stg>.stg-dock.tt-mini.tt-open{max-height:min(62vh,420px)!important;overflow:auto!important;cursor:auto;box-shadow:0 18px 48px rgba(8,16,44,.4);z-index:25}
+  body.ingame #s-ng.tt-lane-on .stg>.stg-dock.tt-mini.tt-open{max-height:calc(100vh - var(--lane-top,110px) - 20px)!important;overflow:auto!important;cursor:auto;box-shadow:0 18px 48px rgba(8,16,44,.4);z-index:25}
   body.ingame #s-ng.tt-lane-on .stg>.stg-dock.tt-mini.tt-open::after{content:none}
   body.ingame .tt-lane-on .tt-lane-body.tt-more{box-shadow:0 12px 32px rgba(8,16,44,.22),inset 0 -18px 14px -14px rgba(27,42,82,.35)}
   body.ingame #s-ng.tt-lane-on .stg>.stg-tog{display:none}
@@ -132,4 +132,51 @@
   body.ingame #s-sep.tt-lane-on .tt-lane .sxrun #sxRun{flex:1 1 100%}
   body.ingame #s-sep.tt-lane-on #sxResult:not([hidden]){position:fixed;z-index:30;left:50%;top:50%;transform:translate(-50%,-50%);width:min(620px,calc(100vw - var(--lane-w) - 60px));max-height:calc(100vh - 40px);overflow:auto;
     margin-left:calc(var(--lane-w) / -2);box-shadow:0 24px 60px rgba(8,16,44,.45)}
+}
+
+/* Level story in the top line: when it is cut to two lines, a Read button opens the whole story (tt-lane.js) */
+@media (min-width:1100px) and (min-height:480px){
+  body.ingame :is(#s-ng,#s-laser,#s-blackout,#s-coaster,#s-evidence) .clue.cacl{position:relative}
+  body.ingame :is(#s-ng,#s-laser,#s-blackout,#s-coaster,#s-evidence) .clue.cacl.tt-story-cut{cursor:pointer}
+  body.ingame :is(#s-ng,#s-laser,#s-blackout,#s-coaster,#s-evidence) .clue.cacl.tt-story-open{z-index:30}
+  body.ingame .clue.cacl .tt-story-more{flex:none;align-self:center;margin-left:4px;border:0;border-radius:999px;background:#2153d6;color:#fff;font:800 12px/1 Inter,system-ui,sans-serif;padding:6px 10px;cursor:pointer;box-shadow:0 2px 6px rgba(33,83,214,.3)}
+  body.ingame .clue.cacl .tt-story-more:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
+  body.ingame .clue.cacl .tt-story-more[hidden]{display:none}
+  body.ingame .clue.cacl .tt-story-pop{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:60;background:#fff;color:#1b2a4a;border-radius:14px;padding:12px 14px;
+    box-shadow:0 18px 48px rgba(8,16,44,.35),0 0 0 1px rgba(27,42,82,.12);font-size:15px;line-height:1.4;cursor:auto;white-space:normal;max-height:60vh;overflow:auto}
+  body.ingame .clue.cacl .tt-story-pop b{display:block;font-size:16px;margin-bottom:4px;white-space:normal}
+  body.ingame .clue.cacl .tt-story-pop[hidden]{display:none}
+}
+
+/* Hint cards float over the game picture, clear of the lane (tt-lane.js keeps them out of the lane) */
+@media (min-width:1100px) and (min-height:480px){
+  body.ingame .tt-lane-on .hintfloat{left:calc((100vw - var(--lane-w) - 26px) / 2);width:min(760px,calc(100vw - var(--lane-w) - 64px));max-height:calc(100vh - var(--lane-top,110px) - 24px);overflow:auto}
+  body.ingame .tt-lane-on.tt-lane-off .hintfloat{left:calc((100vw - 46px) / 2);width:min(760px,calc(100vw - 110px))}
+}
+
+/* Folded info cards show only the first card's title next to Show, never half a line of text */
+@media (min-width:1100px) and (min-height:480px){
+  body.ingame #s-ng.tt-lane-on .stg>.stg-dock.tt-mini:not(.tt-open) [class$=card]>:not(:first-child),
+  body.ingame #s-ng.tt-lane-on .stg>.stg-dock.tt-mini:not(.tt-open) [class$=card]~[class$=card],
+  body.ingame #s-ng.tt-lane-on .stg>.stg-dock.tt-mini:not(.tt-open) [class$=col]>:not([class$=card]),
+  body.ingame #s-ng.tt-lane-on .stg>.stg-dock.tt-mini:not(.tt-open) [class$=col]~*{display:none!important}
+  body.ingame #s-ng.tt-lane-on .stg>.stg-dock.tt-mini:not(.tt-open) [class$=card]{padding-right:76px!important}
+}
+
+/* Separation Station: the machines sit above the belt in rows across the picture (not in the lane) */
+@media (min-width:1100px) and (min-height:480px){
+  body.ingame #s-sep.tt-lane-on #sxTools{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:6px;width:100%}
+  body.ingame #s-sep.tt-lane-on #sxTools .tool{width:auto;min-width:0;margin:0}
+}
+/* Short screens (Chromebooks with the browser bar): a tighter lane so the controls fit without scrolling */
+@media (min-width:1100px) and (min-height:480px) and (max-height:700px){
+  body.ingame .tt-lane-on .tt-lane-body{padding:6px;gap:6px}
+  body.ingame .tt-lane-on .tt-lane .coach{padding:6px 10px!important;font-size:14.5px!important;line-height:1.3!important}
+  body.ingame .tt-lane-on .tt-lane .coach .gd-txt{font-size:14.5px!important}
+  body.ingame #s-sep.tt-lane-on .tt-lane .clue{padding:6px 10px!important}
+  body.ingame #s-sep.tt-lane-on .tt-lane .clue b{font-size:18px!important}
+  body.ingame #s-sep.tt-lane-on .tt-lane .clue span{font-size:14px!important}
+  body.ingame #s-sep.tt-lane-on .tt-lane .spgoal{font-size:13.5px}
+  body.ingame #s-sep.tt-lane-on .tt-lane #sxRun{font-size:17px!important;padding:8px 12px}
+  body.ingame #s-sep.tt-lane-on #sxTools .tool{padding:3px 8px}
 }

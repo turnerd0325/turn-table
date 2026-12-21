@@ -3522,7 +3522,7 @@ button.pnwr .pnsw{width:34px;height:14px;border-radius:5px;box-shadow:inset 0 0 
 .tm{font-size:.5em;vertical-align:super;line-height:0;margin-left:.08em;font-weight:600;letter-spacing:0}
 </style>
 <link rel="stylesheet" href="tt-theme.css?v=6">
-<link rel="stylesheet" href="tt-game-fit.css?v=5">
+<link rel="stylesheet" href="tt-game-fit.css?v=7">
 <link rel="stylesheet" href="tt-game-look.css?v=1">
 </head>
 <body>
@@ -4498,7 +4498,7 @@ button.pnwr .pnsw{width:34px;height:14px;border-radius:5px;box-shadow:inset 0 0 
 <script src="tt-getting-started.js?v=3"></script>
 <script src="tt-teacher-help.js?v=8"></script>
 <script src="tt-game-fit.js?v=3"></script>
-<script src="tt-lane.js?v=3"></script>
+<script src="tt-lane.js?v=5"></script>
 <script src="tt-quizbank.js?v=3"></script>
 <script src="tt-topics.js?v=3"></script>
 <script src="tt-qpick.js?v=1"></script>
@@ -9491,7 +9491,7 @@ function lzHintUI(){
   const names=LZ_ORDER.filter(t=>cnt[t]).map(t=>cnt[t]+' '+LZT[t][0].toLowerCase()+(cnt[t]>1&&t!=='B'?'s':cnt[t]>1?'s':''));
   b.hidden=n===0;b.replaceChildren(...[n>=1?h('div',null,I('bulb'),' ',h('b',null,'Clue: '),d.clue):null,
     n>=2?h('div',null,I('lens'),' ',h('b',null,'Pieces: '),'This level can be solved with '+d.par+' piece'+(d.par>1?'s':'')+': '+andList(names)+'.'):null,
-    n>=3?h('div',null,I('eye'),' ',h('b',null,'Answer: '),'The dashed squares on the maze show where the pieces go. Click them to flip.'):null]);
+    n>=3?h('div',null,I('eye'),' ',h('b',null,'Answer: '),'The dashed squares on the maze show where the pieces go. Click them to flip.'):null].filter(Boolean));
 }
 function lzWin(){
   const d=lzCur(),n=lzUsed(),stars=n<=d.par?3:n<=d.par+1?2:1;
@@ -9862,7 +9862,7 @@ function boHintUI(){
   const nm={w:'wire',S:'switch',B:'battery',L:'bulb'},list=Object.keys(cnt).map(t=>cnt[t]+' '+nm[t]+(cnt[t]>1?'s':''));
   b.hidden=n===0;b.replaceChildren(...[n>=1?h('div',null,I('bulb'),' ',h('b',null,'Clue: '),d.clue):null,
     n>=2?h('div',null,I('lens'),' ',h('b',null,'Pieces: '),'This level can be solved with '+Object.keys(d.sol.parts).length+' pieces: '+andList(list)+'.'+(d.sol.flip?' You will also need to flip a battery.':'')):null,
-    n>=3?h('div',null,I('eye'),' ',h('b',null,'Answer: '),'The teal dashes on the board show where the pieces go.'+(d.sol.flip?' The teal box shows which battery to flip.':'')):null]);
+    n>=3?h('div',null,I('eye'),' ',h('b',null,'Answer: '),'The teal dashes on the board show where the pieces go.'+(d.sol.flip?' The teal box shows which battery to flip.':'')):null].filter(Boolean));
 }
 $('boHint').onclick=()=>{if(BO.hint<3){BO.hint++;boRender();}};
 $('boTest').onclick=boRunTests;
@@ -10495,7 +10495,7 @@ function evHintUI(){
   b.hidden=n===0;
   b.replaceChildren(...[n>=1?h('div',null,I('bulb'),' ',h('b',null,'Clue: '),L.clue):null,
     n>=2?h('div',null,I('lens'),' ',h('b',null,'Tip: '),L.kind==='powder'?'This sample can be named with '+cs.par+' test'+(cs.par>1?'s':'')+'. On the field guide, find a column where just one suspect is different.':'You can prove this one with '+cs.par+' test'+(cs.par>1?'s':'')+'. Strong proof tools are the green ones.'):null,
-    n>=3?h('div',null,I('eye'),' ',h('b',null,'Best tools: '),cs.set.map(nm).join(' + ')+' (ringed in gold).'):null]);
+    n>=3?h('div',null,I('eye'),' ',h('b',null,'Best tools: '),cs.set.map(nm).join(' + ')+' (ringed in gold).'):null].filter(Boolean));
 }
 
 /* ---------- start ---------- */
@@ -10826,7 +10826,7 @@ function caHintUI(){
   const b=$('caHintBox');b.hidden=n===0;
   b.replaceChildren(...[n>=1?h('div',null,I('bulb'),' ',h('b',null,'Clue: '),L.clue):null,
     n>=2?h('div',null,I('lens'),' ',h('b',null,'Tip: '),`The best start hill is between ${Math.max(L.pts[0].lo,L.par-2)} and ${L.par+2} m tall.`):null,
-    n>=3?h('div',null,I('eye'),' ',h('b',null,'Answer: '),`Start at ${L.par} m.${sp.length?' Use a '+sp.join(', ')+'.':''}${st} The teal marks show where.`):null]);
+    n>=3?h('div',null,I('eye'),' ',h('b',null,'Answer: '),`Start at ${L.par} m.${sp.length?' Use a '+sp.join(', ')+'.':''}${st} The teal marks show where.`):null].filter(Boolean));
 }
 $('caHint').onclick=()=>{if(CAS.hint<3){CAS.hint++;caRender();}};
 $('caLaunch').onclick=caLaunch;

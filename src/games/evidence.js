@@ -587,7 +587,7 @@ function evHintUI(){
   b.hidden=n===0;
   b.replaceChildren(...[n>=1?h('div',null,I('bulb'),' ',h('b',null,'Clue: '),L.clue):null,
     n>=2?h('div',null,I('lens'),' ',h('b',null,'Tip: '),L.kind==='powder'?'This sample can be named with '+cs.par+' test'+(cs.par>1?'s':'')+'. On the field guide, find a column where just one suspect is different.':'You can prove this one with '+cs.par+' test'+(cs.par>1?'s':'')+'. Strong proof tools are the green ones.'):null,
-    n>=3?h('div',null,I('eye'),' ',h('b',null,'Best tools: '),cs.set.map(nm).join(' + ')+' (ringed in gold).'):null]);
+    n>=3?h('div',null,I('eye'),' ',h('b',null,'Best tools: '),cs.set.map(nm).join(' + ')+' (ringed in gold).'):null].filter(Boolean));
 }
 
 /* ---------- start ---------- */

@@ -11,7 +11,7 @@
   var SIDE='.ngside,.oside,.caside',MAIN='.ngmain,.omain,.camain,.evgrid,#s-sep .factory-wrap';
   /* what floats in the lane for the two games that are laid out their own way */
   var OWN={'s-evidence':['.coach','.evbtns','#evSide'],
-    's-sep':['.clue','.spgoal','.coach','.kh:has(+#sxTools)','#sxTools','.sxrun','#sxHintBox','#sxMsg']};
+    's-sep':['.clue','.spgoal','.coach','.sxrun','#sxHintBox','#sxMsg']};
   var mq=window.matchMedia('(min-width:1100px) and (min-height:480px)');
   var KEY='tt_lane_off';
   var off={};try{off=JSON.parse(sessionStorage.getItem(KEY)||'{}')||{};}catch(e){}
@@ -47,6 +47,8 @@
     var l=laneOf(s),body=l.querySelector('.tt-lane-body');fold=s.querySelector(':scope>.tt-lane-fold');
     if(!body.__ttObs){body.__ttObs=1;mo2.observe(body,{childList:true,subtree:true,characterData:true});}
     parts(s).forEach(function(p){if(p.parentNode!==body){remember(p);body.appendChild(p);}});
+    /* a hint card floats over the game picture; inside the glass lane it would be cut by the lane */
+    [].forEach.call(body.querySelectorAll('.hintfloat'),function(hb){remember(hb);s.appendChild(hb);});
     var before=(on(s)?1:0)+(s.classList.contains('tt-lane-off')?2:0);
     s.classList.add('tt-lane-on');
     var isOff=!!off[key(s)];s.classList.toggle('tt-lane-off',isOff);
@@ -71,13 +73,21 @@
     var dock=s.querySelector('.stg>.stg-dock'),ih=0;
     if(dock&&!s.classList.contains('tt-lane-off')){
       /* the controls come first; the info cards get the room that is left, or fold to one line */
-      var laneH=window.innerHeight-top-10,need=body.scrollHeight+2,room=laneH-need-8,nat=dock.scrollHeight;
-      var mini=room<Math.min(nat,130);
+      var laneH=window.innerHeight-top-10,need=body.scrollHeight+2,room=laneH-need-8;
+      /* measure the cards at full size (a folded dock hides all but its title) */
+      var wasMini=dock.classList.contains('tt-mini');if(wasMini)dock.classList.remove('tt-mini');
+      var nat=dock.scrollHeight;if(wasMini)dock.classList.add('tt-mini');
+      /* the cards show in full or fold to one title line with Show: never half a card */
+      var mini=room<nat+2;
       dock.classList.toggle('tt-mini',mini);
-      if(!mini){dock.classList.remove('tt-open');dock.style.setProperty('--dock-max',Math.max(60,Math.min(room,Math.round(window.innerHeight*.5)))+'px');}
+      if(!mini){dock.classList.remove('tt-open');dock.style.setProperty('--dock-max',Math.max(60,room)+'px');}
       if(!dock.__ttMini){dock.__ttMini=1;
         dock.addEventListener('click',function(e){if(dock.classList.contains('tt-mini')&&!dock.classList.contains('tt-open')){e.preventDefault();e.stopPropagation();dock.classList.add('tt-open');}},true);
         document.addEventListener('pointerdown',function(e){if(dock.classList.contains('tt-open')&&!dock.contains(e.target))dock.classList.remove('tt-open');},true);}
+      /* a new result or explained miss opens folded cards, so the student sees it */
+      var msg=dock.querySelector('.ppmsg');
+      if(mini&&msg&&dock.__ttMsg!==msg){dock.classList.add('tt-open');setTimeout(function(){try{msg.scrollIntoView({block:'nearest'});}catch(e){}},30);}
+      dock.__ttMsg=msg;
       ih=(mini?46:Math.ceil(Math.min(nat+2,parseFloat(dock.style.getPropertyValue('--dock-max'))||nat)))+8;
     }
     if(info)info.style.height=ih+'px';
@@ -137,6 +147,15 @@
     /* anything the sums missed (a message line, the page padding): shrink until nothing scrolls */
     var over=document.documentElement.scrollHeight-window.innerHeight;
     if(over>0&&cs>20){cs=Math.max(20,cs-Math.ceil(over/rows)-1);w.style.setProperty('--cs',cs+'px');}
+    names(w);
+  }
+  /* long element names (Praseodymium, Rutherfordium) get a smaller size so the whole name fits its square */
+  function names(w){
+    [].forEach.call(w.querySelectorAll('.el .nm'),function(n){n.style.fontSize='';});
+    [].forEach.call(w.querySelectorAll('.el .nm'),function(n){
+      if(!n.offsetParent||n.scrollWidth<=n.clientWidth+.5)return;
+      var fs=parseFloat(getComputedStyle(n).fontSize)||8;
+      n.style.fontSize=Math.max(5,Math.floor(fs*(n.clientWidth-1)/n.scrollWidth*10)/10)+'px';});
   }
   var q=false;
   function all(){q=false;IDS.forEach(function(id){fit(document.getElementById(id));});}
@@ -147,5 +166,45 @@
     new MutationObserver(later).observe(s,{attributes:true,attributeFilter:['hidden']});
     if(window.ResizeObserver){var ro=new ResizeObserver(later);s.querySelectorAll(':scope>.hud,#spLast,#spLegend,#exLegend').forEach(function(e){ro.observe(e);});}
     s.querySelectorAll('#spTable,#trTable,#exTable,#spLegend,#exLegend,#spLast,.play>div:first-child').forEach(function(t){new MutationObserver(later).observe(t,{childList:true});});});
+  later();
+})();
+
+/* Turn-Table: the level story in the top line.
+   On computer and Chromebook screens the story shares the top line with the score and help
+   buttons, so a long one is cut to two lines. When it is cut, a "Read" button shows, and the
+   whole story opens in a card under the line (tap, click, Enter or hover), so no words are lost. */
+(function(){
+  'use strict';
+  var SEL=':is(#s-ng,#s-laser,#s-blackout,#s-coaster,#s-evidence) .clue.cacl';
+  function chips(){return [].slice.call(document.querySelectorAll(SEL));}
+  function textOf(c){var s=c.querySelector(':scope>span');return s?s:null;}
+  function close(c){c.classList.remove('tt-story-open');var p=c.querySelector('.tt-story-pop');if(p)p.hidden=true;var b=c.querySelector('.tt-story-more');if(b)b.setAttribute('aria-expanded','false');}
+  function open(c){var s=textOf(c);if(!s)return;var p=c.querySelector('.tt-story-pop');
+    if(!p){p=document.createElement('div');p.className='tt-story-pop';p.setAttribute('role','note');c.appendChild(p);}
+    p.innerHTML='';var nm=c.querySelector(':scope>b');if(nm){var t=document.createElement('b');t.textContent=nm.textContent;p.appendChild(t);}
+    var body=document.createElement('div');body.innerHTML=s.innerHTML;p.appendChild(body);p.hidden=false;c.classList.add('tt-story-open');
+    var b=c.querySelector('.tt-story-more');if(b)b.setAttribute('aria-expanded','true');}
+  function check(c){
+    var s=textOf(c);if(!s)return;
+    var cut=s.offsetParent&&(s.scrollHeight>s.clientHeight+1||s.scrollWidth>s.clientWidth+1);
+    var b=c.querySelector('.tt-story-more');
+    if(cut&&!b){b=document.createElement('button');b.type='button';b.className='tt-story-more';b.textContent='Read';
+      b.setAttribute('aria-label','Read the whole story');b.setAttribute('aria-expanded','false');
+      b.addEventListener('click',function(e){e.stopPropagation();c.__ttPinned=!c.__ttPinned;c.__ttPinned?open(c):close(c);});c.appendChild(b);}
+    if(b)b.hidden=!cut;
+    c.classList.toggle('tt-story-cut',!!cut);
+    if(!cut)close(c);else if(c.classList.contains('tt-story-open'))open(c);
+    if(!c.__tts){c.__tts=1;
+      c.addEventListener('mouseenter',function(){if(c.classList.contains('tt-story-cut'))open(c);});
+      c.addEventListener('mouseleave',function(){if(!c.__ttPinned)close(c);});
+      c.addEventListener('click',function(e){if(!c.classList.contains('tt-story-cut')||e.target.closest('.tt-story-pop'))return;c.__ttPinned=!c.__ttPinned;c.__ttPinned?open(c):close(c);});
+      document.addEventListener('pointerdown',function(e){if(!c.contains(e.target)){c.__ttPinned=false;close(c);}},true);
+      document.addEventListener('keydown',function(e){if(e.key==='Escape'&&c.classList.contains('tt-story-open')){c.__ttPinned=false;close(c);}});
+      var s2=textOf(c);if(s2)new MutationObserver(function(){c.__ttPinned=false;close(c);later();}).observe(s2,{childList:true,subtree:true,characterData:true});}
+  }
+  var q=false;function later(){if(q)return;q=true;requestAnimationFrame(function(){q=false;chips().forEach(check);});}
+  addEventListener('resize',later);
+  new MutationObserver(later).observe(document.body,{attributes:true,attributeFilter:['class']});
+  ['s-ng','s-laser','s-blackout','s-coaster','s-evidence'].forEach(function(id){var s=document.getElementById(id);if(s)new MutationObserver(later).observe(s,{attributes:true,attributeFilter:['hidden']});});
   later();
 })();
