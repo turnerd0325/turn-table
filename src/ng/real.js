@@ -92,7 +92,7 @@ const RK = (() => {
     x.putImageData(im, 0, 0);
     return c.toDataURL('image/png');
   }
-  const ART_IMGS = ['moon.webp', 'space.webp', 'earth-np.webp', 'earth-am.webp', 'crash-hall.webp', 'valley.webp', 'volcano.webp'], KEEP = [];
+  const ART_IMGS = ['moon.webp', 'space.webp', 'earth-np.webp', 'earth-am.webp', 'crash-hall.webp', 'valley.webp', 'volcano.webp', 'truck.webp', 'car.webp', 'school.webp', 'jupiter.webp'], KEEP = [];
   const TILES = ['grain', 'asphalt', 'concrete', 'grass', 'rock', 'soil', 'wood', 'foam', 'ripple'];
 
   /* ---------- shared definitions ---------- */
