@@ -13533,7 +13533,7 @@ const RK = (() => {
     x.putImageData(im, 0, 0);
     return c.toDataURL('image/png');
   }
-  const ART_IMGS = ['moon.webp', 'space.webp', 'earth-np.webp', 'earth-am.webp', 'crash-hall.webp', 'valley.webp', 'volcano.webp'], KEEP = [];
+  const ART_IMGS = ['moon.webp', 'space.webp', 'earth-np.webp', 'earth-am.webp', 'crash-hall.webp', 'valley.webp', 'volcano.webp', 'truck.webp', 'car.webp', 'school.webp', 'jupiter.webp'], KEEP = [];
   const TILES = ['grain', 'asphalt', 'concrete', 'grass', 'rock', 'soil', 'wood', 'foam', 'ripple'];
 
   /* ---------- shared definitions ---------- */
@@ -18130,9 +18130,9 @@ function scBoard(G){
 <linearGradient id="scMod" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9eef8"/><stop offset="1" stop-color="#8a95b8"/></linearGradient>
 <pattern id="scPanel" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#1d3f8a"/><path d="M0 0H8V8" stroke="#6fa0ff" stroke-width=".8" fill="none"/></pattern>
 <radialGradient id="scPlanet" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#7fc4ff"/><stop offset=".6" stop-color="#2f6bc0"/><stop offset="1" stop-color="#0b2a5a"/></radialGradient></defs>
-<rect width="${W}" height="${H}" fill="url(#scSpace)"/><ellipse cx="180" cy="70" rx="200" ry="90" fill="url(#scNeb)"/><ellipse cx="560" cy="190" rx="220" ry="80" fill="url(#scNeb2)"/>`;
-  t+=`<g class="scl0">${scStars(70,1,W,.8,.5)}</g><g class="scl1">${scStars(40,2,W,1.1,.75)}</g>`;
-  t+=`<circle cx="70" cy="${H+150}" r="190" fill="url(#scPlanet)"/><path d="M-120 ${H+40}a190 190 0 0 1 380 0" stroke="#bfe6ff" stroke-width="3" fill="none" opacity=".35"/>`;
+<rect width="${W}" height="${H}" fill="url(#scSpace)"/><image href="art/space.webp" width="${W}" height="${H}" preserveAspectRatio="xMidYMid slice"/><ellipse cx="560" cy="190" rx="220" ry="80" fill="url(#scNeb2)" opacity=".4"/>`;
+  t+=`<g class="scl0" opacity=".35">${scStars(30,1,W,.8,.5)}</g><g class="scl1">${scStars(40,2,W,1.1,.75)}</g>`;
+  t+=`<circle cx="70" cy="${H+150}" r="190" fill="url(#scPlanet)"/><image href="art/earth-am.webp" x="-120" y="${H-40}" width="380" height="380"/><path d="M-120 ${H+40}a190 190 0 0 1 380 0" stroke="#bfe6ff" stroke-width="3" fill="none" opacity=".35"/>`;
   t+=`<g class="scl2">${scStars(18,3,W,1.6,1)}</g>`;
   /* distance ruler */
   t+=`<path d="M${X(lo)} ${TY+42}H${X(hi)}" stroke="#3a4a7a" stroke-width="2"/>`;
@@ -21434,16 +21434,16 @@ GV_LEVELS.forEach(L=>{if(L.kind==='sling')L.sol=gvSlingSolve(L);if(L.kind==='orb
 /* ---- drawing ---- */
 function gvBody(t,x,y,s){
   const B=GV_B[t]||{},r=(s||B.r);
-  if(t==='jupiter')return `<g transform="translate(${x} ${y})"><circle r="${r}" fill="#d9a066"/><path d="M${-r} -6h${2*r}M${-r*.9} 4h${1.8*r}M${-r*.7} 13h${1.4*r}" stroke="#a8683a" stroke-width="4" opacity=".7"/><ellipse cx="${r*.3}" cy="8" rx="6" ry="3.5" fill="#c0502a"/><circle r="${r}" fill="url(#gvShade)"/></g>`;
-  if(t==='earth')return `<g transform="translate(${x} ${y})"><circle r="${r}" fill="#3f8fe0"/><path d="M-8 -10c5 2 4 7 -1 9s-3 8 2 9M5 -12c3 3 8 2 9 6" fill="none" stroke="#5fbf5a" stroke-width="5" stroke-linecap="round"/><circle r="${r}" fill="url(#gvShade)"/></g>`;
-  return `<g transform="translate(${x} ${y})"><circle r="${r}" fill="#c9c4bc"/><circle cx="-3" cy="-2" r="2.4" fill="#a8a29a"/><circle cx="3" cy="4" r="1.6" fill="#a8a29a"/><circle r="${r}" fill="url(#gvShade)"/></g>`;
+  /* rendered bodies (play/art): Jupiter's belts, Earth from real coastlines, the Moon's seas and craters */
+  const img={jupiter:'jupiter.webp',earth:'earth-am.webp'}[t]||'moon.webp';
+  return `<g transform="translate(${x} ${y})"><circle r="${r}" fill="${B.c||'#999'}"/><image href="art/${img}" x="${-r}" y="${-r}" width="${2*r}" height="${2*r}"/><circle r="${r}" fill="url(#gvShade)"/>${t==='earth'?`<circle r="${r+1.5}" fill="none" stroke="#8fd0ff" stroke-opacity=".45" stroke-width="2"/>`:''}</g>`;
 }
 function gvSpace(){
   let t=`<defs><radialGradient id="gvShade" cx=".35" cy=".35" r=".75"><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient>
     <radialGradient id="gvStar"><stop offset="0" stop-color="#fff8d0"/><stop offset=".4" stop-color="#ffd24a"/><stop offset="1" stop-color="#ff8a1a" stop-opacity="0"/></radialGradient>
     <radialGradient id="gvNeb" cx=".7" cy=".3" r=".8"><stop offset="0" stop-color="#5a3aa8" stop-opacity=".55"/><stop offset="1" stop-color="#0a0f2a" stop-opacity="0"/></radialGradient></defs>
-    <rect width="760" height="420" fill="#0a0f2a"/><rect width="760" height="420" fill="url(#gvNeb)"/>`;
-  for(let i=0;i<70;i++){const x=(i*97)%760,y=(i*53+i*i)%420,r=(i%5?.8:1.6);t+=`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" opacity="${.3+(i%4)*.15}" class="${i%7?'':'gvtw'}"/>`;}
+    <rect width="760" height="420" fill="#0a0f2a"/><image href="art/space.webp" width="760" height="420" preserveAspectRatio="xMidYMid slice"/><rect width="760" height="420" fill="url(#gvNeb)" opacity=".5"/>`;
+  for(let i=0;i<14;i++){const x=(i*97)%760,y=(i*53+i*i)%420;t+=`<circle cx="${x}" cy="${y}" r="1.3" fill="#fff" opacity=".7" class="${i%3?'':'gvtw'}"/>`;}
   return t;
 }
 function gvProbe(x,y,a){return `<g transform="translate(${x} ${y}) rotate(${a||0})" class="gvprobe"><path d="M-9 -5 L9 0 L-9 5 L-6 0Z" fill="#e9edf5" stroke="#8a97b4" stroke-width="1.2"/><rect x="-6" y="-12" width="5" height="7" fill="#4f95ff"/><rect x="-6" y="5" width="5" height="7" fill="#4f95ff"/></g>`;}
@@ -21521,7 +21521,7 @@ const GV_TABLE=keys=>h('table',{class:'gvtab'},h('tr',null,h('th',null,'Planet')
 
 function gvCalcSvg(S){
   const done=k=>S.r>k||(S.r===k&&S.mark);
-  let t=`<rect width="760" height="300" fill="#0d1838"/>`;for(let i=0;i<40;i++)t+=`<circle cx="${(i*89)%760}" cy="${(i*37)%170}" r="${i%5?.8:1.5}" fill="#fff" opacity=".55"/>`;
+  let t=`<rect width="760" height="300" fill="#0d1838"/><image href="art/space.webp" width="760" height="300" preserveAspectRatio="xMidYMid slice"/>`;
   t+=`<path d="M0 232 C120 222 260 236 400 226 S640 222 760 230 V300 H0Z" fill="#4f7a34"/><rect y="250" width="760" height="50" fill="#5f8a3a"/>`;
   [[190,'#c0703a'],[250,'#8a5a9a'],[560,'#3a7ac0'],[620,'#c0a03a']].forEach(([x,c])=>{t+=`<rect x="${x}" y="212" width="34" height="26" fill="${c}"/><path d="M${x-4} 214 L${x+17} 196 L${x+38} 214Z" fill="#6a3a2a"/><rect x="${x+12}" y="224" width="9" height="14" fill="#3a2a1a"/><rect x="${x+4}" y="218" width="7" height="6" fill="#ffe27a"/>`;});
   [[150],[320],[480],[690]].forEach(([x])=>{t+=`<rect x="${x-2}" y="222" width="4" height="16" fill="#5a3a1a"/><circle cx="${x}" cy="214" r="12" fill="#2f6a2f"/>`;});
@@ -24500,11 +24500,10 @@ function hzPlanArt(G){const S=G.st,L=G.L,i=G.i,R=S.res,T=R?(S.t||0):0,has=k=>S.a
     t+=`<defs>${hzLG('hzsk8','#8fcfff','#eaf6ff',true)}${hzLG('hzgd8','#a88a5a','#6a4a2a',true)}</defs>${RK.sky(HZ_W,HZ_H,'day',{horizon:340})}${hzCloud(120,60,1)}${hzCloud(640,50,.8)}<path d="M0 340h760v80H0z" fill="url(#hzgd8)"/><path d="M0 340h760v80H0z" fill="url(#rk-t-soil)" pointer-events="none"/><path d="M0 340h760v80H0z" fill="url(#rk-lit)" opacity=".35"/><rect y="334" width="${HZ_W}" height="8" fill="#6aa84a"/>${hzTree(60,338,1.3)}${hzTree(700,338,1.2)}`;
     if(shake)t+=`<path d="M0 360l40-6 40 8 40-8 40 6M560 370l40-8 40 8 40-6 40 6" stroke="#3a2a1a" stroke-width="3" fill="none"/>`;
     t+=`<g transform="translate(${380+shake} 334)">${has('iso')?[-170,-90,-10,70,150].map(x=>`<rect x="${x}" y="-16" width="26" height="16" rx="4" fill="#2a3a5a"/><path d="M${x+3} -8h20" stroke="#8a9ab8" stroke-width="2"/>`).join(''):''}
-      <g transform="translate(0 ${has('iso')?-16:0})"><rect x="-200" y="-200" width="400" height="200" fill="#c98a5e"/>${RK.tex([-200,-200,400,200],'concrete',1)}<g stroke="#8a5a3a" stroke-width="1" opacity=".45">${[...Array(25)].map((_,k)=>`<path d="M-200 ${-192+k*8}h400"/>`).join('')}</g><rect x="-200" y="-200" width="400" height="200" fill="url(#rk-litH)"/><rect x="-200" y="-12" width="400" height="12" fill="#8a8f96"/><path d="M-210 -200h420l-20-24h-380z" fill="#5a636e"/><path d="M-210 -200h420l-20-24h-380z" fill="url(#rk-lit)"/>
-      ${[-150,-75,0,75,150].map(x=>[-176,-104].map(y=>`<rect x="${x-24}" y="${y}" width="48" height="40" rx="3" fill="url(#rk-glass)" stroke="#e8e2d8" stroke-width="3"/><path d="M${x} ${y}v40" stroke="#8a6a3a"/>`).join('')).join('')}
-      ${has('brace')?`<path d="M-200 -200L0 0M0 -200L-200 0M0 -200L200 0M200 -200L0 0" stroke="#4a5260" stroke-width="7"/>`:''}
-      ${has('glass')?`<rect x="-44" y="-96" width="88" height="96" fill="#9fd8ff" stroke="#4a7ab8" stroke-width="3" opacity=".92"/><path d="M-44 -48h88M0 -96v96" stroke="#4a7ab8" stroke-width="2"/>`:`<rect x="-22" y="-60" width="44" height="60" fill="#7a4a2a"/>`}
-      <path d="M190 -224v-50" stroke="#5a6270" stroke-width="3"/><path d="M190 -274h30v18h-30z" fill="#e5484d"/></g></g>${hzPill(380,90,'School',{anchor:'middle',fs:16})}`;
+      <g transform="translate(0 ${has('iso')?-16:0})">${RK.shadow(10,2,230,10,.9)}<image href="art/school.webp" x="-210" y="-170" width="420" height="169.5"/>
+      ${has('brace')?`<path d="M-196 -146L-4 -8M-4 -146L-196 -8M4 -146L196 -8M196 -146L4 -8" stroke="#4a5260" stroke-width="7" stroke-linecap="round"/><path d="M-196 -146L-4 -8M-4 -146L-196 -8M4 -146L196 -8M196 -146L4 -8" stroke="#9aa3ad" stroke-width="2.4" stroke-linecap="round"/>`:''}
+      ${has('glass')?`<rect x="-46" y="-104" width="92" height="92" fill="url(#rk-glass)" stroke="#c9ced4" stroke-width="4"/><path d="M-46 -58h92M0 -104v92" stroke="#c9ced4" stroke-width="3"/><path d="M-36 -98l20 0-34 40v-20z" fill="#fff" opacity=".35"/>`:''}
+      <path d="M180 -162v-60" stroke="#8a929c" stroke-width="3"/><path d="M180 -222h30v18h-30z" fill="#c8202a"/></g></g>${hzPill(380,90,'School',{anchor:'middle',fs:16})}`;
     if(has('drill'))t+=hzPill(640,300,'Drills: drop, cover, hold on',{anchor:'middle',bg:'#1f9d55',fg:'#fff',fs:13});
     if(dmg>30)t+=`<g pointer-events="none" stroke="#3a1a0a" stroke-width="4" fill="none">${[[230,170],[480,180],[300,240],[540,250],[400,160],[260,280]].slice(0,Math.round(dmg/12)).map(([x,y])=>`<path d="M${x} ${y}l14 22-10 18 16 20"/>`).join('')}</g>`;}
   else{const dmgN=R&&T>=1?Math.round(10*R.v/L.base):0,surge=R?Math.sin(Math.min(1,T)*Math.PI)*(has('dune')?24:has('wall')?18:46):0,beach=has('wall')?6:has('sand')?34:24;
@@ -26123,8 +26122,10 @@ const crRefl=(m,y)=>`<g clip-path="url(#crrc)" opacity=".22" pointer-events="non
 const crVig=`<rect width="${CR_W}" height="${CR_H}" fill="url(#crvig)" pointer-events="none"/>`;
 const crArrow=(x1,y,len,col,lab,up)=>{const x2=x1+len,d=Math.sign(len)||1;return `<g filter="url(#crglow)"><path d="M${x1} ${y}H${x2-d*14}" stroke="${col}" stroke-width="8" stroke-linecap="round"/><path d="M${x2} ${y}l${-d*18} -12v24z" fill="${col}"/></g>${lab?crTxt((x1+x2)/2,y+(up?-14:30),lab,15,col,'middle'):''}`;};
 const crStar=(x,y,r)=>`<path d="${[...Array(16)].map((_,i)=>{const a=i*Math.PI/8,rr=i%2?r*.45:r;return (i?'L':'M')+(x+Math.cos(a)*rr).toFixed(1)+' '+(y+Math.sin(a)*rr).toFixed(1);}).join('')}Z" fill="#ffd23f" stroke="#ff7a1a" stroke-width="3"/>`;
-function crCar(x,y,col,flip,s){return RK.car(x,y+1,{col:col==='#e5484d'?'#c8202a':col,flip,s:s||1});}
-function crTruck(x,y,col,s){return RK.truck(x,y,{col:col==='#2f7ae0'?'#2b66c6':col,s:s||1,label:'2,000 kg'});}
+/* photo vehicles (Dreamina, cut out): wheels touch y; the truck faces right, the car faces left */
+const CR_IMG={truck:{w:245,h:132.3,x:-134},car:{w:170,h:64.6,x:-85}};
+function crTruck(x,y,col,s){s=s||1;const I=CR_IMG.truck;return `<g transform="translate(${x} ${y}) scale(${s})">${RK.shadow(-8,18,128,7,.95)}<image href="art/truck.webp" x="${I.x}" y="${(18.5-I.h).toFixed(1)}" width="${I.w}" height="${I.h}"/>${crTxt(-40,-66,'2,000 kg',18,'#1f2937','middle').replace('stroke="#1a1f2e"','stroke="#fff"')}</g>`;}
+function crCar(x,y,col,flip,s){s=s||1;const I=CR_IMG.car;if(!I.h)return RK.car(x,y+1,{col:col==='#e5484d'?'#c8202a':col,flip,s});return `<g transform="translate(${x} ${y}) scale(${flip?s:-s} ${s})">${RK.shadow(0,16,84,6,.95)}<image href="art/car.webp" x="${I.x}" y="${(17-I.h).toFixed(1)}" width="${I.w}" height="${I.h}"/></g>`;}
 function crCart(x,y,m,col,lab){const w=Math.round(70+m*14),dk=RK.shade(col,-.4);return `<g transform="translate(${x} ${y})">${RK.shadow(w/2+4,6,w*.62,5,.8)}<rect x="2" y="-12" width="${w-4}" height="6" rx="2" fill="#3a3f47"/><rect x="0" y="-46" width="${w}" height="36" rx="6" fill="${col}"/><rect x="0" y="-46" width="${w}" height="36" rx="6" fill="url(#rk-lit)"/>${RK.tex([0,-46,w,36],'grain',.5)}<rect x="0" y="-46" width="${w}" height="5" rx="2.5" fill="url(#rk-steel)"/><rect x="3" y="-15" width="${w-6}" height="2" fill="${dk}" opacity=".6"/><rect x="${w-5}" y="-38" width="5" height="20" rx="2" fill="url(#rk-chrome)"/><rect x="0" y="-38" width="5" height="20" rx="2" fill="url(#rk-chrome)"/>${RK.wheel(16,-4,9,{spokes:0})}${RK.wheel(w-16,-4,9,{spokes:0})}${crTxt(w/2,-22,lab,15,'#fff','middle')}${crTxt(w/2,-56,m+' kg',14,'#ffe8a0','middle')}</g>`;}
 const crCartW=m=>Math.round(70+m*14);
 function crEgg(x,y,cr){return `<g transform="translate(${x} ${y})">${cr?'':RK.shadow(4,30,18,4,.6)}<path d="M0 -27C13 -27 21 -8 21 5C21 18 12 26 0 26C-12 26 -21 18 -21 5C-21 -8 -13 -27 0 -27Z" fill="#f1dfc2"/><path d="M0 -27C13 -27 21 -8 21 5C21 18 12 26 0 26C-12 26 -21 18 -21 5C-21 -8 -13 -27 0 -27Z" fill="url(#rk-sph)"/>${RK.tex('M0 -27C13 -27 21 -8 21 5C21 18 12 26 0 26C-12 26 -21 18 -21 5C-21 -8 -13 -27 0 -27Z','grain',.7)}<ellipse cx="-7" cy="-11" rx="4" ry="7" fill="#fff" opacity=".7" transform="rotate(14 -7 -11)"/>${cr?'<path d="M-19 -2l7 5 6-8 7 7 6-6 8 5" stroke="#6a4a24" stroke-width="2.2" fill="none" stroke-linejoin="round"/><path d="M-12 8q4 14 -10 22h44q-14-8-10-22" fill="#f5b81a" opacity=".9"/><ellipse cx="4" cy="30" rx="26" ry="5" fill="#f5c52e" opacity=".9"/><ellipse cx="0" cy="29" rx="8" ry="2.5" fill="#fff" opacity=".45"/>':''}</g>`;}

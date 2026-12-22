@@ -67,9 +67,9 @@ function scBoard(G){
 <linearGradient id="scMod" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9eef8"/><stop offset="1" stop-color="#8a95b8"/></linearGradient>
 <pattern id="scPanel" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#1d3f8a"/><path d="M0 0H8V8" stroke="#6fa0ff" stroke-width=".8" fill="none"/></pattern>
 <radialGradient id="scPlanet" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#7fc4ff"/><stop offset=".6" stop-color="#2f6bc0"/><stop offset="1" stop-color="#0b2a5a"/></radialGradient></defs>
-<rect width="${W}" height="${H}" fill="url(#scSpace)"/><ellipse cx="180" cy="70" rx="200" ry="90" fill="url(#scNeb)"/><ellipse cx="560" cy="190" rx="220" ry="80" fill="url(#scNeb2)"/>`;
-  t+=`<g class="scl0">${scStars(70,1,W,.8,.5)}</g><g class="scl1">${scStars(40,2,W,1.1,.75)}</g>`;
-  t+=`<circle cx="70" cy="${H+150}" r="190" fill="url(#scPlanet)"/><path d="M-120 ${H+40}a190 190 0 0 1 380 0" stroke="#bfe6ff" stroke-width="3" fill="none" opacity=".35"/>`;
+<rect width="${W}" height="${H}" fill="url(#scSpace)"/><image href="art/space.webp" width="${W}" height="${H}" preserveAspectRatio="xMidYMid slice"/><ellipse cx="560" cy="190" rx="220" ry="80" fill="url(#scNeb2)" opacity=".4"/>`;
+  t+=`<g class="scl0" opacity=".35">${scStars(30,1,W,.8,.5)}</g><g class="scl1">${scStars(40,2,W,1.1,.75)}</g>`;
+  t+=`<circle cx="70" cy="${H+150}" r="190" fill="url(#scPlanet)"/><image href="art/earth-am.webp" x="-120" y="${H-40}" width="380" height="380"/><path d="M-120 ${H+40}a190 190 0 0 1 380 0" stroke="#bfe6ff" stroke-width="3" fill="none" opacity=".35"/>`;
   t+=`<g class="scl2">${scStars(18,3,W,1.6,1)}</g>`;
   /* distance ruler */
   t+=`<path d="M${X(lo)} ${TY+42}H${X(hi)}" stroke="#3a4a7a" stroke-width="2"/>`;
