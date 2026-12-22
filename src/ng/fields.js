@@ -65,8 +65,8 @@ function fgBoard(G){
     `<linearGradient id="fgShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".35"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient></defs>`+
     `<rect width="${FG_W}" height="${FG_H}" fill="url(#fgTurf)"/>`+
     Array.from({length:Math.ceil(FG_W/52)},(_,i)=>i%2?`<rect x="${i*52}" y="0" width="52" height="${FG_H}" fill="#fff" opacity=".045"/>`:'').join('')+
-    `<rect width="${FG_W}" height="${FG_H}" fill="url(#fgBlade)"/>`+
-    `<rect x="0" y="0" width="${FG_W}" height="8" fill="url(#fgWood)"/><rect x="0" y="${FG_H-8}" width="${FG_W}" height="8" fill="url(#fgWood)"/><rect x="0" y="8" width="${FG_W}" height="16" fill="url(#fgShade)"/>`+
+    RK.tex([0,0,FG_W,FG_H],'grass',.55)+`<rect width="${FG_W}" height="${FG_H}" fill="url(#fgBlade)"/>`+
+    `<rect x="0" y="0" width="${FG_W}" height="8" fill="url(#fgWood)"/>${RK.tex([0,0,FG_W,8],'wood',.7)}<rect x="0" y="${FG_H-8}" width="${FG_W}" height="8" fill="url(#fgWood)"/>${RK.tex([0,FG_H-8,FG_W,8],'wood',.7)}<rect x="0" y="8" width="${FG_W}" height="16" fill="url(#fgShade)"/>`+
     `<rect x="${FG_X0-18}" y="${FG_Y0-16}" width="44" height="32" rx="8" fill="#1f8a52" opacity=".85" stroke="#7fd6a6" stroke-width="1.5" stroke-opacity=".6"/><text x="${FG_X0+4}" y="${FG_Y0+30}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#bff0d4" opacity=".8" letter-spacing="1">TEE</text>`;
   if(S.field){const src=L.slots.map((s,i)=>({x:s[1],y:s[2],q:s[4]!=null?s[4]:set[i]})).filter(s=>s.q);
     for(let gx=40;gx<FG_W;gx+=40)for(let gy=30;gy<FG_H;gy+=36){let fx=0,fy=0;src.forEach(s=>{const dx=gx-s.x,dy=gy-s.y,r=Math.max(16,Math.hypot(dx,dy)),q=L.steel?-Math.abs(s.q):s.q;fx+=q*dx/r**3;fy+=q*dy/r**3;});

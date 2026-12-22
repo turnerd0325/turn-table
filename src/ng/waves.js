@@ -87,7 +87,7 @@ function wvCastle(x,y,s,id){
   return `<g class="wvcastle" transform="translate(${x} ${y}) scale(${s})"><g class="wvcin">
 <ellipse cx="0" cy="2" rx="40" ry="7" fill="#c99a4e"/>
 <path d="M-30 0V-30h7v-6h5v6h6v-6h5v6h7V0z" fill="url(#${id}sd)"/><path d="M8 0V-34h7v-6h5v6h6v-6h5v6h1V0z" fill="url(#${id}sd)"/>
-<path d="M-12 0V-46h6v-6h5v6h4v-6h5v6h6V0z" fill="url(#${id}sd2)"/>
+<path d="M-12 0V-46h6v-6h5v6h4v-6h5v6h6V0z" fill="url(#${id}sd2)"/>${['M-30 0V-30h7v-6h5v6h6v-6h5v6h7V0z','M8 0V-34h7v-6h5v6h6v-6h5v6h1V0z','M-12 0V-46h6v-6h5v6h4v-6h5v6h6V0z'].map(d=>RK.tex(d,'grain',.9)+`<path d="${d}" fill="url(#rk-lit)" opacity=".55"/>`).join('')}
 <path d="M-4 0v-12a5 5 0 0 1 10 0V0z" fill="#7a5426"/><rect x="-22" y="-22" width="5" height="7" rx="2" fill="#7a5426"/><rect x="18" y="-25" width="5" height="7" rx="2" fill="#7a5426"/>
 <path d="M2 -52v-16" stroke="#6b4a2a" stroke-width="1.6"/><path d="M2 -68l12 4-12 4z" fill="#ef476f"/>
 <path d="M-30 -8h62M-28 -18h20M10 -20h20" stroke="#b98a40" stroke-width="1.2" opacity=".6"/></g></g>`;
@@ -112,14 +112,14 @@ function wvScene(kind,id,lanes){
 <linearGradient id="${id}wd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8743a"/><stop offset="1" stop-color="#7a4518"/></linearGradient>
 <linearGradient id="${id}me" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#2fd27a"/><stop offset=".5" stop-color="#ffd23f"/><stop offset="1" stop-color="#ff5a5f"/></linearGradient>
 <radialGradient id="${id}cone" cx=".45" cy=".4" r=".7"><stop offset="0" stop-color="#5a6788"/><stop offset=".7" stop-color="#1b2238"/><stop offset="1" stop-color="#0a0e1a"/></radialGradient>
-<clipPath id="${id}win"><rect x="${X0}" y="${WV.GT-8}" width="${X1-X0}" height="${WV.GB-WV.GT+16}"/></clipPath></defs>`;
+<pattern id="${id}seaT" width="200" height="200" patternUnits="userSpaceOnUse"><image href="art/map-sea.webp" width="200" height="200"/></pattern><clipPath id="${id}win"><rect x="${X0}" y="${WV.GT-8}" width="${X1-X0}" height="${WV.GB-WV.GT+16}"/></clipPath></defs>`;
   if(kind==='sea'){
-    bg=Art.backdrop('sky',W,H)+`<g opacity=".9"><ellipse cx="250" cy="52" rx="38" ry="11" fill="#fff" opacity=".8"/><ellipse cx="275" cy="45" rx="24" ry="12" fill="#fff" opacity=".85"/><ellipse cx="470" cy="70" rx="30" ry="8" fill="#fff" opacity=".7"/></g>`+
-      (lanes?'':`<rect x="0" y="${M}" width="${X0}" height="${H-M}" fill="url(#${id}wa)"/>`);
+    bg=Art.backdrop('sky',W,H)+`<image href="art/sky-day.webp" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="xMidYMin slice"/><circle cx="${W*.86}" cy="${H*.16}" r="${H*.22}" fill="url(#rk-glowW)" opacity=".7"/><circle cx="${W*.86}" cy="${H*.16}" r="14" fill="#fffbea"/>`+
+      (lanes?'':`<rect x="0" y="${M}" width="${X0}" height="${H-M}" fill="url(#${id}wa)"/><rect x="0" y="${M}" width="${X0}" height="${H-M}" fill="url(#${id}seaT)" opacity=".5"/>`);
     left=lanes?'':`<g><rect x="6" y="${M-74}" width="62" height="${H-M+74}" rx="8" fill="url(#${id}mt)" stroke="#5d6f8c" stroke-width="2"/><rect x="12" y="${M-66}" width="50" height="16" rx="4" fill="#13203d"/><text x="37" y="${M-54}" text-anchor="middle" font-size="9" font-weight="900" fill="#ffd23f">WAVE</text>
 <path d="M6 ${M-30}h62v10H6z" fill="#ffd23f"/><path d="M14 ${M-30}l-8 10M28 ${M-30}l-8 10M42 ${M-30}l-8 10M56 ${M-30}l-8 10M68 ${M-28}l-6 8" stroke="#13203d" stroke-width="4"/>
 <g class="wvsrc"><rect x="66" y="-40" width="16" height="80" rx="5" fill="url(#${id}mt)" stroke="#5d6f8c" stroke-width="2"/><rect x="70" y="-56" width="8" height="20" fill="#8fa3bf"/></g></g>`;
-    right=lanes?'':`<path d="M${X1-6} ${H} L${X1-6} ${M+34} Q${X1+30} ${M+6} ${W} ${M}V${H}z" fill="#e6c27e"/><path d="M${X1-6} ${M+34} Q${X1+30} ${M+6} ${W} ${M}" fill="none" stroke="#fff3cf" stroke-width="3" opacity=".7"/>`+wvCastle(612,M+12,.92,id);
+    right=lanes?'':`<path d="M${X1-6} ${H} L${X1-6} ${M+34} Q${X1+30} ${M+6} ${W} ${M}V${H}z" fill="#e6c27e"/>${RK.tex(`M${X1-6} ${H} L${X1-6} ${M+34} Q${X1+30} ${M+6} ${W} ${M}V${H}z`,'grain',.9)}<path d="M${X1-6} ${H} L${X1-6} ${M+34} Q${X1+30} ${M+6} ${W} ${M}V${H}z" fill="url(#rk-litH)" opacity=".5"/><path d="M${X1-6} ${M+34} Q${X1+30} ${M+6} ${W} ${M}" fill="none" stroke="#fff3cf" stroke-width="3" opacity=".7"/>`+wvCastle(612,M+12,.92,id);
   }else if(kind==='rope'){
     bg=Art.backdrop('lab',W,H);
     panel=`<rect x="${X0-10}" y="${WV.GT-12}" width="${X1-X0+20}" height="${WV.GB-WV.GT+24}" rx="12" fill="#fbfdff" stroke="#c8d4e8" stroke-width="2" filter="url(#art-drop)"/>`;

@@ -114,13 +114,12 @@ function sgCatapult(c,swing,roll){
   const cwH=10+c.cw*7,arm=swing==null?(c.pull?-(28+c.pull*12):-30):swing;
   const P=SG_PROJ[c.proj||'stone'];
   return `<g transform="translate(${-Math.min(roll*SG_PX*6,70)} 0)" class="sgcat">
-    <path d="M40 ${SG_GY-20} H150 L144 ${SG_GY-8} H46Z" fill="#7a5230" stroke="#4a2e14" stroke-width="2"/>
+    ${RK.shadow(96,SG_GY+2,62,6,.7)}<path d="M40 ${SG_GY-20} H150 L144 ${SG_GY-8} H46Z" fill="#7a5230" stroke="#4a2e14" stroke-width="1.4"/>${RK.tex(`M40 ${SG_GY-20} H150 L144 ${SG_GY-8} H46Z`,'wood',.75)}<path d="M40 ${SG_GY-20} H150 L144 ${SG_GY-8} H46Z" fill="url(#rk-lit)" opacity=".6"/>
     <path d="M70 ${SG_GY-20} L96 ${SG_PIV.y} L122 ${SG_GY-20}" fill="none" stroke="#5a3a1a" stroke-width="8" stroke-linejoin="round"/>
-    <circle cx="62" cy="${SG_GY-6}" r="11" fill="#4a3220" stroke="#2a1a0a" stroke-width="2"/><circle cx="132" cy="${SG_GY-6}" r="11" fill="#4a3220" stroke="#2a1a0a" stroke-width="2"/>
-    <circle cx="62" cy="${SG_GY-6}" r="3" fill="#c9a06a"/><circle cx="132" cy="${SG_GY-6}" r="3" fill="#c9a06a"/>
+    ${[62,132].map(x=>`<circle cx="${x}" cy="${SG_GY-6}" r="11" fill="#5a3c22" stroke="#2a1a0a" stroke-width="1.6"/>${RK.tex(`M${x-11} ${SG_GY-6}a11 11 0 1 0 22 0a11 11 0 1 0-22 0`,'wood',.6)}<circle cx="${x}" cy="${SG_GY-6}" r="11" fill="url(#rk-sph)"/><circle cx="${x}" cy="${SG_GY-6}" r="8" fill="none" stroke="#3a2412" stroke-width="1.2" opacity=".7"/>${[0,60,120].map(a=>`<path d="M${x} ${SG_GY-14}v16" stroke="#3a2412" stroke-width="1.4" transform="rotate(${a} ${x} ${SG_GY-6})"/>`).join('')}<circle cx="${x}" cy="${SG_GY-6}" r="3" fill="url(#rk-steel)"/>`).join('')}
     <g transform="translate(${SG_PIV.x} ${SG_PIV.y}) rotate(${arm})" class="sgarm">
-      <rect x="-30" y="-4" width="96" height="8" rx="3" fill="#8a5a2a" stroke="#4a2e14" stroke-width="1.5"/>
-      <rect x="-40" y="4" width="22" height="${cwH}" rx="3" fill="#5a5f6a" stroke="#2a2f3a" stroke-width="2" transform="rotate(${-arm} -29 4)"/>
+      <rect x="-30" y="-4" width="96" height="8" rx="3" fill="#8a5a2a" stroke="#4a2e14" stroke-width="1.2"/>${RK.tex([-30,-4,96,8],'wood',.7)}<rect x="-30" y="-4" width="96" height="8" rx="3" fill="url(#rk-lit)" opacity=".6"/>
+      <rect x="-40" y="4" width="22" height="${cwH}" rx="3" fill="#5a5f6a" stroke="#2a2f3a" stroke-width="1.4" transform="rotate(${-arm} -29 4)"/><rect x="-40" y="4" width="22" height="${cwH}" rx="3" fill="url(#rk-cyl)" transform="rotate(${-arm} -29 4)"/>
       ${swing==null||swing<-5?`<circle cx="64" cy="-9" r="${4+P.m/5}" fill="${P.c}" stroke="#2a2a2a" stroke-width="1.5"/>`:''}</g>
     <circle cx="${SG_PIV.x}" cy="${SG_PIV.y}" r="5" fill="#c9a06a" stroke="#4a2e14" stroke-width="2"/></g>`;
 }
@@ -128,22 +127,24 @@ function sgWall(L,c,state){
   if(!L.wall)return '';const W=L.wall,x=sgX(W.d),hp=W.h*SG_PX,face=SG_FACE[c.face||W.face||'stone'];
   let t=`<g class="sgwall${state==='fall'?' fall':''}">`;
   const rows=Math.round(hp/14);for(let i=0;i<rows;i++)for(let j=0;j<3;j++){const off=i%2?7:0;
-    t+=`<rect x="${x-6+j*14-off+(i%2?0:0)}" y="${SG_GY-14-i*14}" width="14" height="14" fill="${i%3?'#a8a296':'#9a948a'}" stroke="#6a6458" stroke-width="1.2" class="sgbrick" style="--dx:${(j-1)*14+(i*7)%20}px;--dy:${-20+i*6}px;--r:${(i*37+j*53)%120-60}deg"/>`;}
-  if(L.mode==='defend'||W.face)t+=`<rect x="${x-14}" y="${SG_GY-hp}" width="10" height="${hp}" rx="3" fill="${face.c}" stroke="#6a5a3a" stroke-width="1.2" class="sgface sgbrick" style="--dx:-30px;--dy:10px;--r:-70deg"/>`;
+    const st=`class="sgbrick" style="--dx:${(j-1)*14+(i*7)%20}px;--dy:${-20+i*6}px;--r:${(i*37+j*53)%120-60}deg"`,bx=x-6+j*14-off,by=SG_GY-14-i*14;
+    t+=`<rect x="${bx}" y="${by}" width="14" height="14" fill="${i%3?'#a8a296':'#9a948a'}" stroke="#6a6458" stroke-width="1.2" ${st}/><rect x="${bx}" y="${by}" width="14" height="14" fill="url(#rk-t-rock)" opacity=".6" pointer-events="none" ${st}/><rect x="${bx}" y="${by}" width="14" height="14" fill="url(#rk-lit)" opacity=".5" pointer-events="none" ${st}/>`;}
+  if(L.mode==='defend'||W.face)t+=`<rect x="${x-14}" y="${SG_GY-hp}" width="10" height="${hp}" rx="3" fill="${face.c}" stroke="#6a5a3a" stroke-width="1.2" class="sgface sgbrick" style="--dx:-30px;--dy:10px;--r:-70deg"/><rect x="${x-14}" y="${SG_GY-hp}" width="10" height="${hp}" rx="3" fill="url(#rk-t-${{wood:'wood',hay:'grain',sand:'grain'}[c.face||W.face]||'rock'})" opacity=".7" pointer-events="none" class="sgbrick" style="--dx:-30px;--dy:10px;--r:-70deg"/>`;
   if(state==='crack')t+=`<path d="M${x+4} ${SG_GY-hp+10} l-6 14 l8 10 l-6 16 l7 12" fill="none" stroke="#2a2420" stroke-width="2.4"/>`;
   return t+'</g>';
 }
 function sgScene(G){
   const S=G.st,L=G.L,c=S.c;
   let t=`<defs><linearGradient id="sgSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ec5ee"/><stop offset="1" stop-color="#f3e6c8"/></linearGradient></defs>
-    <rect width="760" height="380" fill="url(#sgSky)"/>
-    <path d="M0 250 C120 210 220 236 340 214 S560 196 760 226 V380 H0Z" fill="#b7c99a" opacity=".55"/>
-    <path d="M520 214 l14 -40 h10 l6 22 l8 -30 h10 l8 48z" fill="#9aa08a" opacity=".6"/>
-    <rect x="0" y="${SG_GY}" width="760" height="62" fill="#7a9a4a"/><rect x="0" y="${SG_GY}" width="760" height="6" fill="#5f7f3a"/>`;
+    <rect width="760" height="380" fill="url(#sgSky)"/><image href="art/sky-day.webp" x="0" y="-40" width="760" height="380" preserveAspectRatio="xMidYMid slice"/>
+    <image href="art/hills-far.webp" x="0" y="${SG_GY-118}" width="760" height="130" preserveAspectRatio="none"/>
+    <path d="M520 ${SG_GY-58} l14 -40 h10 l6 22 l8 -30 h10 l8 48z" fill="#8f9a9e" opacity=".55"/>
+    <path d="M0 ${SG_GY-14} C160 ${SG_GY-24} 420 ${SG_GY-8} 760 ${SG_GY-18} V${SG_GY+2} H0Z" fill="#6f9446"/>${RK.tex(`M0 ${SG_GY-14} C160 ${SG_GY-24} 420 ${SG_GY-8} 760 ${SG_GY-18} V${SG_GY+2} H0Z`,'grass',.8)}
+    <rect x="0" y="${SG_GY}" width="760" height="62" fill="#7a9a4a"/>${RK.tex([0,SG_GY,760,62],'grass',.85)}<rect x="0" y="${SG_GY}" width="760" height="62" fill="url(#rk-lit)" opacity=".35"/><rect x="0" y="${SG_GY}" width="760" height="5" fill="#4f6f2e" opacity=".8"/>`;
   /* distance ruler */
   for(let m=0;m<=100;m+=10)t+=`<path d="M${sgX(m)} ${SG_GY+6}v${m%50?6:10}" stroke="#2f4a1a" stroke-width="2"/><text x="${sgX(m)}" y="${SG_GY+28}" text-anchor="middle" font-size="11" font-weight="800" fill="#24381a">${m} m</text>`;
-  if(L.cliff!=null)t+=`<path d="M0 ${SG_GY} H${44-L.cliff*SG_PX*6}" stroke="none"/><path d="M0 ${SG_GY-1} H${40-L.cliff*SG_PX*6} V380 H0Z" fill="#4a6a8a" opacity=".85"/><text x="6" y="${SG_GY+48}" font-size="10" font-weight="900" fill="#fff">CLIFF!</text>`;
-  if(L.zone)t+=`<rect x="${sgX(L.zone[0])}" y="${SG_GY-4}" width="${(L.zone[1]-L.zone[0])*SG_PX}" height="10" rx="4" fill="#ffd24a" stroke="#c98a00" stroke-width="2" class="sgzone"/><text x="${sgX((L.zone[0]+L.zone[1])/2)}" y="${SG_GY-10}" text-anchor="middle" font-size="11" font-weight="900" fill="#7a5200">TARGET ZONE</text>`;
+  if(L.cliff!=null)t+=`<path d="M0 ${SG_GY} H${44-L.cliff*SG_PX*6}" stroke="none"/><path d="M0 ${SG_GY-1} H${40-L.cliff*SG_PX*6} V380 H0Z" fill="#6f6a60"/>${RK.tex(`M0 ${SG_GY-1} H${40-L.cliff*SG_PX*6} V380 H0Z`,'rock',.9)}<text x="6" y="${SG_GY+48}" font-size="10" font-weight="900" fill="#fff">CLIFF!</text>`;
+  if(L.zone)t+=`<rect x="${sgX(L.zone[0])}" y="${SG_GY-4}" width="${(L.zone[1]-L.zone[0])*SG_PX}" height="10" rx="4" fill="#ffd24a" stroke="#c98a00" stroke-width="2" class="sgzone"/><text x="${sgX((L.zone[0]+L.zone[1])/2)}" y="${SG_GY-10}" text-anchor="middle" font-size="11" font-weight="900" fill="#7a5200" stroke="#fff8dc" stroke-width="3" paint-order="stroke">TARGET ZONE</text>`;
   t+=sgWall(L,L.mode==='defend'?c:c,S.wallState);
   if(L.mode==='defend'){const e=L.enemy;t+=`<g transform="translate(0 0)">${sgCatapult(e,S.swing,S.roll||0)}</g><text x="96" y="${SG_GY-96}" text-anchor="middle" font-size="11" font-weight="900" fill="#8a1f1f">ENEMY</text>`;}
   else t+=sgCatapult(c,S.swing,S.roll||0);
