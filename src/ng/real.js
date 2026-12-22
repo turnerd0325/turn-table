@@ -97,7 +97,9 @@ const RK = (() => {
   const ART = { crash: ['crash-hall', 'truck', 'car'], hazard: ['valley', 'volcano', 'school'],
     moon: ['moon', 'space', 'earth-np', 'earth-am'], gravity: ['jupiter', 'earth-am', 'moon', 'space'], courier: ['space', 'earth-am'],
     rocks: ['rocks-cutaway'], water: ['water-map'], steward: ['steward-valley'],
-    ripple: ['rp-meadow', 'rp-meadow-dry', 'rp-pond', 'rp-forest', 'rp-autumn', 'rp-park', 'rp-lake'], ecoeng: ['rp-meadow', 'rp-meadow-dry', 'rp-pond', 'rp-park'],
+    ripple: ['rp-meadow', 'rp-meadow-dry', 'rp-pond', 'rp-forest', 'rp-autumn', 'rp-park', 'rp-lake'], weather: ['map-land', 'map-sea', 'sky-day', 'hills-far'], pangaea: ['map-land', 'map-sea'],
+    prospect: ['map-land', 'rock-basalt', 'rock-granite', 'rock-sand', 'rock-lime', 'rock-silt', 'rock-shale', 'rock-coal', 'rock-cong'],
+    ecoeng: ['rp-meadow', 'rp-meadow-dry', 'rp-pond', 'rp-park'],
     strata: ['sky-day', 'hills-far', 'rock-sand', 'rock-shale', 'rock-lime', 'rock-cong', 'rock-silt', 'rock-coal', 'rock-magma'] };
   const KEEP = {};
   function load(key) { (ART[key] || []).forEach(n => { if (KEEP[n]) return; const im = new Image(); im.decoding = 'async'; im.src = 'art/' + n + '.webp'; KEEP[n] = im; }); }
