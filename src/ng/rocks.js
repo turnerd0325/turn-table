@@ -217,16 +217,19 @@ function rkBoardSvg(L){
   lay.forEach((c,i)=>{t+=`<path d="M380 ${232+i*12} C470 ${228+i*12} 560 ${236+i*12} 760 ${230+i*12} V${244+i*12} C560 ${250+i*12} 470 ${242+i*12} 380 ${246+i*12}Z" fill="${c}"/>`;});
   /* magma chamber, conduit, volcano */
   t+=`<ellipse cx="262" cy="362" rx="70" ry="30" fill="url(#rkMag)" class="rkglow"/><path d="M256 334 L264 150 L272 334Z" fill="#ff7a2a"/>
-    <path d="M200 200 L252 112 L278 112 L336 200Z" fill="#5a4a3e"/><path d="M252 112 L278 112 L272 124 L258 124Z" fill="#ff6a1a"/><path d="M264 124 L262 160 M270 124 L278 170" stroke="#ff7a2a" stroke-width="4" stroke-linecap="round"/>
-    <path d="M262 108 q-10 -20 4 -34 q-6 -16 10 -22" fill="none" stroke="#9aa2ae" stroke-width="10" stroke-linecap="round" opacity=".45" class="rksmoke"/>`;
+    <path d="M200 200 L252 112 L278 112 L336 200Z" fill="#5a4a3e"/><path d="M252 112 L278 112 L272 124 L258 124Z" fill="#ff6a1a"/><path d="M264 124 L262 160 M270 124 L278 170" stroke="#ff7a2a" stroke-width="4" stroke-linecap="round"/>`;
   /* land, beach, river, mountain */
   t+=`<path d="M336 200 H360 C380 204 410 212 440 212 L470 206 H760 V230 C560 236 470 228 380 232 Z" fill="#7cbf4e"/>
     <path d="M360 200 C380 206 410 214 440 214 L452 214 L440 222 L380 222 Z" fill="#f0d08a"/>
     <path d="M520 198 L600 110 L640 70 L668 96 L700 80 L760 140 V206 H520Z" fill="#8a9a7a"/><path d="M630 82 L640 70 L668 96 L656 92 L646 98Z" fill="#f4fbff"/>
     <path d="M700 80 L760 140 V206 H690Z" fill="#000" opacity=".12"/>
     <path d="M600 130 C580 160 560 184 520 198 C490 204 470 208 452 214" fill="none" stroke="#4aa3ff" stroke-width="5" stroke-linecap="round"/>`;
+  /* rendered cutaway (tools/art/cutaway.py, drawn to these same shapes); the shapes above show while it loads */
+  t+=`<image href="art/rocks-cutaway.webp" width="760" height="400" preserveAspectRatio="none"/>
+    <ellipse cx="262" cy="362" rx="72" ry="31" fill="url(#rkMag)" opacity=".28" class="rkglow"/>
+    <path d="M262 108 q-10 -20 4 -34 q-6 -16 10 -22" fill="none" stroke="#b8bec8" stroke-width="12" stroke-linecap="round" opacity=".4" class="rksmoke"/>`;
   /* labels */
-  const lab=(x,y,s,c)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="10" font-weight="900" fill="${c||'#fff'}" opacity=".9" class="rklab">${s}</text>`;
+  const lab=(x,y,s,c)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="10" font-weight="900" fill="${c||'#fff'}" opacity=".95" stroke="${c&&c.startsWith('#5a')?'#fff6e0':'#1a1208'}" stroke-opacity=".55" stroke-width="2.4" paint-order="stroke" class="rklab">${s}</text>`;
   t+=lab(70,246,'OCEAN')+lab(70,362,'DEEP SEA FLOOR','#ffe0c8')+lab(262,396,'MAGMA CHAMBER','#fff3c4')+lab(600,392,'DEEP CRUST: HOT, HIGH PRESSURE','#ffe0c8')+lab(570,276,'SEDIMENT LAYERS','#5a3a10')+lab(408,196,'BEACH','#5a3a10');
   /* depth scale */
   t+=`<g class="rkdepth"><path d="M748 206 V392" stroke="#fff" stroke-width="2" opacity=".6"/><text x="742" y="218" text-anchor="end" font-size="9" font-weight="800" fill="#fff">surface</text><text x="742" y="392" text-anchor="end" font-size="9" font-weight="800" fill="#fff">~20 km</text></g>`;
