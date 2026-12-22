@@ -13538,7 +13538,9 @@ const RK = (() => {
   const ART = { crash: ['crash-hall', 'truck', 'car'], hazard: ['valley', 'volcano', 'school'],
     moon: ['moon', 'space', 'earth-np', 'earth-am'], gravity: ['jupiter', 'earth-am', 'moon', 'space'], courier: ['space', 'earth-am'],
     rocks: ['rocks-cutaway'], water: ['water-map'], steward: ['steward-valley'],
-    ripple: ['rp-meadow', 'rp-meadow-dry', 'rp-pond', 'rp-forest', 'rp-autumn', 'rp-park', 'rp-lake'], ecoeng: ['rp-meadow', 'rp-meadow-dry', 'rp-pond', 'rp-park'],
+    ripple: ['rp-meadow', 'rp-meadow-dry', 'rp-pond', 'rp-forest', 'rp-autumn', 'rp-park', 'rp-lake'], weather: ['map-land', 'map-sea', 'sky-day', 'hills-far'], pangaea: ['map-land', 'map-sea'],
+    prospect: ['map-land', 'rock-basalt', 'rock-granite', 'rock-sand', 'rock-lime', 'rock-silt', 'rock-shale', 'rock-coal', 'rock-cong'],
+    ecoeng: ['rp-meadow', 'rp-meadow-dry', 'rp-pond', 'rp-park'],
     strata: ['sky-day', 'hills-far', 'rock-sand', 'rock-shale', 'rock-lime', 'rock-cong', 'rock-silt', 'rock-coal', 'rock-magma'] };
   const KEEP = {};
   function load(key) { (ART[key] || []).forEach(n => { if (KEEP[n]) return; const im = new Image(); im.decoding = 'async'; im.src = 'art/' + n + '.webp'; KEEP[n] = im; }); }
@@ -17120,12 +17122,14 @@ const PG_SHAPE={
   gr:'M30 3C50 0 74 6 86 20C93 36 84 56 70 72C60 84 50 94 42 97C36 84 30 70 22 56C14 40 14 18 30 3Z'};
 const pgInitRot=(G,t,i)=>G.i===0||ngT()?0:[90,0,270,180,0,90,180][(i+G.i)%7];
 function pgDefs(p){return `<defs><radialGradient id="${p}sea" cx=".45" cy=".4" r=".85"><stop offset="0" stop-color="#2f86c6"/><stop offset="1" stop-color="#0d3b6e"/></radialGradient>
-<pattern id="${p}wv" width="44" height="22" patternUnits="userSpaceOnUse"><path d="M0 11q11-7 22 0t22 0" stroke="#bfe3ff" stroke-width="1.2" fill="none" opacity=".35"/></pattern>
+<pattern id="${p}wv" width="44" height="22" patternUnits="userSpaceOnUse"><path d="M0 11q11-7 22 0t22 0" stroke="#bfe3ff" stroke-width="1.1" fill="none" opacity=".16"/></pattern>
+<pattern id="${p}land" width="70" height="70" patternUnits="userSpaceOnUse"><image href="art/map-land.webp" width="70" height="70"/></pattern>
+<pattern id="${p}seaT" width="200" height="200" patternUnits="userSpaceOnUse"><image href="art/map-sea.webp" width="200" height="200"/></pattern>
 <pattern id="${p}tx" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#000" opacity=".12"/><circle cx="6.5" cy="6" r=".8" fill="#fff" opacity=".18"/></pattern>
 <linearGradient id="${p}hl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient></defs>`;}
 /* continent art centred on 0,0, scaled to w x h */
 function pgLand(id,w,hh,p,extra){p=p||'pg';const c=PGC[id][1],sx=w/100,sy=hh/100,tr=`scale(${sx.toFixed(3)} ${sy.toFixed(3)}) translate(-50 -50)`;
-  return `<g transform="${tr}"><path d="${PG_SHAPE[id]}" fill="#05203d" opacity=".35" transform="translate(1.6 2.4)"/><path d="${PG_SHAPE[id]}" fill="${c}"/><path d="${PG_SHAPE[id]}" fill="url(#${p}tx)"/><path d="${PG_SHAPE[id]}" fill="url(#${p}hl)"/><path d="${PG_SHAPE[id]}" fill="none" stroke="${Art.shade(c,-.45)}" stroke-width="${(2.2/Math.min(sx,sy)).toFixed(2)}" stroke-linejoin="round"/>${extra||''}</g>`;}
+  return `<g transform="${tr}">${p==='tg'?'':`<path d="${PG_SHAPE[id]}" fill="none" stroke="#8fd3ef" stroke-width="${(12/Math.min(sx,sy)).toFixed(2)}" stroke-linejoin="round" opacity=".28"/>`}<path d="${PG_SHAPE[id]}" fill="#05203d" opacity=".35" transform="translate(1.6 2.4)"/><path d="${PG_SHAPE[id]}" fill="${c}"/>${p==='tg'?'':`<path d="${PG_SHAPE[id]}" fill="url(#${p}land)" style="mix-blend-mode:multiply" opacity=".75"/>`}<path d="${PG_SHAPE[id]}" fill="url(#${p}tx)" opacity=".5"/><path d="${PG_SHAPE[id]}" fill="url(#${p}hl)"/><path d="${PG_SHAPE[id]}" fill="none" stroke="${Art.shade(c,-.45)}" stroke-width="${(2.2/Math.min(sx,sy)).toFixed(2)}" stroke-linejoin="round"/>${extra||''}</g>`;}
 const pgSlots=L=>{const sl={};L.slots.forEach(([id,x,y,w,hh])=>{sl[id]={id,x,y,w,h:hh,cx:x+w/2,cy:y+hh/2};});return sl;};
 const pgTile=(L,id)=>L.tiles.find(t=>t.id===id);
 /* evidence state of each border mark: 'ok' both sides have it, '' not decided yet */
@@ -17134,7 +17138,7 @@ function pgMarks(G){const L=G.L,S=G.st,out={};
     out[bi+e]=ta&&tb&&ra&&rb&&pgTile(L,ta).ev.includes(e)&&pgTile(L,tb).ev.includes(e)?'ok':'';}));return out;}
 function pgFitBoard(G){
   const L=G.L,S=G.st,W=460,H=300,sl=pgSlots(L),mk=pgMarks(G),bad=new Set(S.bad||[]),badEv=S.badEv||{};
-  let t=pgDefs('pg')+`<rect width="${W}" height="${H}" fill="url(#pgsea)"/><rect width="${W}" height="${H}" fill="url(#pgwv)" class="pgwaves"/>`;
+  let t=pgDefs('pg')+`<rect width="${W}" height="${H}" fill="url(#pgsea)"/><rect width="${W}" height="${H}" fill="url(#pgseaT)" opacity=".55" style="mix-blend-mode:soft-light"/><rect width="${W}" height="${H}" fill="url(#pgseaT)" opacity=".25"/><rect width="${W}" height="${H}" fill="url(#pgwv)" class="pgwaves"/>`;
   for(let x=46;x<W;x+=46)t+=`<path d="M${x} 0V${H}" stroke="#bfe3ff" stroke-width=".6" opacity=".18"/>`;for(let y=50;y<H;y+=50)t+=`<path d="M0 ${y}H${W}" stroke="#bfe3ff" stroke-width=".6" opacity=".18"/>`;
   t+=`<text x="8" y="${H-8}" font-size="10" font-weight="800" fill="#cfe8ff" opacity=".85">About 250 million years ago</text>`;
   /* empty spots under everything */
@@ -17613,6 +17617,8 @@ function wdDefs(){return `<defs>
 <linearGradient id="wdBar" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#101b38"/><stop offset="1" stop-color="#1d3264"/></linearGradient>
 <pattern id="wdWv" width="26" height="14" patternUnits="userSpaceOnUse"><path d="M0 9q6.5-5 13 0t13 0" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="1.4"/></pattern>
 <clipPath id="wdClip"><rect width="760" height="440"/></clipPath>
+<pattern id="wdLandT" width="300" height="300" patternUnits="userSpaceOnUse"><image href="art/map-land.webp" width="300" height="300"/></pattern>
+<pattern id="wdSeaT" width="220" height="220" patternUnits="userSpaceOnUse"><image href="art/map-sea.webp" width="220" height="220"/></pattern>
 <marker id="wdAr" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0 0L10 5 0 10z" fill="#fff"/></marker>
 <marker id="wdArW" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3.6" markerHeight="3.6" orient="auto"><path d="M0 0L10 5 0 10z" fill="#fff"/></marker>
 </defs>`;}
@@ -17638,14 +17644,15 @@ function wdFrame(G,R,right){const [tag,txt]=wdTicker(G,R),air=R.t==='tv',long=tx
 /* ---------------- New York base map (built once) ---------------- */
 let WD_NYB=null;
 function wdNYBase(){if(WD_NYB)return WD_NYB;const P=wxNY,S=(a,c)=>wxSm(a,P,c),g=WD_GEO,xy=(lo,la)=>P(lo,la).map(wxF);
-  let t=`<rect width="760" height="440" fill="url(#wdLand)"/>`;
-  t+=`<path d="${S(g.ocean)}" fill="url(#wdSea)"/><path d="${S(g.ocean)}" fill="url(#wdWv)"/>`;
-  t+=`<path d="${S(g.ny)}" fill="url(#wdNYg)" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/>`;
+  /* land and sea carry rendered aerial tiles (tools/art/maptiles.py); neighbours stay a little greyer than New York */
+  let t=`<rect width="760" height="440" fill="url(#wdLand)"/><rect width="760" height="440" fill="url(#wdLandT)" opacity=".55"/><rect width="760" height="440" fill="#dfe3d6" opacity=".42"/>`;
+  t+=`<path d="${S(g.ocean)}" fill="url(#wdSea)"/><path d="${S(g.ocean)}" fill="url(#wdSeaT)" opacity=".7"/><path d="${S(g.ocean)}" fill="url(#wdWv)"/>`;
+  t+=`<path d="${S(g.ny)}" fill="url(#wdNYg)"/><path d="${S(g.ny)}" fill="url(#wdLandT)" opacity=".62" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/>`;
   [[-74.2,44.05,88,62],[-74.4,42.15,40,20],[-75.65,43.72,24,16],[-77.6,42.2,70,22]].forEach(([lo,la,rx,ry])=>{const [x,y]=xy(lo,la);t+=`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="url(#wdMtn)"/>`;});
   [[-74.6,44.25],[-74.1,44.15],[-73.85,43.95],[-74.4,43.85],[-74.0,44.4],[-74.5,42.2],[-74.2,42.12]].forEach(([lo,la])=>{const [x,y]=xy(lo,la);t+=`<path d="M${x-7} ${+y+3}L${x} ${y-6}L${+x+7} ${+y+3}" fill="none" stroke="#6a8748" stroke-width="1.6" stroke-linejoin="round" opacity=".55"/>`;});
   g.borders.forEach(b=>{t+=`<path d="${S(b,false)}" fill="none" stroke="#6f8160" stroke-width="1.3" stroke-dasharray="5 4" opacity=".6"/>`;});
-  t+=`<path d="${S(g.li)}" fill="url(#wdNYg)" stroke="#fff" stroke-width="2"/>`;
-  g.lakes.forEach(l=>{const d=S(l);t+=`<path d="${d}" fill="url(#wdLake)" stroke="#eaf6ff" stroke-width="1.6" stroke-opacity=".85"/><path d="${d}" fill="url(#wdWv)"/>`;});
+  t+=`<path d="${S(g.li)}" fill="url(#wdNYg)"/><path d="${S(g.li)}" fill="url(#wdLandT)" opacity=".8" stroke="#fff" stroke-width="2"/>`;
+  g.lakes.forEach(l=>{const d=S(l);t+=`<path d="${d}" fill="url(#wdLake)" stroke="#eaf6ff" stroke-width="1.6" stroke-opacity=".85"/><path d="${d}" fill="url(#wdSeaT)" opacity=".45"/><path d="${d}" fill="url(#wdWv)"/>`;});
   g.rivers.forEach(([w,pts])=>{t+=`<path d="${S(pts,false)}" fill="none" stroke="#4f9fe0" stroke-width="${w}" stroke-linecap="round"/>`;});
   [[-79.4,44.4,16,11],[-75.85,43.21,13,4]].forEach(([lo,la,rx,ry])=>{const [x,y]=xy(lo,la);t+=`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="url(#wdLake)" stroke="#eaf6ff" stroke-width="1.2"/>`;});
   const lab=(lo,la,s,txt,o)=>{const [x,y]=xy(lo,la);return `<text x="${x}" y="${y}" text-anchor="middle" font-size="${s}" font-weight="800" ${o}>${txt}</text>`;};
@@ -17739,10 +17746,10 @@ function wdNYBoard(G,R,mode){
 
 /* ---------------- North America / Atlantic board ---------------- */
 let WD_NAB=null;
-function wdNABase(){if(WD_NAB)return WD_NAB;let t=`<rect width="760" height="440" fill="url(#wdSea)"/><rect width="760" height="440" fill="url(#wdWv)"/>`;
+function wdNABase(){if(WD_NAB)return WD_NAB;let t=`<rect width="760" height="440" fill="url(#wdSea)"/><rect width="760" height="440" fill="url(#wdSeaT)" opacity=".7"/><rect width="760" height="440" fill="url(#wdWv)"/>`;
   for(let lo=-120;lo<=10;lo+=20){const x=wxNA(lo,0)[0];t+=`<path d="M${wxF(x)} 0V440" stroke="#fff" stroke-opacity=".08"/>`;}
   for(let la=20;la<=70;la+=10){const y=wxNA(0,la)[1];t+=`<path d="M0 ${wxF(y)}H760" stroke="#fff" stroke-opacity=".08"/>`;}
-  WD_NA.land.forEach(p=>{t+=`<path d="${wxSm(p,wxNA)}" fill="url(#wdNYg)" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>`;});
+  WD_NA.land.forEach(p=>{const d=wxSm(p,wxNA);t+=`<path d="${d}" fill="url(#wdNYg)"/><path d="${d}" fill="url(#wdLandT)" opacity=".8" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>`;});
   const lab=(lo,la,s,txt,o)=>{const [x,y]=wxNA(lo,la);return `<text x="${wxF(x)}" y="${wxF(y)}" text-anchor="middle" font-size="${s}" font-weight="800" ${o}>${txt}</text>`;};
   t+=lab(-104,47,13,'NORTH AMERICA','fill="#5d6f4c" letter-spacing="3" opacity=".7"')+lab(-48,32,13,'ATLANTIC OCEAN','fill="#e8f5ff" font-style="italic" letter-spacing="2" opacity=".85"')
     +lab(4,46.5,10,'EUROPE','fill="#5d6f4c" letter-spacing="2" opacity=".7"')+lab(1,23,10,'AFRICA','fill="#5d6f4c" letter-spacing="2" opacity=".7"')+lab(-122,22,11,'PACIFIC','fill="#e8f5ff" font-style="italic" letter-spacing="2" opacity=".85"');
@@ -17790,10 +17797,14 @@ function wdBeachBoard(G,R,ran){const night=!!R.night,S=G.st,T=WD_BT[night?'night
 <linearGradient id="wdBsand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${night?'#8f7f5c':'#f3dca2'}"/><stop offset="1" stop-color="${night?'#6b5d40':'#dcbd78'}"/></linearGradient></defs>`;
   t+=`<rect width="760" height="440" fill="url(#wdBsky)"/>`;
   if(night)t+=[...Array(34)].map((_,i)=>`<circle cx="${(i*137+40)%760}" cy="${(i*71+38)%200+30}" r="${i%5===0?1.8:1.1}" fill="#fff" opacity="${.5+(i%3)*.2}"/>`).join('')+`<circle cx="110" cy="80" r="24" fill="#f4efd2"/><circle cx="121" cy="72" r="22" fill="#0e1c40"/>`;
-  else t+=`<circle cx="110" cy="80" r="70" fill="url(#wdSunG)"/><circle cx="110" cy="80" r="27" fill="#ffd23f" stroke="#ffb000" stroke-width="3"/>`;
-  t+=`<path d="M372 338Q560 328 760 336V440H372Z" fill="url(#wdBsea)"/><path d="M372 338Q560 328 760 336V440H372Z" fill="url(#wdWv)"/>`+[0,1,2].map(i=>`<path d="M${420+i*110} ${358+i*22}q14-6 28 0t28 0" stroke="#fff" stroke-width="2.2" fill="none" opacity=".5" class="wdwave"/>`).join('');
-  t+=`<path d="M0 296H290Q332 296 356 310L452 352L452 440H0Z" fill="url(#wdBsand)"/><path d="M0 286H286Q320 286 336 298L0 302Z" fill="${night?'#3f6b3a':'#6fb35a'}"/>`;
-  [[104,0],[162,1],[226,0]].forEach(([x,k])=>{t+=`<g transform="translate(${x} 286)"><rect x="0" y="-34" width="46" height="34" fill="${k?'#e9e1d2':'#f4f0e8'}" stroke="#7a6a55" stroke-width="1.5"/><path d="M-5 -34L23 -54L51 -34Z" fill="${k?'#b0533a':'#4f6a8a'}"/><rect x="18" y="-16" width="10" height="16" fill="#7a5a3a"/><rect x="5" y="-27" width="9" height="8" fill="${night?'#ffd77a':'#bfe3ff'}"/><rect x="32" y="-27" width="9" height="8" fill="${night?'#ffd77a':'#bfe3ff'}"/></g>`;});
+  else t+=`<image href="art/sky-day.webp" x="0" y="-60" width="760" height="380" preserveAspectRatio="xMidYMid slice" opacity=".9"/><circle cx="110" cy="80" r="74" fill="url(#rk-glowW)" opacity=".6"/><circle cx="110" cy="80" r="22" fill="#fffbe6"/>`;
+  t+=`<image href="art/hills-far.webp" x="-40" y="214" width="840" height="110" preserveAspectRatio="none" opacity="${night?.35:.75}"/>`;
+  t+=`<path d="M372 338Q560 328 760 336V440H372Z" fill="url(#wdBsea)"/><path d="M372 338Q560 328 760 336V440H372Z" fill="url(#wdSeaT)" opacity="${night?.3:.6}"/><path d="M372 338Q560 328 760 336V440H372Z" fill="url(#wdWv)"/><path d="M372 338Q560 328 760 336" stroke="#f4fbff" stroke-width="3" fill="none" opacity=".55"/>`+[0,1,2].map(i=>`<path d="M${420+i*110} ${358+i*22}q14-6 28 0t28 0" stroke="#fff" stroke-width="2.2" fill="none" opacity=".5" class="wdwave"/>`).join('');
+  const sand='M0 296H290Q332 296 356 310L452 352L452 440H0Z',turf='M0 286H286Q320 286 336 298L0 302Z';
+  t+=`<path d="${sand}" fill="url(#wdBsand)"/>${RK.tex(sand,'grain',night?.4:.9)}<path d="M356 310L452 352L452 440L420 440L340 330Z" fill="#000" opacity=".06"/><path d="M356 310L452 352" stroke="#c9a868" stroke-width="5" opacity=".35"/>
+    <path d="${turf}" fill="${night?'#3f6b3a':'#5f9e48'}"/>${RK.tex(turf,'grass',night?.35:.85)}`;
+  [[127,0],[185,1],[249,0]].forEach(([x,k])=>{t+=RK.house(x,288,1.55,{wall:k?'#e9e1d2':'#f4f0e8',roof:k?'#b0533a':'#4f6a8a'});});
+  if(night)t+=`<rect width="760" height="440" fill="#0a1736" opacity=".38" pointer-events="none"/>${[127,185,249].map(x=>`<circle cx="${x}" cy="272" r="16" fill="#ffd77a" opacity=".18"/>`).join('')}`;
   t+=`<text x="150" y="420" text-anchor="middle" font-size="16" font-weight="900" fill="#5a4020" letter-spacing="3" opacity=".75">LAND</text><text x="600" y="420" text-anchor="middle" font-size="16" font-weight="900" fill="#fff" letter-spacing="3" opacity=".8">OCEAN</text>`;
   /* heat shimmer over the warmer side */
   const wx=night?600:170;t+=`<g class="wdshim" opacity="${ran?.8:0}">${[0,1,2].map(i=>`<path d="M${wx-40+i*40} 280q-6-10 0-20t0-20" stroke="${night?'#ffb38a':'#ff8a5c'}" stroke-width="2.5" fill="none" stroke-linecap="round"/>`).join('')}</g>`;
@@ -25196,22 +25207,26 @@ const mnDots=(x,y,w,hh,col,n,seed)=>{let s=seed||5,t='';const r=()=>(s=(s*9301+4
 const mnRig=(x,y,on,col)=>`<g transform="translate(${x} ${y})"><path d="M-12 0L0 -34 12 0" fill="none" stroke="${on?'#1b2a4a':'#fff'}" stroke-width="3.4"/><path d="M-8 -12h16M-5 -22h10" stroke="${on?'#1b2a4a':'#fff'}" stroke-width="2.4"/><circle cy="-36" r="4" fill="${col||'#e5484d'}"/></g>`;
 const mnSpot=(x,y,on,lab,z,aria)=>`<g data-z="${z}" role="button" tabindex="0" aria-label="${aria}" class="mnz" transform="translate(${x} ${y})"><circle r="${on?17:14}" fill="${on?'#ffe066':'#fff'}" fill-opacity="${on?1:.88}" stroke="#a8820a" stroke-width="3.4" stroke-dasharray="${on?'':'5 4'}"/><text y="6" text-anchor="middle" font-size="15" font-weight="900" fill="#7a5a0a">${lab}</text></g>`;
 
+/* rendered rock and land tiles (tools/art/rocktex.py, maptiles.py) as SVG patterns */
+const MN_TEX={land:['map-land',260],bas:['rock-basalt',110],gra:['rock-granite',100],sand:['rock-sand',120],lime:['rock-lime',140],silt:['rock-silt',120],shale:['rock-shale',110],coal:['rock-coal',110],cong:['rock-cong',100]};
+const mnTexDefs=()=>Object.entries(MN_TEX).map(([k,[f,z]])=>`<pattern id="mnT-${k}" width="${z}" height="${z}" patternUnits="userSpaceOnUse"><image href="art/${f}.webp" width="${z}" height="${z}"/></pattern>`).join('');
+const mnOv=(d,k,op)=>`<path d="${d}" fill="url(#mnT-${k})" opacity="${op}" pointer-events="none"/>`;
 /* the geology map shared by copper hunt and the final survey */
-function mnGeoMap(kind){let t=`<defs>${mnLG('mngr','#b6d49a','#e2dcae',true)}${mnVigD}<radialGradient id="mnmag" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#e8a8b0"/><stop offset="1" stop-color="#d48898"/></radialGradient>${mnLG('mnriv','#4fb3e8','#1f6fb8')}</defs><rect width="${MN_W}" height="${MN_H}" fill="url(#mngr)"/>`;
+function mnGeoMap(kind){let t=`<defs>${mnTexDefs()}${mnLG('mngr','#b6d49a','#e2dcae',true)}${mnVigD}<radialGradient id="mnmag" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#e8a8b0"/><stop offset="1" stop-color="#d48898"/></radialGradient>${mnLG('mnriv','#4fb3e8','#1f6fb8')}</defs><rect width="${MN_W}" height="${MN_H}" fill="url(#mngr)"/><rect width="${MN_W}" height="${MN_H}" fill="url(#mnT-land)" opacity=".72"/>`;
   if(kind==='cu'){
-    t+=`<path d="M0 0h360q-40 60-110 70t-120 70-130 30z" fill="#9a8a7a" opacity=".55"/>`;
+    t+=`<path d="M0 0h360q-40 60-110 70t-120 70-130 30z" fill="#9a8a7a" opacity=".55"/>`+mnOv('M0 0h360q-40 60-110 70t-120 70-130 30z','bas',.55);
     [[60,96,1],[130,70,1.2],[210,52,.9],[290,44,1]].forEach(([x,y,s])=>{t+=`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-40 30L-8 -24h16L40 30z" fill="#7a6a5a" stroke="#4a3a2a" stroke-width="2"/><path d="M-8 -24h16l-4 8h-8z" fill="#3a2a1a"/><path d="M-12 -14l-10 24M10 -14l12 26" stroke="#4a3a2a" stroke-width="2" opacity=".5"/></g>`;});
-    t+=`<path d="M180 170q60-30 130 0t40 120-120 40-70-90z" fill="url(#mnmag)" stroke="#a85a6a" stroke-width="3"/>${mnDots(190,170,160,150,'#fff',40,3)}`;
+    t+=`<path d="M180 170q60-30 130 0t40 120-120 40-70-90z" fill="url(#mnmag)" stroke="#a85a6a" stroke-width="3"/>${mnOv('M180 170q60-30 130 0t40 120-120 40-70-90z','gra',.7)}`;
     t+=`<g stroke="#e07a1a" stroke-width="3" fill="none" stroke-linecap="round">${['M300 190l40-30 30-6','M330 250l50 10 30 30','M200 240l-50 -20','M260 300l10 50','M160 160l-20 -30','M320 300l40 40'].map(d=>`<path d="${d}"/>`).join('')}</g>`;
-    t+=`<path d="M380 60h380v230h-120q-120-20-260 40z" fill="#e8d4a0" opacity=".85"/>${mnDots(400,70,340,200,'#c8a870',70,9)}`;
-    t+=`<path d="M420 330q100-30 200-20t140-10V420H420z" fill="#d4d4cc"/>${[440,520,600,690].map(x=>`<path d="M${x} 360q20-20 40 0" fill="none" stroke="#a8a8a0" stroke-width="3"/>`).join('')}`;
-    t+=`<path d="M0 330q60 10 110 40t60 50" stroke="url(#mnriv)" stroke-width="18" fill="none"/><path d="M110 370q-30 20-60 50M110 370q20 20 30 50" stroke="#4fb3e8" stroke-width="8" fill="none"/><path d="M0 420V360q40 20 90 40t60 20z" fill="#c8dca0" opacity=".7"/>`;
+    t+=`<path d="M380 60h380v230h-120q-120-20-260 40z" fill="#e8d4a0" opacity=".85"/>${mnOv('M380 60h380v230h-120q-120-20-260 40z','sand',.75)}`;
+    t+=`<path d="M420 330q100-30 200-20t140-10V420H420z" fill="#d4d4cc"/>${mnOv('M420 330q100-30 200-20t140-10V420H420z','lime',.8)}${[440,520,600,690].map(x=>`<path d="M${x} 360q20-20 40 0" fill="none" stroke="#a8a8a0" stroke-width="3"/>`).join('')}`;
+    t+=`<path d="M0 330q60 10 110 40t60 50" stroke="url(#mnriv)" stroke-width="18" fill="none"/><path d="M110 370q-30 20-60 50M110 370q20 20 30 50" stroke="#4fb3e8" stroke-width="8" fill="none"/><path d="M0 420V360q40 20 90 40t60 20z" fill="#c8dca0" opacity=".7"/>${mnOv('M0 420V360q40 20 90 40t60 20z','silt',.5)}`;
     t+=mnTree(420,250,1)+mnTree(700,240,1.1)+mnTree(30,250,1)+mnHouse(620,200,1)+mnHouse(645,206,.9,'#3a6aa8');
     t+=mnPill(20,26,'Old volcanoes',{fs:14})+mnPill(212,334,'Cooled magma',{fs:13,bg:'#a85a6a',fg:'#fff'})+mnPill(600,86,'Sandstone',{fs:14})+mnPill(560,350,'Limestone',{fs:14})+mnPill(20,400,'River delta',{fs:14});}
   else{
-    t+=`<g transform="translate(150 140)"><path d="M-110 70L-20 -60h40L110 70z" fill="#7a6a5a" stroke="#4a3a2a" stroke-width="2.4"/><path d="M-20 -60h40l-6 12h-28z" fill="#3a2a1a"/></g><path d="M80 170q60 -10 120 20" stroke="#e07a1a" stroke-width="3" fill="none"/><path d="M100 120q-30 40-10 80" stroke="#e07a1a" stroke-width="3" fill="none"/>`;
+    t+=`<g transform="translate(150 140)"><path d="M-110 70L-20 -60h40L110 70z" fill="#7a6a5a" stroke="#4a3a2a" stroke-width="2.4"/><path d="M-110 70L-20 -60h40L110 70z" fill="url(#mnT-bas)" opacity=".6"/><path d="M-110 70L-20 -60h40L110 70z" fill="url(#rk-litH)"/><path d="M-20 -60h40l-6 12h-28z" fill="#3a2a1a"/></g><path d="M80 170q60 -10 120 20" stroke="#e07a1a" stroke-width="3" fill="none"/><path d="M100 120q-30 40-10 80" stroke="#e07a1a" stroke-width="3" fill="none"/>`;
     t+=`<g fill="none" stroke-width="10" stroke-linecap="round">${[0,1,2,3].map(i=>`<path d="M${400-i*20} ${170-i*16}q80-${70-i*8} 160 0" stroke="${['#c8b48a','#a89670','#c8b48a','#a89670'][i]}"/>`).join('')}</g>`;
-    t+=`<path d="M300 260q160-40 320 -10t140 10V420H300z" fill="#e6d8b0"/>${mnDots(320,270,430,140,'#b8a070',90,4)}<path d="M290 250q150 40 300 20t170 10" stroke="url(#mnriv)" stroke-width="16" fill="none"/>`;
+    t+=`<path d="M300 260q160-40 320 -10t140 10V420H300z" fill="#e6d8b0"/>${mnOv('M300 260q160-40 320 -10t140 10V420H300z','cong',.6)}<path d="M290 250q150 40 300 20t170 10" stroke="url(#mnriv)" stroke-width="16" fill="none"/>`;
     t+=mnTree(40,330,1)+mnTree(80,360,1.2)+mnTree(240,380,1)+mnTree(720,200,1.1)+mnHouse(660,250,1)+mnHouse(690,256,.9,'#3a6aa8');
     t+=mnPill(70,40,'Old volcano',{fs:14})+mnPill(430,66,'Dome-shaped ridge',{fs:14})+mnPill(420,404,'Sand and gravel valley',{fs:14});}
   return t;}
@@ -25223,9 +25238,9 @@ function mnArt(G){const S=G.st,L=G.L,T=S.res?(S.t||0):0,R=S.res&&T>=1;let t='';
       if(on&&T>0){const k=Math.min(1,T*1.3),hit=p.g>=.5;t+=mnRig(p.x+20,p.y,R&&hit,R?(hit?'#1f9d55':'#e5484d'):'#e5484d')+`<rect x="${p.x+30}" y="${p.y-30}" width="10" height="${40*k}" rx="3" fill="${R?(hit?'#d8742a':'#b8b0a0'):'#9a9284'}" stroke="#3a2a1a" stroke-width="1.4"/>`;
         if(R)t+=mnPill(p.x+46,p.y-6,hit?`ore ${p.g}%`:`${p.g}%`,{fs:12,bg:hit?'#d8742a':'#5a6270',fg:'#fff'});}});
     t+=mnPill(560,30,'Ore = 0.5% copper or more',{fs:13});}
-  else if(L.kind==='oil'){t+=`<defs>${mnLG('mnsk2','#9fd0f0','#e8f4fa',true)}${mnVigD}<pattern id="mnsand" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#e8c870"/><circle cx="3" cy="3" r="1.6" fill="#c8a040"/><circle cx="9" cy="8" r="1.4" fill="#c8a040"/></pattern></defs><rect width="${MN_W}" height="90" fill="url(#mnsk2)"/>`;
+  else if(L.kind==='oil'){t+=`<defs>${mnLG('mnsk2','#9fd0f0','#e8f4fa',true)}${mnVigD}${mnTexDefs()}<pattern id="mnsand" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#e8c870"/><circle cx="3" cy="3" r="1.6" fill="#c8a040"/><circle cx="9" cy="8" r="1.4" fill="#c8a040"/></pattern></defs><rect width="${MN_W}" height="90" fill="url(#mnsk2)"/>`;
     const C=195,lay=(y0,th,fill)=>{let top='',bot='';for(let x=0;x<=MN_W;x+=20){top+=`${x?'L':'M'}${x} ${(y0+MN_DOME(x)).toFixed(1)}`;}for(let x=MN_W;x>=0;x-=20)bot+=`L${x} ${(y0+th+MN_DOME(x)).toFixed(1)}`;return `<path d="${top}${bot}Z" fill="${fill}"/>`;};
-    t+=`<rect y="80" width="${MN_W}" height="340" fill="#8a6a4a"/>`+lay(200,60,'#7a7a82')+lay(260,60,'url(#mnsand)')+lay(320,70,'#2e2e34')+lay(390,80,'#5a4a5a');
+    t+=`<rect y="80" width="${MN_W}" height="340" fill="#8a6a4a"/><rect y="80" width="${MN_W}" height="340" fill="url(#mnT-silt)" opacity=".7"/>`+lay(200,60,'#7a7a82')+lay(200,60,'url(#mnT-shale)')+lay(260,60,'url(#mnsand)')+lay(260,60,'url(#mnT-sand)')+lay(320,70,'#2e2e34')+lay(320,70,'url(#mnT-coal)')+lay(390,80,'#5a4a5a')+lay(390,80,'url(#mnT-gra)').replace('/>',' opacity=".55"/>');
     t+=`<path d="M0 80h760v14H0z" fill="#7aa85a"/>`;
     /* oil and water in the sandstone */
     let oil='';for(let x=200;x<=560;x+=4){const y=260+MN_DOME(x);if(y<C-3)oil+=`<rect x="${x}" y="${(y+2).toFixed(1)}" width="4.4" height="${(C-y-2).toFixed(1)}" fill="#1a1a1a" opacity=".85"/>`;}t+=oil+`<path d="M250 ${C}H510" stroke="#2f7ae0" stroke-width="2" stroke-dasharray="5 4"/>`;
@@ -25234,12 +25249,13 @@ function mnArt(G){const S=G.st,L=G.L,T=S.res?(S.t||0):0,R=S.res&&T>=1;let t='';
     L.wells.forEach((x,i)=>{const on=S.well===i,dep=Math.min(1,T*1.2),yb=260+MN_DOME(x)+16;t+=`<g data-z="w${i}" role="button" tabindex="0" aria-label="Well ${i+1}" class="mnz">${mnRig(x,82,on,on?'#e5484d':'#fff')}<rect x="${x-16}" y="40" width="32" height="44" fill="#000" fill-opacity="0"/>${mnPill(x,64,String(i+1),{anchor:'middle',fs:13,bg:on?'#ffe066':'#1b2a4a',fg:on?'#3a2a0a':'#fff'})}</g>`;
       if(on&&T>0)t+=`<path d="M${x} 84V${84+(yb-84)*dep}" stroke="#1b2a4a" stroke-width="4"/>`;
       if(on&&R){const res=i===L.ans2?'Oil!':'Salty water';t+=mnPill(x,yb+30,res,{anchor:'middle',fs:14,bg:i===L.ans2?'#1b1b1b':'#2f7ae0',fg:'#fff'});if(i===L.ans2)t+=`<path d="M${x} 80q-10-30 0-50q10 20 0 50" fill="#1b1b1b"/>`;}});}
-  else if(L.kind==='water'){t+=`<defs>${mnLG('mnsk3','#9fd0f0','#e8f4fa',true)}${mnVigD}<pattern id="mnaq" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#e2cc8a"/><circle cx="3" cy="3" r="2" fill="#b8a060"/><circle cx="9" cy="9" r="2.2" fill="#c8b070"/></pattern><pattern id="mnaqw" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#8ac0e8"/><circle cx="3" cy="3" r="2" fill="#b8a060"/><circle cx="9" cy="9" r="2.2" fill="#c8b070"/></pattern></defs><rect width="${MN_W}" height="${MN_H}" fill="url(#mnsk3)"/>`;
+  else if(L.kind==='water'){t+=`<defs>${mnTexDefs()}${mnLG('mnsk3','#9fd0f0','#e8f4fa',true)}${mnVigD}<pattern id="mnaq" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#e2cc8a"/><circle cx="3" cy="3" r="2" fill="#b8a060"/><circle cx="9" cy="9" r="2.2" fill="#c8b070"/></pattern><pattern id="mnaqw" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#8ac0e8"/><circle cx="3" cy="3" r="2" fill="#b8a060"/><circle cx="9" cy="9" r="2.2" fill="#c8b070"/></pattern></defs><rect width="${MN_W}" height="${MN_H}" fill="url(#mnsk3)"/>`;
     const ground='M0 150Q150 60 300 130T560 150T760 140';
-    t+=`<path d="${ground}V420H0z" fill="#8a6a4a"/><path d="${ground}" stroke="#6aa84a" stroke-width="10" fill="none"/>`;
-    t+=`<path d="M0 175Q150 120 300 165T560 178T760 170V230Q600 236 520 230T300 222T0 215z" fill="url(#mnaq)"/>`;
-    t+=`<path d="M0 200Q200 186 360 196T760 196V300Q560 300 520 296T380 290T0 300z" fill="url(#mnaqw)"/><path d="M480 310L620 186L760 176V420H470z" fill="#c8a0a0"/>${mnDots(560,230,200,180,'#a87a80',40,5)}`;
-    t+=`<path d="M0 300Q380 290 480 310L470 420H0z" fill="#b89a8a"/><path d="M400 174q50 -4 110 4v26q-60 -8-110-4z" fill="#8a8a92"/>${mnTxt(412,194,'clay',13,'#fff')}`;
+    const dry='M0 175Q150 120 300 165T560 178T760 170V230Q600 236 520 230T300 222T0 215z',wet='M0 200Q200 186 360 196T760 196V300Q560 300 520 296T380 290T0 300z',gran='M480 310L620 186L760 176V420H470z',sh='M0 300Q380 290 480 310L470 420H0z',clay='M400 174q50 -4 110 4v26q-60 -8-110-4z';
+    t+=`<path d="${ground}V420H0z" fill="#8a6a4a"/>${mnOv(ground+'V420H0z','silt',.75)}<path d="${ground}" stroke="#5f9a40" stroke-width="10" fill="none"/>`;
+    t+=`<path d="${dry}" fill="url(#mnaq)"/>${mnOv(dry,'cong',.85)}`;
+    t+=`<path d="${wet}" fill="url(#mnaqw)"/>${mnOv(wet,'cong',.6)}<path d="${wet}" fill="#3f8fd8" opacity=".28"/><path d="${gran}" fill="#c8a0a0"/>${mnOv(gran,'gra',.85)}`;
+    t+=`<path d="${sh}" fill="#b89a8a"/>${mnOv(sh,'shale',.8)}<path d="${clay}" fill="#8a8a92"/>${mnOv(clay,'silt',.5)}${mnTxt(412,194,'clay',13,'#fff')}`;
     t+=`<path d="M0 200Q200 186 360 196T760 196" stroke="#1f6fd0" stroke-width="3" stroke-dasharray="10 6" fill="none"/>${mnTxt(16,192,'water table',13,'#bfe8ff')}`;
     t+=mnTxt(16,250,'Sand and gravel (aquifer)',14,'#fff')+mnTxt(16,350,'Shale',14,'#fff')+mnTxt(640,330,'Granite',14,'#fff');
     t+=`<path d="M430 150q30 -6 60 0" stroke="#4fb3e8" stroke-width="10" fill="none"/>`+mnTree(60,128,1)+mnTree(230,96,1.1)+mnHouse(300,128,1)+mnHouse(330,134,.9,'#3a6aa8')+mnTree(700,138,1);
