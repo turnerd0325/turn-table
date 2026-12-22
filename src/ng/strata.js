@@ -35,7 +35,9 @@ function dtPat(u,rock){
     g+=`<path d="M44 6l6-2" stroke="#b9b2a9" stroke-width="1.2" opacity=".55" stroke-linecap="round"/>`;}
   else{w=30;hh=30;for(let i=0;i<16;i++){const x=(r()*w).toFixed(1),y=(r()*hh).toFixed(1),s=(1+r()*2.2).toFixed(1),f=['#c95d3c','#4c1a12','#e48b5d','#6d2418'][i%4];
     g+=`<rect x="${x}" y="${y}" width="${s}" height="${(s*.7).toFixed(1)}" fill="${f}" opacity=".75" transform="rotate(${(r()*90).toFixed(0)} ${x} ${y})"/>`;}}
-  return `<pattern id="${u}p${rock}" width="${w}" height="${hh}" patternUnits="userSpaceOnUse"><rect width="${w}" height="${hh}" fill="${c}"/>${g}</pattern>`;
+  /* rendered rock photo-texture (play/art/rock-*.webp); the drawn pattern stays underneath while it loads */
+  const T={sand:150,shale:120,lime:170,cong:130,silt:130,coal:110,magma:120}[rock];
+  return `<pattern id="${u}p${rock}" width="${T}" height="${T}" patternUnits="userSpaceOnUse"><rect width="${T}" height="${T}" fill="${c}"/><image href="art/rock-${rock}.webp" width="${T}" height="${T}" preserveAspectRatio="none"/></pattern>`;
 }
 function dtDefs(u){
   return `<defs>${['sand','shale','lime','cong','silt','coal','magma'].map(k=>dtPat(u,k)).join('')}
@@ -140,13 +142,13 @@ function dtScene(L,seq,o){
   if(o.ghostAfter)c+=`<g transform="translate(0 0)">${dtGhost(u,o.ghostAfter)}</g>`;
   if(o.floatSvg)c+=`<ellipse cx="300" cy="${dtBot(L.ev.find(e=>e.id===o.float))+26}" rx="240" ry="7" fill="#0b1430" opacity=".18"/>`+o.floatSvg;
   /* sky, sun, clouds and far hills behind the cliff */
-  let t=dtDefs(u)+`<defs>${clips}</defs><g clip-path="url(#${u}frame)"><rect width="${DT_W}" height="${DT_H}" fill="url(#${u}sky)"/><circle cx="520" cy="38" r="70" fill="url(#${u}sun)"/><circle cx="520" cy="38" r="15" fill="#fff8d2"/>`+
-    `<g fill="#fff" opacity=".85"><ellipse cx="120" cy="34" rx="34" ry="10"/><ellipse cx="146" cy="28" rx="22" ry="10"/><ellipse cx="360" cy="22" rx="26" ry="7"/><ellipse cx="378" cy="18" rx="15" ry="7"/></g>`+
-    `<path d="M0 78L40 60 78 70 130 48 186 66 240 54 300 70 352 50 410 64 470 46 530 62 600 52V90H0Z" fill="#8fb5cf" opacity=".55"/>`+
+  const top=L.top||80;
+  let t=dtDefs(u)+`<defs>${clips}</defs><g clip-path="url(#${u}frame)"><rect width="${DT_W}" height="${DT_H}" fill="url(#${u}sky)"/><image href="art/sky-day.webp" x="0" y="-40" width="${DT_W}" height="300" preserveAspectRatio="xMidYMid slice"/><circle cx="520" cy="34" r="60" fill="url(#${u}sun)" opacity=".8"/><circle cx="520" cy="34" r="11" fill="#fffbea"/>`+
+    `<image href="art/hills-far.webp" x="0" y="${top-78}" width="${DT_W}" height="110" preserveAspectRatio="none"/>`+
     `<g class="dtrock">${c}</g>`;const main0=t.length;void main0;
-  if(o.grass)t+=`<path d="M0 ${L.top||80}H600" stroke="#4f9a3a" stroke-width="5"/><path d="M0 ${(L.top||80)-2}H600" stroke="#86c96a" stroke-width="2"/>`+
-    [30,96,150,236,318,402,470,548].map((x,i)=>`<path d="M${x} ${(L.top||80)-1}l${-3-i%2} -8m${4+i%2} 8l1 -10m2 10l4 -7" stroke="#3f8a2e" stroke-width="2" stroke-linecap="round" fill="none"/>`).join('')+
-    `<g transform="translate(560 ${(L.top||80)-36})"><rect x="-2.5" y="20" width="5" height="17" rx="2" fill="#6b4a2b"/><circle cy="14" r="12" fill="#3f9a45"/><circle cx="-7" cy="20" r="8" fill="#378a3c"/><circle cx="7" cy="19" r="8" fill="#4caf50"/><circle cx="-3" cy="9" r="5" fill="#7fd08a" opacity=".5"/></g>`;
+  if(o.grass)t+=`<path d="M0 ${top-3}H600V${top+5}H0Z" fill="#4c8a34"/>`+RK.tex([0,top-3,600,8],'grass',.9)+`<path d="M0 ${top+5}H600" stroke="#2f5a22" stroke-width="1.5" opacity=".6"/>`+
+    [18,64,102,150,196,236,282,318,366,402,446,488].map((x,i)=>`<path d="M${x} ${top-1}q${-2-i%3} -6 ${-5-i%2} -${8+i%4}M${x+3} ${top-1}q0 -7 ${1+i%2} -${10+i%3}M${x+6} ${top-1}q3 -5 ${6} -${7+i%3}" stroke="${i%2?'#3d7a2a':'#5c9a3a'}" stroke-width="1.6" stroke-linecap="round" fill="none"/>`).join('')+
+    RK.pine(518,top+1,.85)+RK.tree(560,top+2,1.3);
   if(o.labels!==false)labs.forEach(p=>{if(!p.vis||p.x<10||p.x>590||p.y<16||p.y>DT_H-12)return;
     t+=`<g class="dtlab" data-f="${p.id}"><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="13" fill="#fff" stroke="#1b2433" stroke-width="2.2" filter="url(#art-drop)"/><text x="${p.x.toFixed(1)}" y="${(p.y+5).toFixed(1)}" text-anchor="middle" font-size="14" font-weight="900" fill="#1b2433">${p.id}</text></g>`;});
   if(o.ghostLab){const g=o.ghostLab,w=g.t.length*8.6+30;t+=`<g class="dtghl"><rect x="${g.x-w/2}" y="${g.y-14}" width="${w}" height="28" rx="14"/><text x="${g.x}" y="${g.y+5}" text-anchor="middle">${ngEsc(g.t)}</text></g>`;}

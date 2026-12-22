@@ -128,17 +128,32 @@ const PZ_PACKS={0:'Monitor and fix · ESS3-3',3:'People and resources · ESS3-4'
 /* ---------------- town art ---------------- */
 function pzTown(o){o=o||{};const W=PZ_W,H=PZ_H;
   return `<defs><linearGradient id="pzsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${o.haze?'#c9c4b0':'#8fcfff'}"/><stop offset="1" stop-color="${o.haze?'#e4e0d2':'#e6f6ff'}"/></linearGradient>
-  <linearGradient id="pzriv" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3f9ad8"/><stop offset="1" stop-color="${o.green?'#5aa84a':'#2f7ac0'}"/></linearGradient><linearGradient id="pzgr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd06a"/><stop offset="1" stop-color="#4f9a40"/></linearGradient></defs>
-  <rect width="${W}" height="${H}" fill="url(#pzsky)"/><circle cx="680" cy="56" r="26" fill="#fff6c0" opacity=".9"/>
-  <path d="M0 150q120-50 260-20t260-10 240 10V${H}H0z" fill="#7cbf6a"/><path d="M0 180q190-30 380-6t380-10V${H}H0z" fill="url(#pzgr)"/>
-  <path d="M-10 330q120-26 250-6t260-12 270 10" stroke="url(#pzriv)" stroke-width="34" fill="none" stroke-linecap="round"/><path d="M-10 330q120-26 250-6t260-12 270 10" stroke="#cfeeff" stroke-width="2" fill="none" stroke-dasharray="16 22" opacity=".7"/>`;}
-function pzHouse(x,y,c){return `<g transform="translate(${x} ${y})"><rect x="-14" y="-16" width="28" height="18" fill="${c}" stroke="#5a4a3a" stroke-width="1.5"/><path d="M-17 -15l17-13 17 13z" fill="#a84a3a" stroke="#5a2a1a" stroke-width="1.5"/><rect x="-4" y="-8" width="8" height="10" fill="#5a4a3a"/></g>`;}
+  <linearGradient id="pzriv" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3a86bc"/><stop offset="1" stop-color="${o.green?'#5f9a3e':'#2a6aa6'}"/></linearGradient><linearGradient id="pzgr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd06a"/><stop offset="1" stop-color="#4f9a40"/></linearGradient></defs>
+  <rect width="${W}" height="${H}" fill="url(#pzsky)"/><image href="art/steward-valley.webp" width="${W}" height="${H}" preserveAspectRatio="none"/>
+  <circle cx="680" cy="40" r="60" fill="url(#rk-glowW)" opacity=".5"/><circle cx="680" cy="40" r="13" fill="#fffbea"/>${o.haze?`<rect width="${W}" height="${H}" fill="#b9b098" opacity=".42"/>`:''}
+  <path d="M-10 330q120-26 250-6t260-12 270 10" stroke="url(#pzriv)" stroke-width="34" fill="none" stroke-linecap="round"/><path d="M-10 330q120-26 250-6t260-12 270 10" stroke="url(#rk-t-ripple)" stroke-width="32" fill="none" opacity=".55"/><path d="M-10 324q120-26 250-6t260-12 270 10" stroke="#fff" stroke-width="3" fill="none" opacity=".18"/><path d="M-10 330q120-26 250-6t260-12 270 10" stroke="#cfeeff" stroke-width="2" fill="none" stroke-dasharray="16 22" opacity=".5"/>`;}
+/* farm, factory and treatment plant, drawn with the shared realism kit (RK, real.js) */
+function pzFarm(){
+  const bale=(x,y)=>`${RK.shadow(x,y+8,22,4,.6)}<rect x="${x-22}" y="${y-8}" width="44" height="16" rx="3" fill="#d6b456"/>${RK.tex([x-22,y-8,44,16],'grain',.8)}<rect x="${x-22}" y="${y-8}" width="44" height="16" rx="3" fill="url(#rk-lit)"/><path d="M${x-8} ${y-8}v16M${x+8} ${y-8}v16" stroke="#9a7a2a" stroke-width="1.2" opacity=".7"/>`;
+  return `<g>${[[60,250],[110,240],[95,270]].map(([x,y])=>bale(x,y)).join('')}${RK.shadow(142,244,30,5,.7)}
+    <path d="M160 214l10-6v32l-10 2z" fill="#7d2a20"/><rect x="120" y="214" width="40" height="28" fill="#a8382c"/>${RK.tex([120,214,40,28],'wood',.55)}<rect x="120" y="214" width="40" height="28" fill="url(#rk-lit)" opacity=".6"/>
+    <path d="M116 216l24-20 24 20z" fill="#5a2420"/><path d="M140 196l24 20 6-6-22-17z" fill="#3d1714"/><path d="M116 216l24-20 24 20" stroke="#efe6d6" stroke-width="1.6" fill="none"/>
+    <rect x="132" y="224" width="16" height="18" fill="#efe6d6"/><path d="M132 224l16 18M148 224l-16 18" stroke="#efe6d6" stroke-width="1.6"/><rect x="134" y="226" width="12" height="16" fill="#5a2420" opacity=".55"/></g>`;}
+function pzFactory(x,y){
+  return `<g transform="translate(${x} ${y})">${RK.shadow(4,2,50,6,.75)}<path d="M40 -56l10 -6v56l-10 6z" fill="#6c7480"/>
+    <rect x="-40" y="-56" width="80" height="56" fill="#a3aab4"/>${RK.tex([-40,-56,80,56],'concrete',.8)}<rect x="-40" y="-56" width="80" height="56" fill="url(#rk-lit)" opacity=".55"/>
+    ${[-30,-12,6].map(wx=>`<rect x="${wx}" y="-44" width="12" height="14" fill="url(#rk-glass)"/>`).join('')}<path d="M-40 -56h80l10 -6h-80z" fill="#c9ced6"/>
+    <rect x="18" y="-96" width="12" height="44" fill="#7a828e"/><rect x="18" y="-96" width="12" height="44" fill="url(#rk-cyl)"/><rect x="16" y="-98" width="16" height="4" fill="#5a6270"/><path d="M18 -86h12M18 -80h12" stroke="#c0392b" stroke-width="2.4"/>
+    <rect x="-3" y="0" width="6" height="40" fill="#7a7e86"/><rect x="-3" y="0" width="6" height="40" fill="url(#rk-cyl)"/></g>`;}
+function pzPlant(x,y){
+  const tank=cx=>`<ellipse cx="${cx}" cy="-4" rx="18" ry="6" fill="#6a7a94"/><rect x="${cx-18}" y="-16" width="36" height="12" fill="#b9c2cf"/><rect x="${cx-18}" y="-16" width="36" height="12" fill="url(#rk-cyl)"/><ellipse cx="${cx}" cy="-16" rx="18" ry="6" fill="#c9d2de"/><ellipse cx="${cx}" cy="-16" rx="15" ry="4.6" fill="#5f8a7c"/><ellipse cx="${cx}" cy="-16" rx="15" ry="4.6" fill="url(#rk-t-ripple)" opacity=".5"/><path d="M${cx-14} -16h28" stroke="#e7ecf2" stroke-width="1.4"/>`;
+  return `<g transform="translate(${x} ${y})">${RK.shadow(0,0,46,7,.7)}${tank(-20)}${tank(20)}<rect x="-3" y="-2" width="6" height="44" fill="#7a7e86"/><rect x="-3" y="-2" width="6" height="44" fill="url(#rk-cyl)"/></g>`;}
+function pzHouse(x,y,c){return RK.house(x,y+2,1.12,{wall:c});}
 function pzRiverArt(G){
   const S=G.st,L=G.L;let t=pzTown({green:S.read&&S.t>=1});
-  t+=`<g>${[[60,250],[110,240],[95,270]].map(([x,y])=>`<rect x="${x-24}" y="${y-8}" width="48" height="16" fill="#d8c060" stroke="#a8903a" stroke-width="1"/>`).join('')}<rect x="120" y="212" width="40" height="30" fill="#b84a3a" stroke="#6a2a1a" stroke-width="2"/><path d="M118 214l22-18 22 18z" fill="#7a2a1a"/></g>`;
-  t+=`<g transform="translate(320 262)"><rect x="-40" y="-56" width="80" height="56" fill="#9aa2ae" stroke="#5a6270" stroke-width="2"/><rect x="18" y="-92" width="12" height="40" fill="#7a828e"/><path d="M0 0v40" stroke="#6a6e76" stroke-width="6"/></g>`;
+  t+=pzFarm()+pzFactory(320,262);
   t+=`${[[440,220,'#f2e2c0'],[480,232,'#dfe8f2'],[520,218,'#f4d8d8'],[460,250,'#e8f0d8'],[510,252,'#f2e2c0']].map(([x,y,c])=>pzHouse(x,y,c)).join('')}<path d="M480 266v48" stroke="#5a6270" stroke-width="5"/><rect x="470" y="300" width="20" height="10" fill="#3a4250"/>`;
-  t+=`<g transform="translate(640 262)"><circle cx="-18" cy="-14" r="16" fill="#cfd9ea" stroke="#6a7a94" stroke-width="2"/><circle cx="18" cy="-14" r="16" fill="#cfd9ea" stroke="#6a7a94" stroke-width="2"/><path d="M0 0v42" stroke="#6a6e76" stroke-width="6"/></g>`;
+  t+=pzPlant(640,262);
   Object.keys(PZ_SRC).forEach(k=>{const P=PZ_SRC[k];t+=`<g transform="translate(${P.x} 178)"><rect x="-64" y="-13" width="128" height="26" rx="13" fill="#fff" opacity=".93"/><text y="5" text-anchor="middle" font-size="12" font-weight="900" fill="#24324e">${ngEsc(P.n.replace(' from the neighborhoods',''))}</text></g>`;
     if(S.read&&S.t>=1&&L.add[k])t+=`<path d="M${P.x} 300q30 20 80 24" stroke="#7ad04a" stroke-width="10" fill="none" opacity=".7"/>`;});
   PZ_SLOT.forEach((x,i)=>{const on=S.slots.includes(i),y=328+(i%2?-6:4),v=pzNit(L,x),show=on&&S.read&&S.t>=1;

@@ -92,7 +92,15 @@ const RK = (() => {
     x.putImageData(im, 0, 0);
     return c.toDataURL('image/png');
   }
-  const ART_IMGS = ['moon.webp', 'space.webp', 'earth-np.webp', 'earth-am.webp', 'crash-hall.webp', 'valley.webp', 'volcano.webp', 'truck.webp', 'car.webp', 'school.webp', 'jupiter.webp'], KEEP = [];
+  /* rendered art (play/art/*.webp) each game uses: fetched when that game's setup screen opens, so the
+     page itself loads none of it and a board that repaints every frame never waits on a picture */
+  const ART = { crash: ['crash-hall', 'truck', 'car'], hazard: ['valley', 'volcano', 'school'],
+    moon: ['moon', 'space', 'earth-np', 'earth-am'], gravity: ['jupiter', 'earth-am', 'moon', 'space'], courier: ['space', 'earth-am'],
+    rocks: ['rocks-cutaway'], water: ['water-map'], steward: ['steward-valley'],
+    ripple: ['rp-meadow', 'rp-meadow-dry', 'rp-pond', 'rp-forest', 'rp-autumn', 'rp-park', 'rp-lake'], ecoeng: ['rp-meadow', 'rp-meadow-dry', 'rp-pond', 'rp-park'],
+    strata: ['sky-day', 'hills-far', 'rock-sand', 'rock-shale', 'rock-lime', 'rock-cong', 'rock-silt', 'rock-coal', 'rock-magma'] };
+  const KEEP = {};
+  function load(key) { (ART[key] || []).forEach(n => { if (KEEP[n]) return; const im = new Image(); im.decoding = 'async'; im.src = 'art/' + n + '.webp'; KEEP[n] = im; }); }
   const TILES = ['grain', 'asphalt', 'concrete', 'grass', 'rock', 'soil', 'wood', 'foam', 'ripple'];
 
   /* ---------- shared definitions ---------- */
@@ -137,7 +145,6 @@ const RK = (() => {
     d.innerHTML = defsMarkup();
     (document.body || document.documentElement).appendChild(d);
     /* rendered art (play/art/*.webp): fetch and decode early so a board that repaints every frame never flickers */
-    ART_IMGS.forEach(n => { const im = new Image(); im.decoding = 'async'; im.src = 'art/' + n; KEEP.push(im); });
     /* textures: made after first paint so they never slow the page load */
     const make = () => TILES.forEach(k => { const im = document.getElementById('rk-i-' + k); if (!im) return;
       try { const u = tile(k); if (u) { [im, ...document.querySelectorAll('.rk-u-' + k)].forEach(e => { e.setAttribute('href', u); e.setAttributeNS('http://www.w3.org/1999/xlink', 'href', u); }); } } catch (e) {} });
@@ -251,6 +258,6 @@ ${T.map(([ty, w]) => `<path d="M0 ${ty}L${w} ${ty + 20}Q0 ${ty + 23} ${-w} ${ty 
       if (big) t += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(rr * 4)}" fill="url(#rk-glowW)" opacity=".35"/><path d="M${f(x - rr * 4)} ${f(y)}h${f(rr * 8)}M${f(x)} ${f(y - rr * 4)}v${f(rr * 8)}" stroke="${c}" stroke-width=".5" opacity=".5"/>`; }
     return `<g pointer-events="none">${t}</g>`;
   }
-  return { init, shade, shadow, tex, sky, cloud, ridge, tree, pine, reeds, house, wheel, car, truck, stars, rnd };
+  return { init, load, ART, shade, shadow, tex, sky, cloud, ridge, tree, pine, reeds, house, wheel, car, truck, stars, rnd };
 })();
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => RK.init()); else RK.init();

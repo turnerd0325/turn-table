@@ -202,13 +202,17 @@ function wjBoardSvg(L){
     <path d="M662 108 L700 160 L760 196 L760 326 L700 326 L690 230Z" fill="#000" opacity=".12"/>
     <path d="M640 150 L662 108 L688 142 L676 150 L664 140 L652 156Z" fill="#f4fbff" stroke="#cfe6f2" stroke-width="1.5"/>
     <path d="M520 268 C530 256 568 254 582 266 C574 276 528 278 520 268Z" fill="#3f93d8" stroke="#24639e" stroke-width="1.5"/>`;
+  /* rendered map (tools/art/water_map.py, drawn to the same shapes); the shapes above show while it loads */
+  t+=`<image href="art/water-map.webp" width="760" height="400" preserveAspectRatio="none"/>
+    <circle cx="44" cy="40" r="50" fill="url(#wjSun)" opacity=".6" class="wjsunglow"/><circle cx="44" cy="40" r="16" fill="#fffbea"/>
+    <path d="M10 316q12-6 24 0t24 0M80 336q12-6 24 0t24 0M30 360q12-6 24 0t24 0M130 352q12-6 24 0t24 0" fill="none" stroke="#9fd3ff" stroke-width="1.6" opacity=".35" class="wjwave"/>
+    <text x="400" y="391" text-anchor="middle" font-size="10" font-weight="800" fill="#fff" stroke="#12283b" stroke-width="2.4" paint-order="stroke" stroke-opacity=".7">AQUIFER (groundwater)</text>`;
   /* river from the lake to the sea */
-  t+=`<path d="M524 270 C500 292 470 300 430 306 C380 312 330 312 290 322 C262 328 236 328 210 318" fill="none" stroke="#4aa3ff" stroke-width="7" stroke-linecap="round"/>
-    <path d="M524 270 C500 292 470 300 430 306 C380 312 330 312 290 322 C262 328 236 328 210 318" fill="none" stroke="#bfe3ff" stroke-width="2" stroke-dasharray="6 10" class="wjflow"/>`;
+  t+=`<path d="M524 270 C500 292 470 300 430 306 C380 312 330 312 290 322 C262 328 236 328 210 318" fill="none" stroke="#bfe3ff" stroke-width="2" stroke-dasharray="6 10" class="wjflow"/>`;
   /* pines */
-  [[600,262],[620,236],[586,286],[700,248],[724,230],[650,286]].forEach(([x,y])=>{t+=`<path d="M${x} ${y-18}l9 15h-5l7 11h-22l7-11h-5z" fill="#2f5d3a"/><rect x="${x-1.5}" y="${y+8}" width="3" height="5" fill="#5a3a1a"/>`;});
+  [[600,262],[620,236],[586,286],[700,248],[724,230],[650,286]].forEach(([x,y])=>{t+=RK.pine(x,y+13,.62);});
   /* Albany skyline */
-  t+=`<g transform="translate(262 300)" fill="#6d7891"><rect x="-6" y="-26" width="12" height="26"/><rect x="8" y="-36" width="10" height="36"/><rect x="20" y="-20" width="14" height="20"/><path d="M36 0v-14h16v14z"/><path d="M38 -14a6 6 0 0 1 12 0z"/><rect x="43" y="-24" width="2" height="6"/></g>
+  t+=`<g transform="translate(262 301)">${[[-6,-26,12,26,'#8c96a8'],[8,-36,10,36,'#a7b0bf'],[20,-20,14,20,'#7d889c']].map(([x,y,w,hh,c])=>`<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="${c}"/><rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="url(#rk-litH)"/>`+Array.from({length:Math.floor(hh/5)},(_,j)=>`<path d="M${x+1.5} ${y+3+j*5}h${w-3}" stroke="#d9e6f2" stroke-width="1.2" stroke-dasharray="1.6 1.4" opacity=".7"/>`).join('')).join('')}<path d="M36 0v-14h16v14z" fill="#c7b9a0"/><path d="M38 -14a6 6 0 0 1 12 0z" fill="#8fa3a0"/><rect x="43" y="-24" width="2" height="6" fill="#8fa3a0"/><path d="M36 0v-14h16v14z" fill="url(#rk-litH)"/></g>
     <text x="284" y="296" text-anchor="middle" font-size="9" font-weight="800" fill="#3c4660" class="wjtiny">ALBANY</text>`;
   /* corn field */
   for(let i=0;i<9;i++){const x=372+i*12;t+=`<path d="M${x} 320v-20" stroke="#3a8f3a" stroke-width="2"/><path d="M${x} 308q-6-2-8-8M${x} 304q6-2 8-8" stroke="#57c35a" stroke-width="2.4" fill="none" stroke-linecap="round"/><ellipse cx="${x+2}" cy="300" rx="1.8" ry="4" fill="#f4c542"/>`;}

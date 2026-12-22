@@ -98,6 +98,7 @@ function ngBrief(force){
 }
 function ngSetup(key){
   const d=NGS[key];if(!d)return;
+  try{RK.load(key);}catch(e){}
   if(gameLocked(key)){goMenu();return;}
   NGK=key;
   $('ngArt').innerHTML=ART.thumb(key);
@@ -109,6 +110,7 @@ function ngSetup(key){
 }
 function ngStart(key,i){
   const d=NGS[key];if(!d)return;
+  try{RK.load(key);}catch(e){}
   if(gameLocked(key)){goMenu();return;}
   if(!ngT()&&freeLvLocked(key,i)){ngSetup(key);return;}
   if(!ngT()&&freeMode()&&!(G&&G.key===key&&G.i===i)&&!ngStart.ok){freePlay(key).then(ok=>{if(!ok)return ngSetup(key);ngStart.ok=1;try{ngStart(key,i);}finally{ngStart.ok=0;}});return;}
