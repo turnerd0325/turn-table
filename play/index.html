@@ -13539,6 +13539,7 @@ const RK = (() => {
     moon: ['moon', 'space', 'earth-np', 'earth-am'], gravity: ['jupiter', 'earth-am', 'moon', 'space'], courier: ['space', 'earth-am'],
     rocks: ['rocks-cutaway'], water: ['water-map'], steward: ['steward-valley'],
     ripple: ['rp-meadow', 'rp-meadow-dry', 'rp-pond', 'rp-forest', 'rp-autumn', 'rp-park', 'rp-lake'], weather: ['map-land', 'map-sea', 'sky-day', 'hills-far'], pangaea: ['map-land', 'map-sea'],
+    siege: ['sky-day', 'hills-far'], waves: ['sky-day', 'map-sea'], frozen: ['sky-day', 'hills-far'], breeder: ['sky-day', 'hills-far', 'rp-meadow'],
     prospect: ['map-land', 'rock-basalt', 'rock-granite', 'rock-sand', 'rock-lime', 'rock-silt', 'rock-shale', 'rock-coal', 'rock-cong'],
     ecoeng: ['rp-meadow', 'rp-meadow-dry', 'rp-pond', 'rp-park'],
     strata: ['sky-day', 'hills-far', 'rock-sand', 'rock-shale', 'rock-lime', 'rock-cong', 'rock-silt', 'rock-coal', 'rock-magma'] };
@@ -18387,22 +18388,24 @@ function kfSwatch(cat,v,soup){const u='kfs'+(++kfSwN);let b='';
 /* ---------------- scenes ---------------- */
 function kfScene(L){const W=KF.W,G0=300;let t='';
   const sky=(a,b)=>`<defs><linearGradient id="kfSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="${W}" height="${KF.H}" fill="url(#kfSky)"/>`;
+  /* real sky photo-texture over the outdoor scenes, and RK textures on the ground (real.js) */
+  const sk=op=>`<image href="art/sky-day.webp" x="0" y="-30" width="${W}" height="${G0+30}" preserveAspectRatio="xMidYMid slice" opacity="${op}"/>`;
   const cloud=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})" opacity=".9"><ellipse cx="0" cy="0" rx="34" ry="13" fill="#fff"/><ellipse cx="-14" cy="-8" rx="16" ry="12" fill="#fff"/><ellipse cx="12" cy="-10" rx="18" ry="14" fill="#fff"/></g>`;
   const s=L.scene;
-  if(s==='beach'){t+=sky('#4fb0ff','#cfeeff')+cloud(110,52,.9)+cloud(330,36,.7)+`<rect y="226" width="${W}" height="78" fill="#2a92d6"/><path d="M0 226h${W}v6H0z" fill="#7cd0ff"/><path d="M0 250q30-6 60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0" stroke="#bfe8ff" stroke-width="2" fill="none" opacity=".6"/><path d="M0 ${G0}q180-14 360-6t360 2V${KF.H}H0z" fill="#f1d595"/><path d="M0 ${G0+18}q200-10 400-2t320 4" stroke="#e2c27c" stroke-width="2" fill="none"/>`
+  if(s==='beach'){t+=sky('#4fb0ff','#cfeeff')+sk(.95)+`<rect y="226" width="${W}" height="78" fill="#2a92d6"/><rect y="226" width="${W}" height="78" fill="url(#rk-t-ripple)" opacity=".5"/><path d="M0 226h${W}v6H0z" fill="#7cd0ff"/><path d="M0 250q30-6 60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0" stroke="#bfe8ff" stroke-width="2" fill="none" opacity=".6"/><path d="M0 ${G0}q180-14 360-6t360 2V${KF.H}H0z" fill="#f1d595"/>${RK.tex(`M0 ${G0}q180-14 360-6t360 2V${KF.H}H0z`,'grain',.9)}<path d="M0 ${G0+18}q200-10 400-2t320 4" stroke="#e2c27c" stroke-width="2" fill="none"/>`
     +`<g transform="translate(640 296)"><path d="M0 0V-120" stroke="#f4f4f4" stroke-width="5"/><path d="M-62 -110q62-44 124 0z" fill="#ef476f"/><path d="M-62 -110q20-10 31 0q11-10 31 0q11-10 31 0q11-10 31 0" fill="#ffd166"/></g>`;}
-  else if(s==='park'){t+=sky('#6cbcff','#e2f4ff')+cloud(120,48,.8)+cloud(300,30,.6)+`<path d="M0 ${G0-10}q180-20 360-6t360 0V${KF.H}H0z" fill="#69bb5f"/><path d="M0 ${G0+8}q200-12 400-4t320 4V${KF.H}H0z" fill="#58a84f"/>`
-    +`<ellipse cx="380" cy="${G0+6}" rx="320" ry="26" fill="#2f7a35" opacity=".45"/><g transform="translate(650 300)"><path d="M-10 0q-4-80 4-150h12q8 70 4 150z" fill="#7a4b26"/><circle cx="-40" cy="-160" r="58" fill="#2f8f3a"/><circle cx="30" cy="-180" r="66" fill="#3aa346"/><circle cx="-70" cy="-210" r="48" fill="#37993f"/><circle cx="-10" cy="-238" r="54" fill="#45b052"/><circle cx="-120" cy="-170" r="42" fill="#2f8f3a"/></g>`;}
-  else if(s==='street'){t+=sky('#58a8ff','#ffe9c2')+[[10,150,90],[110,110,70],[190,170,60],[560,130,80],[650,90,70]].map(([x,h,w],i)=>`<rect x="${x}" y="${230-h}" width="${w}" height="${h+10}" fill="${['#c9b8a6','#b9a693','#d6c6b4','#c3b09c','#ad9a86'][i]}"/>`+Array.from({length:Math.floor(h/26)},(_,r)=>Array.from({length:Math.floor(w/22)},(_,c)=>`<rect x="${x+8+c*22}" y="${240-h+r*26}" width="10" height="14" fill="#7fb7e6" opacity=".8"/>`).join('')).join('')).join('')
-    +`<rect y="230" width="${W}" height="12" fill="#bfc5cf"/><rect y="242" width="${W}" height="${KF.H-242}" fill="#5b616c"/><path d="M0 ${G0+24}h${W}" stroke="#f2d04a" stroke-width="4" stroke-dasharray="40 26"/><path d="M0 ${G0+2}h${W}" stroke="#4b5059" stroke-width="2"/>`
+  else if(s==='park'){t+=sky('#6cbcff','#e2f4ff')+sk(.95)+`<image href="art/hills-far.webp" x="0" y="${G0-90}" width="${W}" height="100" preserveAspectRatio="none"/><path d="M0 ${G0-10}q180-20 360-6t360 0V${KF.H}H0z" fill="#69bb5f"/>${RK.tex(`M0 ${G0-10}q180-20 360-6t360 0V${KF.H}H0z`,'grass',.9)}<path d="M0 ${G0+8}q200-12 400-4t320 4V${KF.H}H0z" fill="#58a84f"/>${RK.tex(`M0 ${G0+8}q200-12 400-4t320 4V${KF.H}H0z`,'grass',.9)}`
+    +`<ellipse cx="380" cy="${G0+6}" rx="320" ry="26" fill="#2f7a35" opacity=".3"/>${RK.tree(650,302,6.2,{col:'#3a9a44'})}`;}
+  else if(s==='street'){t+=sky('#58a8ff','#ffe9c2')+sk(.75)+[[10,150,90],[110,110,70],[190,170,60],[560,130,80],[650,90,70]].map(([x,h,w],i)=>`<rect x="${x}" y="${230-h}" width="${w}" height="${h+10}" fill="${['#c9b8a6','#b9a693','#d6c6b4','#c3b09c','#ad9a86'][i]}"/>${RK.tex([x,230-h,w,h+10],'concrete',.7)}<rect x="${x}" y="${230-h}" width="${w}" height="${h+10}" fill="url(#rk-litH)" opacity=".5"/>`+Array.from({length:Math.floor(h/26)},(_,r)=>Array.from({length:Math.floor(w/22)},(_,c)=>`<rect x="${x+8+c*22}" y="${240-h+r*26}" width="10" height="14" fill="url(#rk-glass)" opacity=".9"/>`).join('')).join('')).join('')
+    +`<rect y="230" width="${W}" height="12" fill="#bfc5cf"/>${RK.tex([0,230,W,12],'concrete',.8)}<rect y="242" width="${W}" height="${KF.H-242}" fill="#5b616c"/>${RK.tex([0,242,W,KF.H-242],'asphalt',.9)}<path d="M0 ${G0+24}h${W}" stroke="#f2d04a" stroke-width="4" stroke-dasharray="40 26"/><path d="M0 ${G0+2}h${W}" stroke="#4b5059" stroke-width="2"/>`
     +`<path d="M0 252q20 4 40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0" stroke="#fff" stroke-width="1.4" fill="none" opacity=".25" class="kfshimmer"/>`;}
-  else if(s==='snow'){t+=sky('#a9c6e2','#e9f2fb')+`<path d="M0 ${G0-14}q180-18 360-4t360-2V${KF.H}H0z" fill="#f7fbff"/><path d="M0 ${G0+10}q200-12 400-2t320 2" stroke="#d6e4f2" stroke-width="3" fill="none"/>`
+  else if(s==='snow'){t+=sky('#a9c6e2','#e9f2fb')+sk(.35)+`<path d="M0 ${G0-14}q180-18 360-4t360-2V${KF.H}H0z" fill="#f7fbff"/><path d="M0 ${G0+10}q200-12 400-2t320 2" stroke="#d6e4f2" stroke-width="3" fill="none"/>`
     +`<g fill="#7a8fa8" opacity=".55"><path d="M560 286l40-110 40 110z"/><path d="M620 286l50-140 50 140z"/></g><g fill="#fff"><path d="M590 200l10-24 10 24z"/><path d="M658 180l12-34 12 34z"/></g>`
     +Array.from({length:26},(_,i)=>`<circle cx="${(i*97)%W}" cy="${(i*53)%270+10}" r="${1.4+i%3*.7}" fill="#fff" opacity=".9"/>`).join('');}
   else if(s==='lab'){t+=sky('#e6ecf6','#cfd9ea')+`<rect y="0" width="${W}" height="18" fill="#c3cde0"/>`+[0,1,2,3].map(i=>`<rect x="${40+i*170}" y="40" width="120" height="70" rx="6" fill="#dfe7f3" stroke="#b7c3d8" stroke-width="2"/><path d="M${50+i*170} 92h100" stroke="#b7c3d8" stroke-width="2"/>`).join('')
     +`<rect y="${G0-6}" width="${W}" height="16" fill="#8d99b0"/><rect y="${G0+10}" width="${W}" height="${KF.H}" fill="#6e7a92"/>`;}
-  else{t+=sky('#7cc4ff','#e8f6ff')+cloud(100,46,.8)+cloud(310,30,.65)+cloud(560,60,.6)+`<rect y="250" width="${W}" height="10" fill="#c7a77d"/>`+Array.from({length:19},(_,i)=>`<rect x="${i*40-6}" y="190" width="28" height="64" rx="3" fill="#e6c79b" stroke="#c7a77d"/>`).join('')
-    +`<rect y="${G0-14}" width="${W}" height="${KF.H}" fill="#d8c3a2"/>`+Array.from({length:10},(_,i)=>`<path d="M${i*80} ${G0-14}l-30 ${KF.H}" stroke="#c4ab86" stroke-width="2"/>`).join('')+`<path d="M0 ${G0+20}h${W}" stroke="#c4ab86" stroke-width="2"/>`;}
+  else{t+=sky('#7cc4ff','#e8f6ff')+sk(.95)+`<image href="art/hills-far.webp" x="0" y="120" width="${W}" height="110" preserveAspectRatio="none" opacity=".9"/><rect y="250" width="${W}" height="10" fill="#c7a77d"/>${RK.tex([0,250,W,10],'wood',.8)}`+Array.from({length:19},(_,i)=>`<rect x="${i*40-6}" y="190" width="28" height="64" rx="3" fill="#e6c79b" stroke="#b8976c"/>${RK.tex([i*40-6,190,28,64],'wood',.75)}<rect x="${i*40-6}" y="190" width="28" height="64" rx="3" fill="url(#rk-litH)" opacity=".5"/>`).join('')
+    +`<rect y="${G0-14}" width="${W}" height="${KF.H}" fill="#d8c3a2"/>${RK.tex([0,G0-14,W,KF.H],'concrete',.8)}`+Array.from({length:10},(_,i)=>`<path d="M${i*80} ${G0-14}l-30 ${KF.H}" stroke="#c4ab86" stroke-width="2"/>`).join('')+`<path d="M0 ${G0+20}h${W}" stroke="#c4ab86" stroke-width="2"/>`;}
   return t;}
 
 /* ---------------- the cooler (redrawn when a part changes) ---------------- */
@@ -18935,8 +18938,8 @@ function fgBoard(G){
     `<linearGradient id="fgShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".35"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient></defs>`+
     `<rect width="${FG_W}" height="${FG_H}" fill="url(#fgTurf)"/>`+
     Array.from({length:Math.ceil(FG_W/52)},(_,i)=>i%2?`<rect x="${i*52}" y="0" width="52" height="${FG_H}" fill="#fff" opacity=".045"/>`:'').join('')+
-    `<rect width="${FG_W}" height="${FG_H}" fill="url(#fgBlade)"/>`+
-    `<rect x="0" y="0" width="${FG_W}" height="8" fill="url(#fgWood)"/><rect x="0" y="${FG_H-8}" width="${FG_W}" height="8" fill="url(#fgWood)"/><rect x="0" y="8" width="${FG_W}" height="16" fill="url(#fgShade)"/>`+
+    RK.tex([0,0,FG_W,FG_H],'grass',.55)+`<rect width="${FG_W}" height="${FG_H}" fill="url(#fgBlade)"/>`+
+    `<rect x="0" y="0" width="${FG_W}" height="8" fill="url(#fgWood)"/>${RK.tex([0,0,FG_W,8],'wood',.7)}<rect x="0" y="${FG_H-8}" width="${FG_W}" height="8" fill="url(#fgWood)"/>${RK.tex([0,FG_H-8,FG_W,8],'wood',.7)}<rect x="0" y="8" width="${FG_W}" height="16" fill="url(#fgShade)"/>`+
     `<rect x="${FG_X0-18}" y="${FG_Y0-16}" width="44" height="32" rx="8" fill="#1f8a52" opacity=".85" stroke="#7fd6a6" stroke-width="1.5" stroke-opacity=".6"/><text x="${FG_X0+4}" y="${FG_Y0+30}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#bff0d4" opacity=".8" letter-spacing="1">TEE</text>`;
   if(S.field){const src=L.slots.map((s,i)=>({x:s[1],y:s[2],q:s[4]!=null?s[4]:set[i]})).filter(s=>s.q);
     for(let gx=40;gx<FG_W;gx+=40)for(let gy=30;gy<FG_H;gy+=36){let fx=0,fy=0;src.forEach(s=>{const dx=gx-s.x,dy=gy-s.y,r=Math.max(16,Math.hypot(dx,dy)),q=L.steel?-Math.abs(s.q):s.q;fx+=q*dx/r**3;fy+=q*dy/r**3;});
@@ -19104,7 +19107,7 @@ function wvCastle(x,y,s,id){
   return `<g class="wvcastle" transform="translate(${x} ${y}) scale(${s})"><g class="wvcin">
 <ellipse cx="0" cy="2" rx="40" ry="7" fill="#c99a4e"/>
 <path d="M-30 0V-30h7v-6h5v6h6v-6h5v6h7V0z" fill="url(#${id}sd)"/><path d="M8 0V-34h7v-6h5v6h6v-6h5v6h1V0z" fill="url(#${id}sd)"/>
-<path d="M-12 0V-46h6v-6h5v6h4v-6h5v6h6V0z" fill="url(#${id}sd2)"/>
+<path d="M-12 0V-46h6v-6h5v6h4v-6h5v6h6V0z" fill="url(#${id}sd2)"/>${['M-30 0V-30h7v-6h5v6h6v-6h5v6h7V0z','M8 0V-34h7v-6h5v6h6v-6h5v6h1V0z','M-12 0V-46h6v-6h5v6h4v-6h5v6h6V0z'].map(d=>RK.tex(d,'grain',.9)+`<path d="${d}" fill="url(#rk-lit)" opacity=".55"/>`).join('')}
 <path d="M-4 0v-12a5 5 0 0 1 10 0V0z" fill="#7a5426"/><rect x="-22" y="-22" width="5" height="7" rx="2" fill="#7a5426"/><rect x="18" y="-25" width="5" height="7" rx="2" fill="#7a5426"/>
 <path d="M2 -52v-16" stroke="#6b4a2a" stroke-width="1.6"/><path d="M2 -68l12 4-12 4z" fill="#ef476f"/>
 <path d="M-30 -8h62M-28 -18h20M10 -20h20" stroke="#b98a40" stroke-width="1.2" opacity=".6"/></g></g>`;
@@ -19129,14 +19132,14 @@ function wvScene(kind,id,lanes){
 <linearGradient id="${id}wd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8743a"/><stop offset="1" stop-color="#7a4518"/></linearGradient>
 <linearGradient id="${id}me" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#2fd27a"/><stop offset=".5" stop-color="#ffd23f"/><stop offset="1" stop-color="#ff5a5f"/></linearGradient>
 <radialGradient id="${id}cone" cx=".45" cy=".4" r=".7"><stop offset="0" stop-color="#5a6788"/><stop offset=".7" stop-color="#1b2238"/><stop offset="1" stop-color="#0a0e1a"/></radialGradient>
-<clipPath id="${id}win"><rect x="${X0}" y="${WV.GT-8}" width="${X1-X0}" height="${WV.GB-WV.GT+16}"/></clipPath></defs>`;
+<pattern id="${id}seaT" width="200" height="200" patternUnits="userSpaceOnUse"><image href="art/map-sea.webp" width="200" height="200"/></pattern><clipPath id="${id}win"><rect x="${X0}" y="${WV.GT-8}" width="${X1-X0}" height="${WV.GB-WV.GT+16}"/></clipPath></defs>`;
   if(kind==='sea'){
-    bg=Art.backdrop('sky',W,H)+`<g opacity=".9"><ellipse cx="250" cy="52" rx="38" ry="11" fill="#fff" opacity=".8"/><ellipse cx="275" cy="45" rx="24" ry="12" fill="#fff" opacity=".85"/><ellipse cx="470" cy="70" rx="30" ry="8" fill="#fff" opacity=".7"/></g>`+
-      (lanes?'':`<rect x="0" y="${M}" width="${X0}" height="${H-M}" fill="url(#${id}wa)"/>`);
+    bg=Art.backdrop('sky',W,H)+`<image href="art/sky-day.webp" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="xMidYMin slice"/><circle cx="${W*.86}" cy="${H*.16}" r="${H*.22}" fill="url(#rk-glowW)" opacity=".7"/><circle cx="${W*.86}" cy="${H*.16}" r="14" fill="#fffbea"/>`+
+      (lanes?'':`<rect x="0" y="${M}" width="${X0}" height="${H-M}" fill="url(#${id}wa)"/><rect x="0" y="${M}" width="${X0}" height="${H-M}" fill="url(#${id}seaT)" opacity=".5"/>`);
     left=lanes?'':`<g><rect x="6" y="${M-74}" width="62" height="${H-M+74}" rx="8" fill="url(#${id}mt)" stroke="#5d6f8c" stroke-width="2"/><rect x="12" y="${M-66}" width="50" height="16" rx="4" fill="#13203d"/><text x="37" y="${M-54}" text-anchor="middle" font-size="9" font-weight="900" fill="#ffd23f">WAVE</text>
 <path d="M6 ${M-30}h62v10H6z" fill="#ffd23f"/><path d="M14 ${M-30}l-8 10M28 ${M-30}l-8 10M42 ${M-30}l-8 10M56 ${M-30}l-8 10M68 ${M-28}l-6 8" stroke="#13203d" stroke-width="4"/>
 <g class="wvsrc"><rect x="66" y="-40" width="16" height="80" rx="5" fill="url(#${id}mt)" stroke="#5d6f8c" stroke-width="2"/><rect x="70" y="-56" width="8" height="20" fill="#8fa3bf"/></g></g>`;
-    right=lanes?'':`<path d="M${X1-6} ${H} L${X1-6} ${M+34} Q${X1+30} ${M+6} ${W} ${M}V${H}z" fill="#e6c27e"/><path d="M${X1-6} ${M+34} Q${X1+30} ${M+6} ${W} ${M}" fill="none" stroke="#fff3cf" stroke-width="3" opacity=".7"/>`+wvCastle(612,M+12,.92,id);
+    right=lanes?'':`<path d="M${X1-6} ${H} L${X1-6} ${M+34} Q${X1+30} ${M+6} ${W} ${M}V${H}z" fill="#e6c27e"/>${RK.tex(`M${X1-6} ${H} L${X1-6} ${M+34} Q${X1+30} ${M+6} ${W} ${M}V${H}z`,'grain',.9)}<path d="M${X1-6} ${H} L${X1-6} ${M+34} Q${X1+30} ${M+6} ${W} ${M}V${H}z" fill="url(#rk-litH)" opacity=".5"/><path d="M${X1-6} ${M+34} Q${X1+30} ${M+6} ${W} ${M}" fill="none" stroke="#fff3cf" stroke-width="3" opacity=".7"/>`+wvCastle(612,M+12,.92,id);
   }else if(kind==='rope'){
     bg=Art.backdrop('lab',W,H);
     panel=`<rect x="${X0-10}" y="${WV.GT-12}" width="${X1-X0+20}" height="${WV.GB-WV.GT+24}" rx="12" fill="#fbfdff" stroke="#c8d4e8" stroke-width="2" filter="url(#art-drop)"/>`;
@@ -21165,13 +21168,12 @@ function sgCatapult(c,swing,roll){
   const cwH=10+c.cw*7,arm=swing==null?(c.pull?-(28+c.pull*12):-30):swing;
   const P=SG_PROJ[c.proj||'stone'];
   return `<g transform="translate(${-Math.min(roll*SG_PX*6,70)} 0)" class="sgcat">
-    <path d="M40 ${SG_GY-20} H150 L144 ${SG_GY-8} H46Z" fill="#7a5230" stroke="#4a2e14" stroke-width="2"/>
+    ${RK.shadow(96,SG_GY+2,62,6,.7)}<path d="M40 ${SG_GY-20} H150 L144 ${SG_GY-8} H46Z" fill="#7a5230" stroke="#4a2e14" stroke-width="1.4"/>${RK.tex(`M40 ${SG_GY-20} H150 L144 ${SG_GY-8} H46Z`,'wood',.75)}<path d="M40 ${SG_GY-20} H150 L144 ${SG_GY-8} H46Z" fill="url(#rk-lit)" opacity=".6"/>
     <path d="M70 ${SG_GY-20} L96 ${SG_PIV.y} L122 ${SG_GY-20}" fill="none" stroke="#5a3a1a" stroke-width="8" stroke-linejoin="round"/>
-    <circle cx="62" cy="${SG_GY-6}" r="11" fill="#4a3220" stroke="#2a1a0a" stroke-width="2"/><circle cx="132" cy="${SG_GY-6}" r="11" fill="#4a3220" stroke="#2a1a0a" stroke-width="2"/>
-    <circle cx="62" cy="${SG_GY-6}" r="3" fill="#c9a06a"/><circle cx="132" cy="${SG_GY-6}" r="3" fill="#c9a06a"/>
+    ${[62,132].map(x=>`<circle cx="${x}" cy="${SG_GY-6}" r="11" fill="#5a3c22" stroke="#2a1a0a" stroke-width="1.6"/>${RK.tex(`M${x-11} ${SG_GY-6}a11 11 0 1 0 22 0a11 11 0 1 0-22 0`,'wood',.6)}<circle cx="${x}" cy="${SG_GY-6}" r="11" fill="url(#rk-sph)"/><circle cx="${x}" cy="${SG_GY-6}" r="8" fill="none" stroke="#3a2412" stroke-width="1.2" opacity=".7"/>${[0,60,120].map(a=>`<path d="M${x} ${SG_GY-14}v16" stroke="#3a2412" stroke-width="1.4" transform="rotate(${a} ${x} ${SG_GY-6})"/>`).join('')}<circle cx="${x}" cy="${SG_GY-6}" r="3" fill="url(#rk-steel)"/>`).join('')}
     <g transform="translate(${SG_PIV.x} ${SG_PIV.y}) rotate(${arm})" class="sgarm">
-      <rect x="-30" y="-4" width="96" height="8" rx="3" fill="#8a5a2a" stroke="#4a2e14" stroke-width="1.5"/>
-      <rect x="-40" y="4" width="22" height="${cwH}" rx="3" fill="#5a5f6a" stroke="#2a2f3a" stroke-width="2" transform="rotate(${-arm} -29 4)"/>
+      <rect x="-30" y="-4" width="96" height="8" rx="3" fill="#8a5a2a" stroke="#4a2e14" stroke-width="1.2"/>${RK.tex([-30,-4,96,8],'wood',.7)}<rect x="-30" y="-4" width="96" height="8" rx="3" fill="url(#rk-lit)" opacity=".6"/>
+      <rect x="-40" y="4" width="22" height="${cwH}" rx="3" fill="#5a5f6a" stroke="#2a2f3a" stroke-width="1.4" transform="rotate(${-arm} -29 4)"/><rect x="-40" y="4" width="22" height="${cwH}" rx="3" fill="url(#rk-cyl)" transform="rotate(${-arm} -29 4)"/>
       ${swing==null||swing<-5?`<circle cx="64" cy="-9" r="${4+P.m/5}" fill="${P.c}" stroke="#2a2a2a" stroke-width="1.5"/>`:''}</g>
     <circle cx="${SG_PIV.x}" cy="${SG_PIV.y}" r="5" fill="#c9a06a" stroke="#4a2e14" stroke-width="2"/></g>`;
 }
@@ -21179,22 +21181,24 @@ function sgWall(L,c,state){
   if(!L.wall)return '';const W=L.wall,x=sgX(W.d),hp=W.h*SG_PX,face=SG_FACE[c.face||W.face||'stone'];
   let t=`<g class="sgwall${state==='fall'?' fall':''}">`;
   const rows=Math.round(hp/14);for(let i=0;i<rows;i++)for(let j=0;j<3;j++){const off=i%2?7:0;
-    t+=`<rect x="${x-6+j*14-off+(i%2?0:0)}" y="${SG_GY-14-i*14}" width="14" height="14" fill="${i%3?'#a8a296':'#9a948a'}" stroke="#6a6458" stroke-width="1.2" class="sgbrick" style="--dx:${(j-1)*14+(i*7)%20}px;--dy:${-20+i*6}px;--r:${(i*37+j*53)%120-60}deg"/>`;}
-  if(L.mode==='defend'||W.face)t+=`<rect x="${x-14}" y="${SG_GY-hp}" width="10" height="${hp}" rx="3" fill="${face.c}" stroke="#6a5a3a" stroke-width="1.2" class="sgface sgbrick" style="--dx:-30px;--dy:10px;--r:-70deg"/>`;
+    const st=`class="sgbrick" style="--dx:${(j-1)*14+(i*7)%20}px;--dy:${-20+i*6}px;--r:${(i*37+j*53)%120-60}deg"`,bx=x-6+j*14-off,by=SG_GY-14-i*14;
+    t+=`<rect x="${bx}" y="${by}" width="14" height="14" fill="${i%3?'#a8a296':'#9a948a'}" stroke="#6a6458" stroke-width="1.2" ${st}/><rect x="${bx}" y="${by}" width="14" height="14" fill="url(#rk-t-rock)" opacity=".6" pointer-events="none" ${st}/><rect x="${bx}" y="${by}" width="14" height="14" fill="url(#rk-lit)" opacity=".5" pointer-events="none" ${st}/>`;}
+  if(L.mode==='defend'||W.face)t+=`<rect x="${x-14}" y="${SG_GY-hp}" width="10" height="${hp}" rx="3" fill="${face.c}" stroke="#6a5a3a" stroke-width="1.2" class="sgface sgbrick" style="--dx:-30px;--dy:10px;--r:-70deg"/><rect x="${x-14}" y="${SG_GY-hp}" width="10" height="${hp}" rx="3" fill="url(#rk-t-${{wood:'wood',hay:'grain',sand:'grain'}[c.face||W.face]||'rock'})" opacity=".7" pointer-events="none" class="sgbrick" style="--dx:-30px;--dy:10px;--r:-70deg"/>`;
   if(state==='crack')t+=`<path d="M${x+4} ${SG_GY-hp+10} l-6 14 l8 10 l-6 16 l7 12" fill="none" stroke="#2a2420" stroke-width="2.4"/>`;
   return t+'</g>';
 }
 function sgScene(G){
   const S=G.st,L=G.L,c=S.c;
   let t=`<defs><linearGradient id="sgSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ec5ee"/><stop offset="1" stop-color="#f3e6c8"/></linearGradient></defs>
-    <rect width="760" height="380" fill="url(#sgSky)"/>
-    <path d="M0 250 C120 210 220 236 340 214 S560 196 760 226 V380 H0Z" fill="#b7c99a" opacity=".55"/>
-    <path d="M520 214 l14 -40 h10 l6 22 l8 -30 h10 l8 48z" fill="#9aa08a" opacity=".6"/>
-    <rect x="0" y="${SG_GY}" width="760" height="62" fill="#7a9a4a"/><rect x="0" y="${SG_GY}" width="760" height="6" fill="#5f7f3a"/>`;
+    <rect width="760" height="380" fill="url(#sgSky)"/><image href="art/sky-day.webp" x="0" y="-40" width="760" height="380" preserveAspectRatio="xMidYMid slice"/>
+    <image href="art/hills-far.webp" x="0" y="${SG_GY-118}" width="760" height="130" preserveAspectRatio="none"/>
+    <path d="M520 ${SG_GY-58} l14 -40 h10 l6 22 l8 -30 h10 l8 48z" fill="#8f9a9e" opacity=".55"/>
+    <path d="M0 ${SG_GY-14} C160 ${SG_GY-24} 420 ${SG_GY-8} 760 ${SG_GY-18} V${SG_GY+2} H0Z" fill="#6f9446"/>${RK.tex(`M0 ${SG_GY-14} C160 ${SG_GY-24} 420 ${SG_GY-8} 760 ${SG_GY-18} V${SG_GY+2} H0Z`,'grass',.8)}
+    <rect x="0" y="${SG_GY}" width="760" height="62" fill="#7a9a4a"/>${RK.tex([0,SG_GY,760,62],'grass',.85)}<rect x="0" y="${SG_GY}" width="760" height="62" fill="url(#rk-lit)" opacity=".35"/><rect x="0" y="${SG_GY}" width="760" height="5" fill="#4f6f2e" opacity=".8"/>`;
   /* distance ruler */
   for(let m=0;m<=100;m+=10)t+=`<path d="M${sgX(m)} ${SG_GY+6}v${m%50?6:10}" stroke="#2f4a1a" stroke-width="2"/><text x="${sgX(m)}" y="${SG_GY+28}" text-anchor="middle" font-size="11" font-weight="800" fill="#24381a">${m} m</text>`;
-  if(L.cliff!=null)t+=`<path d="M0 ${SG_GY} H${44-L.cliff*SG_PX*6}" stroke="none"/><path d="M0 ${SG_GY-1} H${40-L.cliff*SG_PX*6} V380 H0Z" fill="#4a6a8a" opacity=".85"/><text x="6" y="${SG_GY+48}" font-size="10" font-weight="900" fill="#fff">CLIFF!</text>`;
-  if(L.zone)t+=`<rect x="${sgX(L.zone[0])}" y="${SG_GY-4}" width="${(L.zone[1]-L.zone[0])*SG_PX}" height="10" rx="4" fill="#ffd24a" stroke="#c98a00" stroke-width="2" class="sgzone"/><text x="${sgX((L.zone[0]+L.zone[1])/2)}" y="${SG_GY-10}" text-anchor="middle" font-size="11" font-weight="900" fill="#7a5200">TARGET ZONE</text>`;
+  if(L.cliff!=null)t+=`<path d="M0 ${SG_GY} H${44-L.cliff*SG_PX*6}" stroke="none"/><path d="M0 ${SG_GY-1} H${40-L.cliff*SG_PX*6} V380 H0Z" fill="#6f6a60"/>${RK.tex(`M0 ${SG_GY-1} H${40-L.cliff*SG_PX*6} V380 H0Z`,'rock',.9)}<text x="6" y="${SG_GY+48}" font-size="10" font-weight="900" fill="#fff">CLIFF!</text>`;
+  if(L.zone)t+=`<rect x="${sgX(L.zone[0])}" y="${SG_GY-4}" width="${(L.zone[1]-L.zone[0])*SG_PX}" height="10" rx="4" fill="#ffd24a" stroke="#c98a00" stroke-width="2" class="sgzone"/><text x="${sgX((L.zone[0]+L.zone[1])/2)}" y="${SG_GY-10}" text-anchor="middle" font-size="11" font-weight="900" fill="#7a5200" stroke="#fff8dc" stroke-width="3" paint-order="stroke">TARGET ZONE</text>`;
   t+=sgWall(L,L.mode==='defend'?c:c,S.wallState);
   if(L.mode==='defend'){const e=L.enemy;t+=`<g transform="translate(0 0)">${sgCatapult(e,S.swing,S.roll||0)}</g><text x="96" y="${SG_GY-96}" text-anchor="middle" font-size="11" font-weight="900" fill="#8a1f1f">ENEMY</text>`;}
   else t+=sgCatapult(c,S.swing,S.roll||0);
@@ -23543,11 +23547,11 @@ const BX_PACKS={0:'Genes and environment · LS1-5',3:'Mutations · LS3-1',6:'Peo
 
 /* ---------------- art ---------------- */
 function bxHouse(){return `<defs><linearGradient id="bxsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe8ff"/><stop offset="1" stop-color="#eaf8ff"/></linearGradient><linearGradient id="bxbench" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b07a4a"/><stop offset="1" stop-color="#7a4e2a"/></linearGradient></defs>
-  <rect width="${BX_W}" height="${BX_H}" fill="url(#bxsky)"/><path d="M0 120L380 20 760 120V420H0z" fill="#e8f6ff" opacity=".6"/>
+  <rect width="${BX_W}" height="${BX_H}" fill="url(#bxsky)"/><image href="art/sky-day.webp" x="0" y="0" width="${BX_W}" height="330" preserveAspectRatio="xMidYMid slice" opacity=".8"/><image href="art/hills-far.webp" x="0" y="200" width="${BX_W}" height="140" preserveAspectRatio="none" opacity=".75"/><path d="M0 120L380 20 760 120V420H0z" fill="#e8f6ff" opacity=".42"/>
   <g stroke="#9fc4dc" stroke-width="5" fill="none"><path d="M0 120L380 20 760 120"/>${[95,190,285,475,570,665].map(x=>`<path d="M${x} ${x<380?120-x*.26:120-(760-x)*.26}V330"/>`).join('')}<path d="M380 20V330"/><path d="M0 220H760"/></g>
   <g fill="#fff" opacity=".35"><path d="M120 60l40-10-60 120-30 6z"/><path d="M520 60l40 10-30 110-30-6z"/></g>
-  <rect x="0" y="330" width="${BX_W}" height="18" fill="url(#bxbench)"/><rect x="0" y="348" width="${BX_W}" height="72" fill="#5a6a54"/><g fill="#4a3a28">${[40,300,460,720].map(x=>`<rect x="${x}" y="348" width="14" height="72"/>`).join('')}</g>`;}
-function bxPot(x,lab){return `<g transform="translate(${x} 330)"><path d="M-42 -44h84l-10 44h-64z" fill="#c8643a" stroke="#7a3a1a" stroke-width="2.5"/><rect x="-46" y="-50" width="92" height="12" rx="4" fill="#d8784a" stroke="#7a3a1a" stroke-width="2.5"/><ellipse cx="0" cy="-48" rx="40" ry="5" fill="#5a3a22"/>${lab?`<text y="-16" text-anchor="middle" font-size="15" font-weight="900" fill="#fff">${lab}</text>`:''}</g>`;}
+  <rect x="0" y="330" width="${BX_W}" height="18" fill="url(#bxbench)"/>${RK.tex([0,330,BX_W,18],'wood',.8)}<rect x="0" y="330" width="${BX_W}" height="3" fill="#e0b080" opacity=".6"/><rect x="0" y="348" width="${BX_W}" height="72" fill="#5a6a54"/>${RK.tex([0,348,BX_W,72],'concrete',.6)}<rect x="0" y="348" width="${BX_W}" height="14" fill="#000" opacity=".18"/><g fill="#4a3a28">${[40,300,460,720].map(x=>`<rect x="${x}" y="348" width="14" height="72"/>`+RK.tex([x,348,14,72],'wood',.6)).join('')}</g>`;}
+function bxPot(x,lab){return `<g transform="translate(${x} 330)">${RK.shadow(0,0,46,5,.7)}<path d="M-42 -44h84l-10 44h-64z" fill="#c8643a" stroke="#7a3a1a" stroke-width="1.6"/>${RK.tex('M-42 -44h84l-10 44h-64z','grain',.8)}<path d="M-42 -44h84l-10 44h-64z" fill="url(#rk-cyl)" opacity=".8"/><rect x="-46" y="-50" width="92" height="12" rx="4" fill="#d8784a" stroke="#7a3a1a" stroke-width="1.6"/><rect x="-46" y="-50" width="92" height="12" rx="4" fill="url(#rk-cyl)" opacity=".7"/><ellipse cx="0" cy="-48" rx="40" ry="5" fill="#4a3020"/><ellipse cx="0" cy="-48" rx="40" ry="5" fill="url(#rk-t-soil)" opacity=".8"/>${lab?`<text y="-16" text-anchor="middle" font-size="15" font-weight="900" fill="#fff">${lab}</text>`:''}</g>`;}
 function bxBean(x,t,size){/* t 0..1 growth, size 0..1 vigor */
   const H=40+t*200*(.35+.65*size),y0=280,lv=Math.max(1,Math.round(t*7*(.4+.6*size)));let s=`<g transform="translate(${x} 0)"><path d="M0 ${y0}c-6 -${H*.3} 8 -${H*.6} 0 -${H}" stroke="#3f8a3a" stroke-width="${3+size*3}" fill="none" stroke-linecap="round"/>`;
   for(let i=0;i<lv;i++){const yy=y0-H*(i+1)/(lv+1),d=i%2?1:-1,sz=10+size*12;s+=`<path d="M0 ${yy}c${d*sz*.6} ${-sz*.8} ${d*sz*1.8} ${-sz*.6} ${d*sz*1.8} 0 ${-d*sz*.6} ${sz*.6} ${-d*sz*1.4} ${sz*.4} ${-d*sz*1.8} 0z" fill="${size>.5?'#58b048':'#9ab858'}" stroke="#2f6a2a" stroke-width="1.5"/>`;}
@@ -23581,7 +23585,7 @@ function bxStatic(G){
   if(L.kind==='twin'){t+=bxHouse()+`<g fill="#fff8c8" opacity=".5"><path d="M0 0h200l60 330H0z"/></g><g fill="#2a3a54" opacity=".25"><path d="M480 0h280v330H520z"/></g>`;
     const R=S.res;L.pots.forEach((p,i)=>{const x=i?560:200;t+=bxBean(x,R?T:0,R?R.v[i]:.5)+bxPot(x,p.n)+`<text x="${x}" y="${i?40:40}" text-anchor="middle" font-size="14" font-weight="900" fill="#24324e">${i?'☁ 3 hours of light':'☀ 12 hours of light'}</text>`;
       if(R&&T>=1)t+=`<g transform="translate(${x} 380)"><rect x="-70" y="-16" width="140" height="32" rx="16" fill="#fff"/><text y="6" text-anchor="middle" font-size="16" font-weight="900" fill="#116b3a">${R.g[i]} g of beans</text></g>`;});
-    t+=`<text x="380" y="300" text-anchor="middle" font-size="13" font-weight="800" fill="#3a4660">same parent, same genes</text><path d="M260 290h70M430 290h70" stroke="#3a4660" stroke-width="2" stroke-dasharray="4 4"/>`;}
+    t+=`<text stroke="#fff" stroke-width="3.2" paint-order="stroke" x="380" y="300" text-anchor="middle" font-size="13" font-weight="800" fill="#3a4660">same parent, same genes</text><path d="M260 290h70M430 290h70" stroke="#3a4660" stroke-width="2" stroke-dasharray="4 4"/>`;}
   else if(L.kind==='pump'){t+=bxHouse().replace(/#bfe8ff/,'#cfeeff');const R=S.res;t+=bxPumpkin(380,R?R.lb:BX_PUMP.seed[S.d.seed][2]*.05,R?T:1);
     t+=`<g transform="translate(18 18)"><rect width="250" height="36" rx="10" fill="#0f1d3a" opacity=".84"/><text x="12" y="24" font-size="15" font-weight="900" fill="#fff">Week ${R?Math.round(T*8):0} of 8</text><text x="238" y="24" text-anchor="end" font-size="15" font-weight="900" fill="#ffe066">${R?Math.round(R.lb*T)+' lb':''}</text></g>`;
     if(S.d.space==='crowd')t+=[180,580].map(x=>`<g transform="translate(${x} 316)">${[-.4,0,.4].map(o=>`<ellipse cx="${o*24}" cy="0" rx="14" ry="18" fill="#e88a30" stroke="#a8520e" stroke-width="2"/>`).join('')}</g>`).join('');
@@ -23631,8 +23635,8 @@ function bxHabArt(G){
 }
 function bxSelArt(G){
   const S=G.st,L=G.L,pop=S.pop,dog=L.who==='dogs';let t='';
-  t+=dog?`<rect width="${BX_W}" height="${BX_H}" fill="#e8f4e0"/><path d="M0 150q190-30 380-6t380-4V420H0z" fill="#9ad66a"/><path d="M0 190q190-20 380 0t380-4V420H0z" fill="#7cc458"/>`
-    :`<rect width="${BX_W}" height="${BX_H}" fill="#cfeeff"/><path d="M0 170q190-40 380-10t380-6V420H0z" fill="#8a6a3a"/><path d="M0 200q190-20 380 0t380-4V420H0z" fill="#7a5a2a"/>`;
+  t+=dog?`<rect width="${BX_W}" height="${BX_H}" fill="#e8f4e0"/><image href="art/rp-meadow.webp" width="${BX_W}" height="${BX_H}" preserveAspectRatio="none"/>`
+    :`<rect width="${BX_W}" height="${BX_H}" fill="#cfeeff"/><image href="art/sky-day.webp" width="${BX_W}" height="240" preserveAspectRatio="xMidYMid slice"/><path d="M0 170q190-40 380-10t380-6V420H0z" fill="#8a6a3a"/>${RK.tex('M0 170q190-40 380-10t380-6V420H0z','soil',.9)}<path d="M0 200q190-20 380 0t380-4V420H0z" fill="#7a5a2a"/>${RK.tex('M0 200q190-20 380 0t380-4V420H0z','soil',.9)}${[...Array(9)].map((_,i)=>`<path d="M0 ${214+i*24}q190-${14-i} 380 0t380-4" stroke="#5a3e1c" stroke-width="3" fill="none" opacity=".35"/>`).join('')}`;
   t+=`<g transform="translate(16 14)"><rect width="300" height="34" rx="10" fill="#0f1d3a" opacity=".84"/><text x="12" y="23" font-size="15" font-weight="900" fill="#fff">Generation ${S.gen+1}</text><text x="288" y="23" text-anchor="end" font-size="15" font-weight="900" fill="#ffe066">Average ${bxAvg(pop,L)}${L.unit?' '+L.unit:''}</text></g>`;
   t+=`<g transform="translate(${BX_W-16} 14)"><rect x="-200" width="200" height="30" rx="10" fill="#fff" opacity=".92"/><text x="-100" y="20" text-anchor="middle" font-size="13" font-weight="900" fill="#1f6a3a">Goal: average ${L.goal}${L.unit?' '+L.unit:''}</text></g>`;
   const cols=dog?4:6;pop.forEach((d,i)=>{const cx=70+(i%cols)*(dog?180:124),cy=dog?(i<cols?190:330):(i<cols?236:396),on=S.picks.includes(i),lock=S.busy||G.done;

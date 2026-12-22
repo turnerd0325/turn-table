@@ -98,6 +98,7 @@ const RK = (() => {
     moon: ['moon', 'space', 'earth-np', 'earth-am'], gravity: ['jupiter', 'earth-am', 'moon', 'space'], courier: ['space', 'earth-am'],
     rocks: ['rocks-cutaway'], water: ['water-map'], steward: ['steward-valley'],
     ripple: ['rp-meadow', 'rp-meadow-dry', 'rp-pond', 'rp-forest', 'rp-autumn', 'rp-park', 'rp-lake'], weather: ['map-land', 'map-sea', 'sky-day', 'hills-far'], pangaea: ['map-land', 'map-sea'],
+    siege: ['sky-day', 'hills-far'], waves: ['sky-day', 'map-sea'], frozen: ['sky-day', 'hills-far'], breeder: ['sky-day', 'hills-far', 'rp-meadow'],
     prospect: ['map-land', 'rock-basalt', 'rock-granite', 'rock-sand', 'rock-lime', 'rock-silt', 'rock-shale', 'rock-coal', 'rock-cong'],
     ecoeng: ['rp-meadow', 'rp-meadow-dry', 'rp-pond', 'rp-park'],
     strata: ['sky-day', 'hills-far', 'rock-sand', 'rock-shale', 'rock-lime', 'rock-cong', 'rock-silt', 'rock-coal', 'rock-magma'] };
