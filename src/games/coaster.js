@@ -151,12 +151,11 @@ function caScenery(){
 <linearGradient id="caGrass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fbf4f"/><stop offset="1" stop-color="#3f8a36"/></linearGradient>
 <linearGradient id="caCar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a6a"/><stop offset="1" stop-color="#c8282a"/></linearGradient>
 <linearGradient id="caSteel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef4ff"/><stop offset="1" stop-color="#8fa4c6"/></linearGradient></defs>
-<rect width="${CAW}" height="${CAH}" rx="16" fill="url(#caSky)"/><circle cx="790" cy="70" r="70" fill="url(#caSun)"/><circle cx="790" cy="70" r="22" fill="#ffe27a"/>`;
-  [[120,70,1],[420,46,.8],[640,110,.7]].forEach(([x,y,k])=>{s+=`<g transform="translate(${x} ${y}) scale(${k})" opacity=".9" class="cacloud"><ellipse cx="0" cy="0" rx="46" ry="16" fill="#fff"/><ellipse cx="-20" cy="-10" rx="22" ry="16" fill="#fff"/><ellipse cx="14" cy="-14" rx="26" ry="20" fill="#fff"/></g>`;});
-  s+=`<path d="M0 ${CAG-40}C120 ${CAG-90} 220 ${CAG-60} 330 ${CAG-80}S560 ${CAG-50} 680 ${CAG-95}S860 ${CAG-60} 900 ${CAG-70}V${CAG}H0Z" fill="#9fd08a" opacity=".55"/>`;
-  for(let m=0;m<=CA_HMAX;m+=4)s+=`<line x1="0" y1="${caY(m)}" x2="${CAW}" y2="${caY(m)}" stroke="#ffffff" stroke-opacity=".45" stroke-width="1"/><text x="8" y="${caY(m)-3}" font-size="11" font-weight="700" fill="#3a5a7a" font-family="system-ui">${m} m</text>`;
-  s+=`<rect y="${CAG}" width="${CAW}" height="${CAH-CAG}" fill="url(#caGrass)"/><rect y="${CAG}" width="${CAW}" height="5" fill="#2f6a2a"/>`;
-  [[30,0],[870,0],[455,1]].forEach(([x,k])=>{s+=`<g transform="translate(${x} ${CAG+2})"><rect x="-3" y="-18" width="6" height="18" fill="#6b4a2c"/><circle cy="-26" r="${k?11:14}" fill="#3f8a36"/><circle cx="-6" cy="-20" r="9" fill="#4f9a3a"/></g>`;});
+<rect width="${CAW}" height="${CAH}" rx="16" fill="url(#caSky)"/><image href="art/sky-day.webp" width="${CAW}" height="${CAH}" preserveAspectRatio="xMidYMid slice"/><circle cx="790" cy="70" r="80" fill="url(#rk-glowW)" opacity=".6"/><circle cx="790" cy="70" r="18" fill="#fffbea"/>`;
+  s+=`<image href="art/hills-far.webp" x="0" y="${CAG-130}" width="${CAW}" height="140" preserveAspectRatio="none"/>`;
+  for(let m=0;m<=CA_HMAX;m+=4)s+=`<line x1="0" y1="${caY(m)}" x2="${CAW}" y2="${caY(m)}" stroke="#ffffff" stroke-opacity=".45" stroke-width="1"/><text x="8" y="${caY(m)-3}" font-size="11" font-weight="800" fill="#24405e" stroke="#fff" stroke-width="2.6" stroke-opacity=".8" paint-order="stroke" font-family="system-ui">${m} m</text>`;
+  s+=`<rect y="${CAG}" width="${CAW}" height="${CAH-CAG}" fill="url(#caGrass)"/>${RK.tex([0,CAG,CAW,CAH-CAG],'grass',.9)}<rect y="${CAG}" width="${CAW}" height="4" fill="#2f5a22" opacity=".7"/>`;
+  [[30,0],[870,0],[455,1]].forEach(([x,k])=>{s+=RK.tree(x,CAG+3,k?.9:1.1);});
   return s;}
 function caBoardSvg(G){
   const L=caLvl(),ctx=CAS.ctx,Hs=CAS.Hs,S=G.S,n=Hs.length,h0=Hs[0];
