@@ -85,6 +85,7 @@ function ngSay(t,kind,at){if(kind&&ngT())return;Guide.coach($('ngCoach'),t,kind,
 /* level briefing: what to do, step by step, before the level starts */
 function ngBrief(force){
   if(!G||ngT())return;const d=ngD(),L=G.L,k='tt_brief_'+G.key;let seen=false;try{seen=!!localStorage.getItem(k);}catch(e){}
+  if(!force&&ttTourDue(G.key)){try{localStorage.setItem(k,'1');}catch(e){}const g=G;setTimeout(()=>{if(G===g&&!$('s-ng').hidden)ttTour(g.key,{extra:L.intro&&L.intro}).then(()=>{if(G===g){Guide.reset($('ngCoach'));ngRender();}});},450);return;}
   if(!force&&seen&&!L.intro)return;try{localStorage.setItem(k,'1');}catch(e){}
   const old=document.querySelector('.ngbrief');if(old)old.remove();
   const go=h('button',{type:'button',class:'btn good big',onclick:()=>{ov.remove();Guide.reset($('ngCoach'));ngRender();}},force?'Back to the level':'Start the level ▶');
@@ -121,7 +122,7 @@ function ngStart(key,i){
   $('ngLvl').textContent=i+1;$('ngLvlN').textContent=d.n;
   $('ngName').textContent=G.L.name;$('ngStory').replaceChildren(...ngRich(G.L.story||''));
   $('ngIntro').hidden=true;Guide.reset($('ngCoach'));
-  if(!$('ngHowBtn')){const b=h('button',{type:'button',class:'btn ghost sm',id:'ngHowBtn',onclick:()=>ngBrief(true)},I('play'),' How to play');$('ngHint').before(b);}
+  if(!$('ngHowBtn')){const b=h('button',{type:'button',class:'btn ghost sm',id:'ngHowBtn',onclick:()=>ttTour(G.key,{replay:true})},I('play'),' How to play');$('ngHint').before(b);}
   $('ngHowBtn').hidden=ngT();
   $('ngGrid').className='ngrid'+(d.wide?' wide':'');
   d.start(G);

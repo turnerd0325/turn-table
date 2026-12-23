@@ -65,7 +65,8 @@ async function startDiner(lv){
   $('dnPatBar').style.width='100%';$('dnPat').className='patience';
   show('s-diner');
   const my=runId;
-  if(!await countdown()||my!==runId)return;
+  if(ttTourDue('diner')&&!(await ttTour('diner')))return;
+  if(my!==runId||!await countdown()||my!==runId)return;
   DN.tEnd=Date.now()+DN.len;
   dnNext();
   DN.iv=setInterval(()=>{if(my!==runId){clearInterval(DN.iv);return;}dnTick();},100);

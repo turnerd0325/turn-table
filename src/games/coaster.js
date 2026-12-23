@@ -138,11 +138,21 @@ function caStart(i){
 const caCtxNow=()=>caCtx(caLvl(),CAS.pieces,CAS.steel);
 function caSay(t,kind,at){Guide.coach($('caCoach'),typeof t==='string'?[t]:t,kind,at,$('s-coaster'));}
 function caStop(){if(CAS&&CAS.raf){cancelAnimationFrame(CAS.raf);CAS.raf=0;}if(CAS)CAS.run=false;}
-function caCartAt(S,pos){const a=Math.max(0,Math.min(S.length-1,Math.floor(pos))),b=Math.min(S.length-1,a+1),f=pos-a,A=S[a],B=S[b];
-  const px=s=>s.loop?caXk(s.k)+s.r*CAM*Math.sin(s.th):caXk(s.k),py=s=>caY(s.y);
-  const x=px(A)+(px(B)-px(A))*f,y=py(A)+(py(B)-py(A))*f,ang=Math.atan2(py(B)-py(A),px(B)-px(A))*180/Math.PI;
-  const dh=A.dh+(B.dh-A.dh)*f,Eh=A.Eh+(B.Eh-A.Eh)*f,yy=A.y+(B.y-A.y)*f;
-  return {x,y,ang:Math.abs(b-a)?ang:0,dh,Eh,yy,seg:A.seg};}
+/* the exact point on the track at any spot between two samples (the track is a curve, not straight bits) */
+function caCartAt(S,pos){const a=Math.max(0,Math.min(S.length-1,Math.floor(pos))),b=Math.min(S.length-1,a+1),f=Math.max(0,Math.min(1,pos-a)),A=S[a],B=S[b];
+  const dh=A.dh+(B.dh-A.dh)*f,Eh=A.Eh+(B.Eh-A.Eh)*f;let x,y,yy;
+  if(B.loop){const t0=A.loop?A.th:0,th=t0+(B.th-t0)*f;yy=B.b+B.r*(1-Math.cos(th));x=caXk(B.k)+B.r*CAM*Math.sin(th);y=caY(yy);}
+  else{const k=A.k+(B.k-A.k)*f,Hs=CAS.Hs;yy=a===b?A.y:caHerm(Hs,caSlopes(Hs),B.seg,Math.max(0,Math.min(1,k-B.seg)));x=caXk(k);y=caY(yy);}
+  return {x,y,dh,Eh,yy,seg:B.seg,ang:0};}
+/* distance along the drawn track, so the cart covers real length (not equal slices of each hill) */
+function caPath(S){const d=[0];let p=caCartAt(S,0);
+  for(let i=1;i<S.length;i++){let len=0;for(let q=1;q<=4;q++){const c=caCartAt(S,i-1+q/4);len+=Math.hypot(c.x-p.x,c.y-p.y);p=c;}d.push(d[i-1]+len);}
+  const total=d[d.length-1];
+  return {d,total,pos:s=>{if(s<=0)return 0;if(s>=total)return S.length-1;let lo=0,hi=d.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(d[m]<=s)lo=m;else hi=m;}return lo+(s-d[lo])/((d[hi]-d[lo])||1);},
+    at:pos=>{const i=Math.max(0,Math.min(S.length-1,Math.floor(pos))),j=Math.min(S.length-1,i+1);return d[i]+(d[j]-d[i])*(pos-i);}};}
+/* the cart's tilt: the line between its two wheels */
+function caTilt(S,pos){const P=CAS.path&&CAS.pathS===S?CAS.path:(CAS.pathS=S,CAS.path=caPath(S)),s=P.at(pos),A=caCartAt(S,P.pos(s-12)),B=caCartAt(S,P.pos(s+12));
+  return Math.atan2(B.y-A.y,B.x-A.x)*180/Math.PI;}
 const caPt=q=>[q.loop?caXk(q.k)+q.r*CAM*Math.sin(q.th):caXk(q.k),caY(q.y)];
 /* scenery that never changes during a level */
 function caScenery(){
@@ -203,8 +213,8 @@ function caBoardSvg(G){
   return caCartMove(S,CAS.pos);
 }
 /* move only the cart (and its friction sparks) during a ride */
-function caCartMove(S,pos){const c=caCartAt(S,pos),g=document.getElementById('caCart');
-  if(g)g.setAttribute('transform',`translate(${c.x.toFixed(1)} ${c.y.toFixed(1)}) rotate(${(CAS.fail>=0&&pos>=CAS.fail?0:c.ang).toFixed(1)})`);
+function caCartMove(S,pos){const c=caCartAt(S,pos),g=document.getElementById('caCart');c.ang=caTilt(S,pos);
+  if(g)g.setAttribute('transform',`translate(${c.x.toFixed(1)} ${c.y.toFixed(1)}) rotate(${c.ang.toFixed(1)})`);
   if(g)g.classList.toggle('fast',Math.sqrt(2*CA_G*Math.max(0,c.dh))>9);
   const tl=document.getElementById('caTrail');
   if(tl){let d='';if(CAS.run){const a=Math.max(0,Math.floor(pos)-18),b=Math.min(S.length-1,Math.floor(pos));for(let q=a;q<=b;q++){const pt=caPt(S[q]);d+=(q===a?'M':'L')+pt[0].toFixed(1)+' '+(pt[1]-6).toFixed(1);}d+='L'+c.x.toFixed(1)+' '+(c.y-6).toFixed(1);}
@@ -263,29 +273,65 @@ function caDropTool(k,t){
   if(tgt)Art.burstAt(tgt,{n:10,colors:k==='steel'?['#dfe8f6','#9fb6d8','#fff']:['#e0a85a','#ffd23f','#fff'],shape:['star','dot'],speed:160});
   caSay(k==='steel'?'Steel placed. Look: the energy line drops less over that stretch.':`${CA_PIECES[k].n} placed.${k==='hill'?' Drag its blue handle to set the height.':''}`);
 }
+/* Ride physics for the screen: speed comes from how far the cart has dropped (v² = v0² + 2gh), in the same
+   pixels-per-metre as the picture, so it races through dips, eases over crests and slows toward the top of loops.
+   A stalled cart rolls back and settles; a cart too slow for a loop leaves the track and falls. */
+const CA_GPX=CA_G*CAM,CA_V0=45;
+function caRide(S,G){
+  const P=caPath(S),fail=G.f,loopFail=fail>=0&&S[fail].loop;
+  let s=0,v=CA_V0,mode='go',fall=null,t=0;
+  const stop=fail>=0?P.d[fail]:P.total;
+  const speedAt=q=>Math.sqrt(CA_V0*CA_V0+2*CA_GPX*CAM*Math.max(0,caCartAt(S,P.pos(q)).dh));
+  return {P,step(dt){
+    t+=dt;
+    if(mode==='go'){
+      v=speedAt(s);
+      if(fail<0){const left=P.total-s;v=Math.min(v,Math.sqrt(30*30+2*700*left));}      /* brakes at the station */
+      else if(!loopFail){v=Math.min(v,Math.sqrt(2*260*Math.max(0,stop-s))+4);}         /* runs out of speed on a hill */
+      s=Math.min(stop,s+v*dt);
+      if(s>=stop-.5){
+        if(fail<0)return {pos:S.length-1,done:true};
+        if(loopFail){const pos=P.pos(stop),c=caCartAt(S,pos),ang=caTilt(S,pos),r=ang*Math.PI/180,u=Math.max(70,speedAt(stop)*.8);
+          mode='fall';fall={x:c.x,y:c.y,vx:Math.cos(r)*u,vy:Math.sin(r)*u,ang,spin:ang>=0?220:-220};return {pos,fall,event:'fall'};}
+        mode='back';v=0;s=stop;t=0;return {pos:P.pos(s),event:'stall'};
+      }
+      return {pos:P.pos(s)};
+    }
+    if(mode==='fall'){fall.vy+=CA_GPX*dt;fall.x+=fall.vx*dt;fall.y+=fall.vy*dt;fall.ang+=fall.spin*dt;
+      const done=fall.y>=CAG-6;if(done)fall.y=CAG-6;return {pos:P.pos(stop),fall,done};}
+    /* rolling back: gravity along the slope, plus drag so it settles in the valley */
+    const c=caCartAt(S,P.pos(s)),ahead=caCartAt(S,P.pos(Math.min(P.total,s+4))),behind=caCartAt(S,P.pos(Math.max(0,s-4))),
+      slope=(ahead.y-behind.y)/Math.max(1,Math.hypot(ahead.x-behind.x,ahead.y-behind.y));
+    v+=(CA_GPX*slope-v*1.1)*dt;s+=v*dt;
+    if(s<=0){s=0;v=-v*.3;}if(s>stop){s=stop;v=0;}
+    t=Math.abs(v)<14?t:0;
+    return {pos:P.pos(s),done:t>.6,rest:c};
+  }};
+}
 function caLaunch(){
   if(CAS.run)return;CAS.ctx=caCtxNow();const G=CAS.G=caGoals(caLvl(),CAS.Hs,CAS.ctx);
   if(CAS.ctx.pts.some(p=>p.empty)){caSay('Drop a track piece into every dashed slot before you launch.','alert');return;}
-  const S=G.S,end=G.f>=0?G.f:S.length-1;
-  CAS.fail=-1;CAS.pos=0;CAS.run=true;$('caResult').hidden=true;caRender();let last=performance.now();const my=CAS;
-  if(Art.reduced())CAS.pos=end;
+  const S=G.S;
+  CAS.fail=-1;CAS.pos=0;CAS.run=true;$('caResult').hidden=true;caRender();let last=performance.now(),total=0;const my=CAS;
+  const ride=caRide(S,G);CAS.path=ride.P;CAS.pathS=S;
+  const finish=(restPos,fallen)=>{CAS.run=false;CAS.raf=0;
+    if(G.f>=0){CAS.fail=G.f;CAS.pos=restPos;fx.pop({icon:'question',text:'Stalled!',kind:'oops'});}
+    caRender();
+    /* a cart that fell off stays on the ground (the red X shows where it left the track) */
+    const cg=fallen&&document.getElementById('caCart');if(cg)cg.setAttribute('transform',`translate(${fallen.x.toFixed(1)} ${fallen.y.toFixed(1)}) rotate(${fallen.ang.toFixed(1)})`);
+    if(G.f<0&&G.ok)caWin();
+    else if(G.f<0)caSay('The cart finished, but a goal in the list is not met. Fix the red items and try again.','alert');};
+  if(Art.reduced()){CAS.pos=G.f>=0?G.f:S.length-1;return finish(CAS.pos);}
   const step=now=>{
-    if(CAS!==my||!CAS.run)return;const dt=Math.max(0,Math.min(0.05,(now-last)/1000));last=now;
-    const i=Math.max(0,Math.min(S.length-1,Math.floor(CAS.pos))),v=Math.sqrt(2*CA_G*Math.max(0,S[i].dh));
-    CAS.pos=Math.min(end,CAS.pos+dt*(5+v*1.6));
-    const c=caCartMove(S,CAS.pos);caBars(c);$('caScrub').value=Math.round(CAS.pos);
-    if(CAS.pos>=end){CAS.run=false;CAS.raf=0;
-      const fin=()=>{if(CAS!==my)return;
-        if(G.f>=0){CAS.fail=G.f;CAS.pos=G.f;fx.pop({icon:'question',text:'Stalled!',kind:'oops'});}
-        caRender();
-        if(G.f<0&&G.ok)caWin();
-        else if(G.f<0)caSay('The cart finished, but a goal in the list is not met. Fix the red items and try again.','alert');};
-      const cg=document.getElementById('caCart');
-      if(G.f>=0&&S[G.f].loop&&cg&&!Art.reduced()){/* ran out of speed in a loop: the cart drops off the track */
-        caSay('It ran out of speed at the top and fell off the loop!','alert');
-        Art.tween({from:0,to:1,dur:700,ease:Art.ease.inQuad,step:t=>{cg.setAttribute('transform',`translate(${c.x.toFixed(1)} ${(c.y+t*(CAG-c.y)).toFixed(1)}) rotate(${(c.ang+t*200).toFixed(1)})`);},done:fin});}
-      else fin();
-      return;}
+    if(CAS!==my||!CAS.run)return;let dt=Math.max(0,Math.min(0.05,(now-last)/1000)),out;last=now;total+=dt;
+    /* small steps keep the motion smooth and accurate even when a frame is late */
+    for(let n=Math.max(1,Math.ceil(dt/0.008)),h=dt/n;n>0;n--){out=ride.step(h);
+      if(out.event==='fall')caSay('It was too slow at the top and fell off the loop!','alert');
+      if(out.event==='stall')caSay('Not enough energy! Watch it roll back down.','alert');
+      if(out.done)break;}
+    CAS.pos=out.pos;const c=caCartMove(S,CAS.pos);caBars(c);$('caScrub').value=Math.round(CAS.pos);
+    if(out.fall){const g=document.getElementById('caCart'),q=out.fall;if(g)g.setAttribute('transform',`translate(${q.x.toFixed(1)} ${q.y.toFixed(1)}) rotate(${q.ang.toFixed(1)})`);$('caSpeed').textContent=(Math.hypot(q.vx,q.vy)/CAM).toFixed(1);}
+    if(out.done||total>16){finish(out.fall?G.f:CAS.pos,out.fall);return;}
     CAS.raf=requestAnimationFrame(step);};
   CAS.raf=requestAnimationFrame(step);
 }

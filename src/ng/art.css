@@ -143,3 +143,12 @@ svg .art-picked{filter:drop-shadow(0 0 6px #2f6bff)}
 .snd-btn{display:inline-flex;align-items:center;justify-content:center;padding-left:8px!important;padding-right:8px!important}
 .snd-btn .snd-x{display:none}.snd-btn.off .snd-w{display:none}.snd-btn.off .snd-x{display:inline}.snd-btn.off{opacity:.7}
 .lvr-btns .lvr-go{letter-spacing:normal;text-transform:none}
+/* step-by-step directions */
+.ttt{position:fixed;inset:0;z-index:100000;touch-action:none}
+.ttt-hole{position:fixed;border-radius:14px;box-shadow:0 0 0 4px #ffd23f,0 0 0 9999px rgba(8,16,36,.74);pointer-events:none;transition:left .25s,top .25s,width .25s,height .25s}
+.ttt-card{position:fixed;width:min(430px,calc(100vw - 20px));box-sizing:border-box;background:#fff;color:#12283b;border-radius:18px;padding:18px 20px;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+.ttt-n{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:#2153d6}
+.ttt-card p{font-size:21px;line-height:1.4;margin:10px 0 16px}
+.ttt-btns{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.ttt-skip{margin-left:auto;background:none;border:0;color:#5a6a8a;text-decoration:underline;cursor:pointer;font:inherit}
+@media (prefers-reduced-motion:reduce){.ttt-hole{transition:none}}

@@ -194,6 +194,7 @@ function startAtomRush(){
   AT={level:'rush',queue:[],i:0,score:0,stars:0,test:false,res:[],rush:true,end:0};
   atShowScreen(false,true);AT.queue.push(atRushQ());atRound();
   AT.end=performance.now()+60000;$('atTime').textContent=60;
+  const atRun=AT,atHold=setInterval(()=>{if(AT!==atRun)return clearInterval(atHold);if(TTT)atRun.end=performance.now()+60000;},200);
   atRushTimer=setInterval(()=>{
     if(!AT||!AT.rush||$('s-atom').hidden){atStopRush();return;}
     const left=Math.max(0,Math.ceil((AT.end-performance.now())/1000));$('atTime').textContent=left;

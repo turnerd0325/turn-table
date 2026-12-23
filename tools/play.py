@@ -88,6 +88,7 @@ def init_script(seed, reduced):
     return f"""
 (()=>{{
   try{{
+    if(!location.search.includes('tour'))localStorage.setItem('tt_tour_off','1');
     localStorage.setItem('pte_profiles_v1', JSON.stringify({{{json.dumps(FAKE_ID)}: {json.dumps(prof)}}}));
     sessionStorage.setItem('pte_me', {json.dumps(FAKE_ID)});
   }}catch(e){{}}
