@@ -139,6 +139,7 @@ function ptBuild(P,meta){
 let ttOpenGame=null;
 renderMenu=function(){
   try{window.TTAssign&&setTimeout(TTAssign.menu);}catch(e){}
+  try{window.TTShareLink&&setTimeout(()=>TTShareLink.afterMenu({open:k=>{if(ttOpenGame)ttOpenGame(k);},locked:gameLocked,pop:o=>fx.pop(o)}));}catch(e){}   /* a shared game link (play/tt-share-link.js) */
   try{$('btnLogout').textContent=isPreview()?'Exit preview':'Log out';}catch(e){}
   const P=prof(),S=menuSubj&&SUBJECTS.find(s=>s.id===menuSubj);
   const TV=!S&&menuView==='table';

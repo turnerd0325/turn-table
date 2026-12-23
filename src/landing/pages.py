@@ -2,7 +2,8 @@
 one per standard, plus /games/ and /standards/ hubs and the sitemap. Called from build.py.
 Plain HTML that reads fully without JavaScript, so every crawler sees the whole page."""
 import html, json, re, pathlib, datetime
-from game_pages import P, SUBJECTS
+from game_pages import P, SUBJECTS, KEYS
+from urllib.parse import quote
 
 SITE = 'https://turntable.thesciencehooklab.com'
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
@@ -62,6 +63,10 @@ ul.std{list-style:none;padding:0}ul.std li{margin:0 0 10px}.code{font-weight:800
 .subj-life{color:#14824a}.subj-phys{color:#1f5fd0}.subj-chem{color:#6c3fd0}.subj-earth{color:#b86a06}
 .faq dt{font-weight:800;margin-top:14px}.faq dd{margin:4px 0 0}
 footer{background:var(--night);color:#c9d3ea;margin-top:60px;padding:30px 0;font-size:14px}footer a{color:#fff}
+.gcr{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 14px}
+.gcr a{display:inline-flex;align-items:center;gap:10px;padding:6px 16px 6px 6px;border:1px solid #dadce0;border-radius:999px;background:#fff;color:#3c4043;font-weight:700;font-size:15px;text-decoration:none}
+.gcr a:hover{background:#f6f8fc;border-color:#c4c7cc}.gcr a:focus-visible{outline:3px solid #1a73e8;outline-offset:2px}.gcr img{width:32px;height:32px;display:block}
+.gcr .note{flex:1 1 220px;margin:0;line-height:1.4}
 @media(max-width:820px){.hero,.cols{grid-template-columns:1fr}}
 """
 
@@ -108,6 +113,33 @@ def shot(g):
         return f'<img src="{p["img"]}" alt="{E(g["name"])} screenshot: {E(p["topic"])}">', SITE + p['img']
     return g['svg'].replace('aria-hidden="true"', f'aria-label="{E(g["name"])} game art"'), None
 
+CLASSROOM_ICON = 'https://www.gstatic.com/classroom/logo_square_48.svg'   # Google's own icon, unchanged (share button guidelines)
+
+def go_path(g): return f'/play/go/{slug(g["name"])}/'
+
+def share(g):
+    """Share to Google Classroom: Google's documented share link (classroom.google.com/share?url=...).
+    Only the game's link goes to Classroom. No Google script runs on our page and nothing comes back to Turn-Table."""
+    u = 'https://classroom.google.com/share?url=' + quote(SITE + go_path(g), safe='')
+    return (f'<div class="gcr"><a href="{u}" target="_blank" rel="noopener" aria-label="Share {E(g["name"])} to Google Classroom (opens Google Classroom)">'
+            f'<img src="{CLASSROOM_ICON}" width="32" height="32" alt="">Share to Google Classroom</a>'
+            f'<p class="note">Posts a link to {E(g["name"])} in your class. Students log in with your class code and it opens. No student data comes to Turn-Table.</p></div>')
+
+def go_page(g, img_url):
+    """The page the shared link points to: a title and picture for Classroom's link preview, then straight into the game."""
+    k, name = KEYS[g['name']], E(g['name'])
+    dest = f'/play/?game={k}'
+    img = img_url or SITE + '/welcome/img/og-turntable.jpg'
+    return ('<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n'
+            f'<title>{name} | Turn-Table</title>\n<meta name="robots" content="noindex,follow">\n'
+            f'<meta name="description" content="Play {name} on Turn-Table. Log in with your class code, nickname and PIN.">\n'
+            '<meta property="og:type" content="website">\n<meta property="og:site_name" content="Turn-Table">\n'
+            f'<meta property="og:title" content="{name} | Turn-Table">\n'
+            f'<meta property="og:description" content="Log in with your class code, nickname and PIN, and {name} opens.">\n'
+            f'<meta property="og:url" content="{SITE}{go_path(g)}">\n<meta property="og:image" content="{img}">\n'
+            f'<meta http-equiv="refresh" content="0;url={dest}">\n'
+            f'<script>location.replace("{dest}")</script>\n</head>\n<body><p><a href="{dest}">Open {name} on Turn-Table</a></p></body>\n</html>\n')
+
 def trim(s, n=158):
     if len(s) <= n: return s
     return s[:n].rsplit(' ', 1)[0].rstrip(',;:') + '…'
@@ -120,6 +152,7 @@ def write(path, text):
 def build(games, SD):
     for g in games:
         assert g['name'] in P, 'missing page words for ' + g['name']
+        assert g['name'] in KEYS, 'missing app key for ' + g['name']
     byname = {g['name']: g for g in games}
     std_games = {}
     for g in games:
@@ -156,6 +189,7 @@ def build(games, SD):
               + ''.join(f'<span class="chip">{E(h)} review</span>' for h in hs) + '<span class="chip">Runs in any browser</span><span class="chip">Built for Chromebooks</span></div>'
               '<div class="btns"><a class="btn go" href="/play/?teacher=new">Try it free for 7 days</a><a class="btn ghost" href="/#pricing">See pricing</a></div>'
               + ('<p class="note">One of the 3 games in Turn-Table’s free version.</p>' if g['name'] in FREE else '')
+              + share(g)
               + f'</div><div class="shot">{img_html}</div></section>\n')
         b += '<div class="cols"><div><h2>What students practice</h2><ul>' + ''.join(f'<li>{E(x)}</li>' for x in p['learn']) + '</ul>'
         if p.get('packs'): b += '<h2>How the levels build</h2><ul>' + ''.join(f'<li>{E(x)}</li>' for x in p['packs']) + '</ul>'
@@ -169,6 +203,7 @@ def build(games, SD):
               '<li>Every move is a science decision. Students predict first, and misses explain the science instead of just marking it wrong.</li>'
               + ('<li>Run a Pre-Test before the unit and a Post-Test after it to see each student’s growth.</li>' if test else '')
               + '<li>Switch the game on or off for each class, assign it with an optional due date, and see every student’s scores on your dashboard.</li>'
+              + f'<li>Use Turn-Table with Google Classroom: the Share to Google Classroom button posts a link to {E(g["name"])}. Students open it, log in with your class code, and the game opens.</li>'
               '</ul></div>\n')
         b += (f'<h2>More {E(subj["name"].lower())} games</h2><div class="grid">' + ''.join(card(x) for x in rel) + '</div>'
               f'<p><a href="/games/{subj["slug"]}/">See all {E(subj["name"].lower())} games</a> · <a href="/games/">See all science study and learning games</a></p>\n')
@@ -177,10 +212,13 @@ def build(games, SD):
               + (', '.join(f'{std_org(c)} MS-{c}' for c in codes) or 'science practice 7') + '.</dd>'
               f'<dt>Is {E(g["name"])} free?</dt><dd>Teachers can try every Turn-Table game free for 7 days. After that it is part of a Turn-Table membership, which covers every game. '
               + ('It is also one of the 3 games in the free version. ' if g['name'] in FREE else '') + '<a href="/#pricing">See pricing</a>.</dd>'
-              '<dt>Do students need to install anything?</dt><dd>No. It runs in the browser on Chromebooks, laptops and tablets.</dd></dl>\n')
+              '<dt>Do students need to install anything?</dt><dd>No. It runs in the browser on Chromebooks, laptops and tablets.</dd>'
+              f'<dt>Does {E(g["name"])} work with Google Classroom?</dt><dd>Yes. The Share to Google Classroom button on this page posts a link to {E(g["name"])} in your class. '
+              'Students open it, log in with your class code, nickname and PIN, and the game opens. Turn-Table does not connect to your Classroom roster, so no student names or accounts come to Turn-Table.</dd></dl>\n')
         ld = [ORG, APP, lr, c_ld]
         write(path, head(title, desc, path, ld, img_url) + b + FOOT)
         urls.append(path)
+        write(go_path(g), go_page(g, img_url))   # not in the sitemap: noindex link page
 
     # ---------- subject pages ----------
     for s in SUBJ_ORDER:

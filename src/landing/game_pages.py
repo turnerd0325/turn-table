@@ -241,6 +241,18 @@ P = {
   img='/games/img/prospector.webp'),
 }
 
+# Each game's key in the app (/play/?game=<key> opens it). Used by the Share to Google Classroom button.
+KEYS = {
+ 'Cell Shop':'cell','Ripple':'ripple','Pup Predictor':'pup','Island Drift':'drift','Case Files':'casefile','Sun Factory':'sunfac',
+ 'Code Blue':'codeblue','Ecosystem Engineer':'ecoeng','Breeder’s Choice':'breeder','Bone Detective':'bones',
+ 'Laser Maze':'laser','Blackout!':'blackout','Coaster Architect':'coaster','Space Courier':'courier','Keep It Frozen':'frozen',
+ 'Field Golf':'fields','Wave Tuner':'waves','Siege Lab':'siege','Gravity & Scale':'gravity','Signal Station':'signal','Crash Lab':'crash',
+ 'Speed Find':'speed','Element Trivia':'trivia','Explore the Table':'explore','Compound Lab':'lab','Atom Builder':'atom',
+ 'Balance It':'balance','Atom Diner':'diner','Separation Station':'sep','Evidence Lab':'evidence','Particle Pen':'ppen','Material Lab':'matlab',
+ 'Moonwatch':'moon','Deep Time':'strata','Pangaea Rebuild':'pangaea','Weather Desk':'weather','Water’s Journey':'water',
+ 'Earth Engine':'rocks','Planet Steward':'steward','Hazard HQ':'hazard','Prospector':'prospect',
+}
+
 # Which subject page each subject goes to.
 SUBJECTS = {
  'life':  dict(slug='life-science',   name='Life Science',  h1='Middle School Life Science Games and Simulations',
