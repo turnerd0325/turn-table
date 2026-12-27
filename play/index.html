@@ -12722,7 +12722,7 @@ SQ('at3','atom','What happens to the charge of an atom when it gains an electron
  'When an atom gains an electron it becomes a negatively charged ion.','When an atom gains an electron...'),
 SQ('at4','atom','What makes an isotope of an element different from the normal atom of that element?',[
  [['neutron*'],'You named the neutrons. Great!',['All isotopes of an element keep the same number of protons. What particle changes?','The number of neutrons changes.','Say "...a different number of neutrons."']],
- [['different','more','fewer','extra','less','chang*','vary','varies','differ*'],'You said the number is not the same. Good!',['Is the number the same or not?','An isotope has more or fewer neutrons than the normal atom.','Say "...a different number of neutrons."']]],
+ [['different','more','fewer','extra','less','chang*','vary','varies','differ*'],'You said the number is not the same. Good!',['Is the number the same or not?','An isotope has more or fewer neutrons than the normal atom.','Say "...has more or fewer neutrons than the normal atom."']]],
  'An isotope has a different number of neutrons than the normal atom of that element.','An isotope has...'),
 SQ('at5','atom','Where is most of the mass of an atom found, and why?',[
  [['nucle*','center','centre','middle','core'],'You found the location. Good!',['Which part of the atom holds the heavy particles?','Most of the mass is in the nucleus.','Say "...in the nucleus."']],
@@ -12969,30 +12969,40 @@ function sciReady(q,game,P){
   return Object.keys(r).some(k=>+k>=lv&&r[k]&&r[k].best>0);
 }
 /* ================= SCIENCE CHECK: pop-up question UI ================= */
-let scOpen=false,scQueue=[],scLastId=null,scExCount=0;const scExSeen=new Set();
+let scOpen=false,scQueue=[],scLastId=null,scExCount=0,scCur=null,scGateAt={};const scExSeen=new Set();
+/* A Science Check comes after every 3rd finished level or round of a game, not every one. */
+const SC_EVERY=3;
+/* Never repeats: a question the student has already been shown (on this profile) is not picked again,
+   and one that is already waiting in line or on screen is skipped too. When a game's questions are
+   all used up, that game simply stops asking. */
 function sciPick(game,P){
-  const pool=SC_BANK.filter(q=>q.g.includes(game)&&sciReady(q,game,P));if(!pool.length)return null;
-  const S=(P.sci&&P.sci.seen)||{},unseen=pool.filter(q=>!S[q.id]);
-  if(unseen.length)return unseen[Math.floor(Math.random()*unseen.length)];
-  const old=pool.slice().sort((a,b)=>(S[a.id].last||0)-(S[b.id].last||0)).slice(0,Math.max(2,Math.ceil(pool.length/2))).filter(q=>q.id!==scLastId);
-  if(!old.length)return pool[0];
-  old.sort((a,b)=>(S[b.id].tries||0)-(S[a.id].tries||0));
-  return Math.random()<.5?old[0]:old[Math.floor(Math.random()*old.length)];
+  const S=(P.sci&&P.sci.seen)||{},busy=new Set(scQueue.map(x=>x.q.id));if(scCur)busy.add(scCur);
+  const pool=SC_BANK.filter(q=>q.g.includes(game)&&sciReady(q,game,P)&&!S[q.id]&&!busy.has(q.id));
+  if(!pool.length&&isOwner()){const any=SC_BANK.filter(q=>q.g.includes(game)&&!busy.has(q.id));return any.length?any[Math.floor(Math.random()*any.length)]:null;}   /* owner can always preview */
+  return pool.length?pool[Math.floor(Math.random()*pool.length)]:null;
 }
 /* one helpful word per idea the grader looks for, taken from the model answer */
-function scWordBank(q){
-  const toks=q.model.split(/\s+/).map(w=>w.replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g,'')).filter(Boolean),out=[];
-  q.groups.forEach(g=>{
-    const one={groups:[g]};let c=toks.filter(w=>scHits(one,w)[0]).sort((a,b)=>b.length-a.length)[0];
-    if(!c){const i=toks.findIndex((w,j)=>j<toks.length-1&&scHits(one,w+' '+toks[j+1])[0]);if(i>=0)c=toks[i]+' '+toks[i+1];}
-    if(c){if(!/^(Sun|Earth|Moon)/.test(c))c=c.toLowerCase();if(!out.includes(c))out.push(c);}
-  });
-  return out;
+function scGroupWord(q,gi){
+  const toks=q.model.split(/\s+/).map(w=>w.replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g,'')).filter(Boolean);
+  const one={groups:[q.groups[gi]]};let c=toks.filter(w=>scHits(one,w)[0]).sort((a,b)=>b.length-a.length)[0];
+  if(!c){const i=toks.findIndex((w,j)=>j<toks.length-1&&scHits(one,w+' '+toks[j+1])[0]);if(i>=0)c=toks[i]+' '+toks[i+1];}
+  if(c&&!/^(Sun|Earth|Moon)/.test(c))c=c.toLowerCase();
+  return c||null;
 }
-function sciGateThen(game,fn){
+function scWordBank(q){const out=[];q.groups.forEach((g,i)=>{const c=scGroupWord(q,i);if(c&&!out.includes(c))out.push(c);});return out;}
+const scSame=(a,b)=>{const x=' '+scNorm(a).join(' ')+' ',y=scNorm(b).join(' ');return !!y&&x.includes(' '+y+' ');};
+function sciGateThen(game,fn,force){
   try{
     const P=me&&profiles[me];if(!P){fn();return;}
+    const s=P.sci||(P.sci={seen:{},ok:0,first:0}),now=Date.now();
+    if(!force){
+      if(scGateAt[game]&&now-scGateAt[game]<1500){fn();return;}   /* two hooks firing for one finish count once */
+      scGateAt[game]=now;
+      const c=s.cnt||(s.cnt={});c[game]=(c[game]||0)+1;
+      if(c[game]<SC_EVERY){try{saveAll();}catch(e){}fn();return;}
+    }
     const q=sciPick(game,P);if(!q){fn();return;}
+    if(s.cnt)s.cnt[game]=0;try{saveAll();}catch(e){}
     scQueue.push({q,game,fn});if(!scOpen)sciNext();
   }catch(e){try{fn();}catch(e2){}}
 }
@@ -13009,6 +13019,9 @@ const sciGameName=g=>g==='explore'?'Explore the Table':(GAME_NAMES[g]||g);
 function sciNext(){
   const it=scQueue.shift();if(!it)return;scOpen=true;
   const {q,game,fn}=it,P=profiles[me],st={tries:0,miss:{},prev:0};
+  scCur=q.id;
+  try{if(!isOwner()){const s=P.sci||(P.sci={seen:{},ok:0,first:0}),o=(s.seen||(s.seen={}))[q.id]||{};
+    s.seen[q.id]={ok:o.ok||0,tries:o.tries||0,last:Date.now(),shown:(o.shown||0)+1};saveAll();}}catch(e){}
   const back=h('div',{class:'sci-back',role:'dialog','aria-modal':'true','aria-label':'Science check question'});
   const inp=h('textarea',{id:'sciIn',rows:'3',maxlength:'320',placeholder:'Type your full sentence here...',spellcheck:'true',autocomplete:'off'});
   const fb=h('div',{class:'sci-fb','aria-live':'polite'});
@@ -13023,7 +13036,7 @@ function sciNext(){
       h('li',null,'Start with a ',h('b',null,'capital letter'),' and end with a ',h('b',null,'period'),'.'),
       h('li',null,'You cannot keep playing until your answer is right, but we will give you hints!')),
     h('div',{class:'sci-ex'},'Example: ',h('i',null,'Atoms are the smallest building blocks of matter.')));
-  const close=()=>{back.remove();document.body.classList.remove('sci-open');scOpen=false;};
+  const close=()=>{back.remove();document.body.classList.remove('sci-open');scOpen=false;scCur=null;};
   const finish=()=>{close();try{fn();}catch(e){}setTimeout(()=>{if(scQueue.length&&!scOpen)sciNext();},200);};
   const card=h('div',{class:'sci-card'},
     h('div',{class:'sci-head'},h('span',{class:'sci-ico'},'?'),h('b',null,'Science Check'),h('span',{class:'sci-game'},sciGameName(game))),
@@ -13049,17 +13062,21 @@ function sciNext(){
         finish();};
       setTimeout(()=>{try{go.focus();}catch(e){}},50);return;
     }
-    r.hit.forEach((x,i)=>{if(!x)st.miss[i]=(st.miss[i]||0)+1;});
     const n=r.hit.filter(Boolean).length,tot=q.groups.length,kids=[];
     const closer=n>st.prev;st.prev=Math.max(st.prev,n);
     if(r.kind==='bad')kids.push(h('div',{class:'sci-bad'},r.msg));
     else kids.push(h('div',{class:'sci-head2'},n===0?'Not yet. Let us think it through.':(closer?'You are getting closer!':(n/tot>=.5?'Good start. Keep going!':'Not quite yet. Try again.'))));
     const got=q.groups.filter((g,i)=>r.hit[i]);
     if(got.length)kids.push(h('ul',{class:'sci-got'},got.map(g=>h('li',null,'✓ '+g.got))));
-    const mi=r.hit.findIndex(x=>!x);
-    if(mi>=0){const g=q.groups[mi],lvl=Math.min((st.miss[mi]||1)-1,g.hints.length-1);kids.push(h('div',{class:'sci-hint'},h('b',null,'Hint: '),g.hints[lvl]));}
-    if(!easy&&st.tries>=3&&q.starter)kids.push(h('div',{class:'sci-start'},h('b',null,'Sentence starter: '),q.starter));
-    if(st.tries>=modelAt)kids.push(h('div',{class:'sci-model'},h('b',null,'Here is a model answer to learn from: '),h('i',null,q.model),h('div',{style:'margin-top:4px'},'Read it, then type the idea as a full sentence.')));
+    /* One window, no repeats: a hint only for the first idea still missing (each idea walks hint 1, 2, 3, then a
+       key word, never the same text twice); the sentence starter only if the hint does not already say it;
+       once the model answer shows, it replaces both. */
+    const showModel=st.tries>=modelAt,mi=r.hit.findIndex(x=>!x);let hintTxt=null;
+    if(mi>=0){const g=q.groups[mi],k=(st.miss[mi]=(st.miss[mi]||0)+1)-1,w=k>=g.hints.length?scGroupWord(q,mi):null;
+      hintTxt=k<g.hints.length?g.hints[k]:(w?'Try using the word "'+w+'" in your sentence.':g.hints[g.hints.length-1]);}
+    if(!showModel&&hintTxt)kids.push(h('div',{class:'sci-hint'},h('b',null,'Hint: '),hintTxt));
+    if(!showModel&&!easy&&st.tries>=3&&q.starter&&!(hintTxt&&scSame(hintTxt,q.starter.replace(/[.…]+\s*$/,''))))kids.push(h('div',{class:'sci-start'},h('b',null,'Sentence starter: '),q.starter));
+    if(showModel)kids.push(h('div',{class:'sci-model'},h('b',null,'Here is a model answer to learn from: '),h('i',null,q.model),h('div',{style:'margin-top:4px'},'Read it, then type the idea as a full sentence.')));
     fb.replaceChildren(...kids);inp.focus();
   }
   btn.onclick=submit;
@@ -13077,7 +13094,7 @@ document.addEventListener('keydown',e=>{if(scOpen&&!(e.target.closest&&e.target.
   const lr0=levelResult;levelResult=function(box,o){lr0(box,o);if(o&&o.stars>0)sciAfter(box,scGame);};
 })();
 function sciExplore(n){
-  try{if(scExSeen.has(n))return;scExSeen.add(n);if(++scExCount>=6){scExCount=0;scExSeen.clear();setTimeout(()=>sciGateThen('explore',()=>{}),350);}}catch(e){}
+  try{if(scExSeen.has(n))return;scExSeen.add(n);if(++scExCount>=6){scExCount=0;scExSeen.clear();setTimeout(()=>sciGateThen('explore',()=>{},true),350);}}catch(e){}
 }
 
 /* ================= FEEDBACK (students) + inbox & account lock (teacher) ================= */
