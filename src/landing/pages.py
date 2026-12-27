@@ -303,6 +303,7 @@ def build(games, SD):
     rows = [('/', T, '1.0'), ('/games/', T, '0.9'), ('/standards/', T, '0.8')]
     rows += [(u, T, '0.8') for u in urls if u.startswith('/games/') and u != '/games/']
     rows += [(u, T, '0.6') for u in urls if u.startswith('/standards/') and u != '/standards/']
+    rows += [('/schools/', '2026-12-27', '0.7')]
     rows += [('/privacy/', '2026-11-22', '0.5'), ('/terms/', '2026-11-22', '0.3'), ('/refund/', '2026-11-22', '0.3')]
     xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(
         f'  <url><loc>{SITE}{u}</loc><lastmod>{lm}</lastmod><priority>{pr}</priority></url>\n' for u, lm, pr in rows) + '</urlset>\n'
