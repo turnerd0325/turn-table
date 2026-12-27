@@ -18,6 +18,13 @@
   /* ------------------------------------------------------------------ content */
   var CHANGELOG = [
     {
+      id: '2026-12-27e', date: '2026-12-27', title: 'A calculator in the math games',
+      improvements: [
+        ['Calculator button', 'The 16 math games now have a Calculator button next to Show work and Formula. It has the keys those games need: squares, square roots, powers and brackets, plus sin for the angles in Siege Lab. It shows the whole problem as students type, and it works with touch, a mouse or the keyboard.'],
+        ['Hide it when you want', 'In Teacher Twist you can hide the calculator for a class when you want the arithmetic done by hand.']
+      ]
+    },
+    {
       id: '2026-12-27d', date: '2026-12-27', title: 'Show work pad and formula card in the math games',
       improvements: [
         ['A pad to show their work', 'In the 16 games that use math (Siege Lab, Crash Lab, Space Courier, Particle Pen, Pup Predictor, Atom Builder and more), students tap Show work and write out their math with a finger, a stylus or the mouse. They can hide the pad and their work stays on it for that level.'],

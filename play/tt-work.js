@@ -94,6 +94,7 @@
   function twist(){try{var P=BR&&BR.prof();return (P&&P.cinfo&&P.cinfo.twist)||null;}catch(e){return null;}}
   function required(){var t=twist();return !!(t&&t.gn&&t.gn._work);}
   function noFormula(){var t=twist();return !!(t&&t.gn&&t.gn._nof);}
+  function noCalc(){var t=twist();return !!(t&&t.gn&&t.gn._nocalc);}
   function unit(){try{return BR&&BR.unit();}catch(e){return null;}}
 
   /* ---------------- tiny DOM helper ---------------- */
@@ -107,6 +108,7 @@
   var ICON={pen:'<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/>',fx:'<path d="M10 4c-2 0-3 1-3.4 3L5 20"/><path d="M4 10h6"/><path d="M14 11l6 7M20 11l-6 7"/>',
     era:'<path d="M8 20h12"/><path d="M3.5 14.5 13 5l6 6-8.5 8.5H7z"/><path d="M9 9l6 6"/>',undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',
     trash:'<path d="M4 7h16M10 7V4h4v3M6 7l1 13h10l1-13"/>',big:'<path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/>',small:'<path d="M20 10h-6V4M4 14h6v6M14 10l7-7M10 14l-7 7"/>',
+    calc:'<rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="M8 6.5h8M8.5 11h.01M12 11h.01M15.5 11h.01M8.5 14.5h.01M12 14.5h.01M15.5 14.5h.01M8.5 18h.01M12 18h3.5"/>',
     see:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',min:'<path d="M5 12h14"/>'};
   function icon(k){var s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('aria-hidden','true');s.setAttribute('class','tw2-ic');s.innerHTML=ICON[k];return s;}
 
@@ -124,7 +126,9 @@
     var tabs=el('div',{class:'tw2-tabs',role:'toolbar','aria-label':'Show work and formula'});
     var workTab=el('button',{type:'button',class:'tw2-tab tw2-worktab','aria-expanded':'false',onclick:function(){setOpen(!open);}},icon('pen'),el('span',{class:'tw2-tabtxt',text:'Show work'}),el('span',{class:'tw2-req',text:'Required'}));
     var fTab=el('button',{type:'button',class:'tw2-tab tw2-ftab','aria-expanded':'false',onclick:function(){setF(!fopen);}},icon('fx'),el('span',{class:'tw2-tabtxt',text:'Formula'}));
-    tabs.append(workTab,fTab);
+    var cTab=el('button',{type:'button',class:'tw2-tab tw2-ctab','aria-expanded':'false',onclick:function(){setC(!copen);}},icon('calc'),el('span',{class:'tw2-tabtxt',text:'Calculator'}));
+    tabs.append(workTab,fTab,cTab);
+    var calc=calcBuild();
     var fCard=el('div',{class:'tw2-fcard',role:'dialog','aria-label':'Formula',hidden:true});
     /* the pad */
     var canvas=el('canvas',{class:'tw2-cv','aria-label':'Show work pad. Write or draw with a finger, a stylus or the mouse.'});
@@ -141,8 +145,8 @@
     var head=el('div',{class:'tw2-head'},el('b',{class:'tw2-title',text:'Show your work'}),el('span',{class:'tw2-sub',text:'Drag here to move'}));
     var tools=el('div',{class:'tw2-tools'},colorBtns[0],colorBtns[1],colorBtns[2],eraB,undoB,clrB,el('span',{class:'tw2-gap'}),seeB,bigB,hideB);
     var pad=el('div',{class:'tw2-pad',role:'dialog','aria-label':'Show your work',hidden:true},head,tools,el('div',{class:'tw2-paper'},canvas),note);
-    document.body.append(tabs,fCard,pad);
-    ui={tabs:tabs,workTab:workTab,fTab:fTab,fCard:fCard,pad:pad,canvas:canvas,note:note,head:head,colorBtns:colorBtns,eraB:eraB,seeB:seeB,bigB:bigB,clrB:clrB};
+    document.body.append(tabs,fCard,pad,calc.box);
+    ui={tabs:tabs,workTab:workTab,fTab:fTab,cTab:cTab,calc:calc,fCard:fCard,pad:pad,canvas:canvas,note:note,head:head,colorBtns:colorBtns,eraB:eraB,seeB:seeB,bigB:bigB,clrB:clrB};
     drawSetup();dragSetup();toolsDraw();
     return ui;
   }
@@ -179,20 +183,21 @@
   function placeF(){
     if(!ui)return;var f=ui.fCard;f.style.left=f.style.bottom=f.style.top='';
     if(phone())return;
-    if(ui.pad.hidden){if(ui.tabs.classList.contains('float'))return;var b=ui.fTab.getBoundingClientRect(),cw=Math.min(380,innerWidth-20);
-      f.style.top=Math.round(b.bottom+8)+'px';f.style.bottom='auto';f.style.left=Math.round(Math.max(10,Math.min(b.right-cw,innerWidth-cw-10)))+'px';return;}
+    if(ui.pad.hidden){if(ui.tabs.classList.contains('float'))return;var b=ui.fTab.getBoundingClientRect(),cw=Math.min(380,innerWidth-20),right=b.right;
+      if(copen&&!ui.calc.box.hidden)right=Math.min(right,ui.calc.box.getBoundingClientRect().left-10);
+      f.style.top=Math.round(b.bottom+8)+'px';f.style.bottom='auto';f.style.left=Math.round(Math.max(10,Math.min(right-cw,innerWidth-cw-10)))+'px';return;}
     var r=ui.pad.getBoundingClientRect(),w=Math.min(380,innerWidth-20);
     if(innerWidth-r.right-10>=Math.min(w,300)){f.style.left=(r.right+10)+'px';f.style.top='auto';f.style.bottom=Math.max(10,innerHeight-r.bottom)+'px';}
     else{f.style.left=Math.max(10,r.left)+'px';f.style.bottom=(innerHeight-r.top+8)+'px';}
   }
   function setOpen(v){
     build();open=!!v;ui.pad.hidden=!open;ui.workTab.setAttribute('aria-expanded',String(open));ui.workTab.classList.toggle('on',open);
-    if(open){if(fopen&&phone())setF(false);place();setTimeout(fit,20);}else placeF();
+    if(open){if(phone()){if(fopen)setF(false);if(copen)setC(false);}place();setTimeout(fit,20);}else placeF();
     try{if(window.Snd)Snd.play('tap');}catch(e){}
   }
   function setF(v){
     build();fopen=!!v;ui.fCard.hidden=!fopen;ui.fTab.setAttribute('aria-expanded',String(fopen));ui.fTab.classList.toggle('on',fopen);
-    if(fopen){if(open&&phone())setOpen(false);fillF();placeF();}
+    if(fopen){if(phone()){if(open)setOpen(false);if(copen)setC(false);}fillF();placeF();}
     try{if(window.Snd)Snd.play('tap');}catch(e){}
   }
   function fillF(){
@@ -251,10 +256,122 @@
     addEventListener('resize',function(){if(!ui)return;place();fit();});
   }
 
+  /* ---------------- calculator ----------------
+     Keys a 7th grader needs for these games: + − × ÷, ( ), x², √, xʸ, and sin (degrees) in Siege Lab or % elsewhere.
+     The display shows the whole expression and a live answer. Parsed here (no eval). Nothing is saved. */
+  var copen=false,cpos=null;
+  function setC(v){
+    build();copen=!!v;ui.calc.box.hidden=!copen;ui.cTab.setAttribute('aria-expanded',String(copen));ui.cTab.classList.toggle('on',copen);
+    if(copen){if(phone()){if(open)setOpen(false);if(fopen)setF(false);}placeC();setTimeout(function(){try{ui.calc.box.focus({preventScroll:true});}catch(e){}},20);}
+    if(fopen)placeF();
+    try{if(window.Snd)Snd.play('tap');}catch(e){}
+  }
+  function placeC(){
+    var c=ui.calc.box;c.style.left=c.style.top=c.style.right=c.style.bottom='';
+    if(phone())return;
+    if(cpos){var r=c.getBoundingClientRect();c.style.left=Math.max(4,Math.min(innerWidth-r.width-4,cpos[0]))+'px';c.style.top=Math.max(4,Math.min(innerHeight-r.height-4,cpos[1]))+'px';return;}
+    var b=ui.cTab.getBoundingClientRect(),top=ui.tabs.classList.contains('float')?null:b.bottom+8,right=10;
+    /* the game's directions and controls panel stays in view: the calculator opens just left of it, over the board */
+    var side=document.querySelector('.screen:not([hidden]) .tt-lane:not([hidden]),.screen:not([hidden]) .ngside,.screen:not([hidden]) .oside,.screen:not([hidden]) .caside');
+    if(side){var q=side.getBoundingClientRect();if(q.width>40&&q.height>40&&q.left>innerWidth*.5&&q.left-300>10){right=innerWidth-q.left+10;top=Math.max(top||0,q.top);}}
+    if(top!=null&&top<innerHeight-200){c.style.top=Math.round(top)+'px';}else{c.style.bottom='10px';}
+    c.style.right=Math.round(right)+'px';
+  }
+  /* evaluate an expression made of the calculator's own symbols */
+  function calcEval(src){
+    var t=[],i=0,m;
+    while(i<src.length){var ch=src[i];
+      if(/[0-9.]/.test(ch)){m=/^[0-9]*\.?[0-9]*/.exec(src.slice(i))[0];if(m==='.')throw 0;t.push({n:parseFloat(m)});i+=m.length;continue;}
+      if(src.slice(i,i+4)==='sin('){t.push({f:'sin'});t.push('(');i+=4;continue;}
+      if(ch==='√'){t.push({f:'sqrt'});if(src[i+1]==='('){t.push('(');i++;}i++;continue;}
+      if('+−×÷^()²%'.indexOf(ch)>=0){t.push(ch);i++;continue;}
+      throw 0;}
+    /* close what is still open */
+    var open_=0;t.forEach(function(x){if(x==='(')open_++;else if(x===')')open_--;});if(open_<0)throw 0;while(open_-->0)t.push(')');
+    var p=0;
+    function peek(){return t[p];}
+    function starts(x){return x&&(x.n!=null||x.f||x==='(');}
+    function expr(){var v=term();while(peek()==='+'||peek()==='−'){var o=t[p++],w=term();v=o==='+'?v+w:v-w;}return v;}
+    function term(){var v=pow();for(;;){var o=peek();
+        if(o==='×'||o==='÷'){p++;var w=pow();v=o==='×'?v*w:v/w;}
+        else if(starts(o)){v=v*pow();}   /* 2(3+4) and 2√9 mean multiply */
+        else return v;}}
+    function pow(){var v=unary();if(peek()==='^'){p++;var e=powR();v=Math.pow(v,e);}return v;}
+    function powR(){if(peek()==='−'){p++;return -powR();}var v=post();if(peek()==='^'){p++;v=Math.pow(v,powR());}return v;}
+    function unary(){if(peek()==='−'){p++;return -unary();}if(peek()==='+'){p++;return unary();}return post();}
+    function post(){var v=prim();for(;;){if(peek()==='²'){p++;v=v*v;}else if(peek()==='%'){p++;v=v/100;}else return v;}}
+    function prim(){var x=t[p++];if(x==null)throw 0;
+      if(x.n!=null)return x.n;
+      if(x==='('){var v=expr();if(t[p++]!==')')throw 0;return v;}
+      if(x.f){var a=post();if(x.f==='sqrt'){if(a<0)throw 'neg';return Math.sqrt(a);}return Math.sin(a*Math.PI/180);}
+      throw 0;}
+    var v=expr();if(p!==t.length)throw 0;if(!isFinite(v))throw 'inf';return v;
+  }
+  function calcFmt(v){
+    if(Math.abs(v)>=1e12||(Math.abs(v)<1e-6&&v!==0))return v.toExponential(4).replace('e+','×10^').replace('e-','×10^-');
+    var r=Math.round(v*1e6)/1e6,parts=String(Math.abs(r)).split('.');
+    parts[0]=parts[0].replace(/\B(?=(\d{3})+(?!\d))/g,',');return (r<0?'−':'')+parts.join('.');
+  }
+  function calcBuild(){
+    var S={e:'',done:false};
+    var exprEl=el('div',{class:'tw2-cexpr','aria-live':'polite'}),ansEl=el('div',{class:'tw2-cans','aria-live':'polite'});
+    function show(){exprEl.textContent=S.e||'0';ansEl.classList.remove('bad');
+      if(!S.e){ansEl.textContent='';return;}
+      try{var v=calcEval(S.e);ansEl.textContent=(S.done?'':'= ')+calcFmt(v);}catch(x){ansEl.textContent=x==='neg'?'No square root of a negative':x==='inf'?'Can’t divide by 0':'';}}
+    function last(){return S.e.slice(-1);}
+    function put(k){
+      var ops='+−×÷^',L=last();
+      if(S.done){S.done=false;if(/[0-9.√(]/.test(k)||k==='sin(')S.e='';}
+      if(ops.indexOf(k)>=0){
+        if(S.e===''||L==='('){if(k!=='−')return;}                 /* only a minus sign can start a number */
+        else if(ops.indexOf(L)>=0){if(!(k==='−'&&'×÷^'.indexOf(L)>=0))S.e=S.e.slice(0,-1);}   /* 3×−2 is fine; ×+ swaps the sign */
+      }
+      if(k==='.'){var seg=/[0-9.]*$/.exec(S.e)[0];if(seg.indexOf('.')>=0)return;if(!seg)k='0.';}
+      if((k==='²'||k==='%')&&(S.e===''||/[+−×÷^(]$/.test(S.e)))return;
+      S.e+=k;show();}
+    function eq(){if(!S.e)return;try{var v=calcEval(S.e);S.e=String(Math.round(v*1e10)/1e10).replace('-','−');S.done=true;show();}
+      catch(x){ansEl.textContent=x==='neg'?'No square root of a negative':x==='inf'?'Can’t divide by 0':'Check the brackets and signs';ansEl.classList.add('bad');}}
+    function back(){if(S.done){S.e='';S.done=false;}else if(/sin\($/.test(S.e))S.e=S.e.slice(0,-4);else if(/√\($/.test(S.e))S.e=S.e.slice(0,-2);else S.e=S.e.slice(0,-1);show();}
+    function clr(){S.e='';S.done=false;show();}
+    var KEYS=[[['x²','²','Square'],['√','√(','Square root'],['xʸ','^','Power'],['(','('],[')',')']],
+      [['7','7'],['8','8'],['9','9'],['÷','÷','Divide'],['⌫','back','Delete']],
+      [['4','4'],['5','5'],['6','6'],['×','×','Times'],['C','clear','Clear']],
+      [['1','1'],['2','2'],['3','3'],['−','−','Minus'],['x','extra']],
+      [['0','0'],['.','.','Point'],['=','=','Equals'],['+','+','Plus']]];
+    var extraB=null;
+    var grid=el('div',{class:'tw2-ckeys'});
+    KEYS.forEach(function(row){row.forEach(function(k){
+      var b=el('button',{type:'button',class:'tw2-key'+(/^[0-9.]$/.test(k[1])?' num':'')+(k[1]==='='?' eq':'')+(k[1]==='clear'||k[1]==='back'?' fn':''),'aria-label':k[2]||k[0],text:k[0]});
+      if(k[1]==='extra'){extraB=b;}
+      b.addEventListener('click',function(){var v=b.dataset.k||k[1];
+        if(v==='='||v==='eq')eq();else if(v==='back')back();else if(v==='clear')clr();else put(v);
+        try{if(window.Snd)Snd.play('tap');}catch(e){}});
+      grid.appendChild(b);});});
+    var head=el('div',{class:'tw2-chead'},icon('calc'),el('b',{text:'Calculator'}),el('span',{class:'tw2-sub',text:'Drag to move'}),
+      el('button',{type:'button',class:'tw2-x','aria-label':'Close the calculator',onclick:function(){setC(false);}},icon('x')));
+    var box=el('div',{class:'tw2-calc',role:'dialog','aria-label':'Calculator',tabindex:'-1',hidden:true},head,el('div',{class:'tw2-cdisp'},exprEl,ansEl),grid);
+    /* typing works while the calculator has focus; game shortcuts stay quiet */
+    box.addEventListener('keydown',function(e){var k=e.key,map={'*':'×','x':'×','/':'÷','-':'−','+':'+','^':'^','(':'(',')':')','.':'.','%':'%'};
+      if(e.target.closest&&e.target.closest('.tw2-x'))return;
+      if(/^[0-9]$/.test(k)){put(k);}else if(map[k]){put(map[k]);}else if(k==='Enter'||k==='='){eq();}else if(k==='Backspace'){back();}else if(k==='Escape'){if(S.e)clr();else setC(false);}
+      else if(k==='Tab')return;else{e.stopPropagation();return;}
+      e.preventDefault();e.stopPropagation();});
+    box.addEventListener('keyup',function(e){if(e.key!=='Tab')e.stopPropagation();});
+    /* drag by the title bar */
+    var d=null;
+    head.addEventListener('pointerdown',function(e){if(phone()||e.target.closest('.tw2-x'))return;var r=box.getBoundingClientRect();d={id:e.pointerId,dx:e.clientX-r.left,dy:e.clientY-r.top};try{head.setPointerCapture(e.pointerId);}catch(x){}e.preventDefault();});
+    head.addEventListener('pointermove',function(e){if(!d||d.id!==e.pointerId)return;cpos=[e.clientX-d.dx,e.clientY-d.dy];placeC();if(fopen)placeF();});
+    function up(e){if(d&&d.id===e.pointerId)d=null;}
+    head.addEventListener('pointerup',up);head.addEventListener('pointercancel',up);
+    addEventListener('resize',function(){if(copen)placeC();});
+    show();
+    return {box:box,extras:function(g){var sin=g==='siege';extraB.textContent=sin?'sin':'%';extraB.dataset.k=sin?'sin(':'%';extraB.setAttribute('aria-label',sin?'Sine of an angle in degrees':'Percent');},_put:put,_eq:eq,_state:S};
+  }
+
   /* ---------------- which game is on screen ---------------- */
   function sync(){
     var u=unit(),E=u&&WORK[u.g]?entry(u):null,inGame=!!(u&&WORK[u.g]),brief=!!document.querySelector('.ngbrief,.ttt,.tw-ov');
-    if(!inGame){if(ui){ui.tabs.hidden=true;if(open){ui.pad.hidden=true;}ui.fCard.hidden=true;}cur=null;return;}
+    if(!inGame){if(ui){ui.tabs.hidden=true;if(open){ui.pad.hidden=true;}ui.fCard.hidden=true;ui.calc.box.hidden=true;}cur=null;return;}
     build();mount();
     /* Pre-Tests and Post-Tests give no hints, so they show no formula either */
     var next={u:u.u,g:u.g,lv:u.lv,math:!!(E&&E.m),req:required(),f:!!(E&&E.f&&E.f.length)&&!noFormula()&&!u.test};
@@ -262,6 +379,9 @@
     ui.tabs.hidden=brief;ui.pad.hidden=!open||brief;ui.fTab.hidden=!cur.f;
     if(!cur.f&&fopen){fopen=false;ui.fTab.setAttribute('aria-expanded','false');ui.fTab.classList.remove('on');}
     ui.fCard.hidden=!fopen||brief||!cur.f;
+    var cOn=!noCalc();ui.cTab.hidden=!cOn;if(!cOn&&copen)setC(false);
+    ui.calc.box.hidden=!copen||brief||!cOn;
+    if(fchanged)ui.calc.extras(cur.g);
     ui.workTab.classList.toggle('need',cur.req&&cur.math);
     ui.workTab.title=cur.req&&cur.math?'Your teacher wants you to show your work on this level':'Write out your math';
     if(changed){say('');if(open)fit();else redraw();}
@@ -293,6 +413,6 @@
     setInterval(sync,400);
     var t=0;new MutationObserver(function(){clearTimeout(t);t=setTimeout(sync,60);}).observe(document.body,{attributes:true,attributeFilter:['class']});
   }
-  window.TTWork={init:function(b){BR=b;},games:function(){return Object.keys(WORK).map(function(k){return WORK[k].n;});},_work:WORK,_pages:PAGES};
+  window.TTWork={_eval:function(x){return calcEval(x);},_fmt:function(v){return calcFmt(v);},init:function(b){BR=b;},games:function(){return Object.keys(WORK).map(function(k){return WORK[k].n;});},_work:WORK,_pages:PAGES};
   if(document.readyState==='complete')start();else window.addEventListener('load',start);
 })();
