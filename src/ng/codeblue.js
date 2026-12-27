@@ -29,14 +29,14 @@ const CB_SYS={
   excr:{n:'Excretory',c:'#b48cff',job:'Kidneys, skin and lungs remove wastes and extra water'}
 };
 const CB_TESTS={
-  hr:{n:'Heart rate',sys:'circ',unit:'beats/min',ic:'pulse'},
-  br:{n:'Breathing rate',sys:'resp',unit:'breaths/min',ic:'wave'},
-  o2:{n:'Blood oxygen',sys:'circ',unit:'%',ic:'drop'},
-  sug:{n:'Blood sugar',sys:'dig',unit:'mg/dL',ic:'flask'},
-  tmp:{n:'Body temperature',sys:'excr',unit:'°F',ic:'temp'},
-  xray:{n:'X-ray',sys:'skel',unit:'',ic:'eye'},
-  refl:{n:'Reflex test',sys:'nerv',unit:'',ic:'bolt'},
-  wat:{n:'Water level',sys:'excr',unit:'',ic:'water'}
+  hr:{n:'Heart rate',sys:'circ',unit:'beats/min',ic:'pulse',d:'how fast the heart is beating'},
+  br:{n:'Breathing rate',sys:'resp',unit:'breaths/min',ic:'wave',d:'how fast the lungs take breaths'},
+  o2:{n:'Blood oxygen',sys:'circ',unit:'%',ic:'drop',d:'how much oxygen the blood is carrying'},
+  sug:{n:'Blood sugar',sys:'dig',unit:'mg/dL',ic:'flask',d:'how much sugar (food energy) is in the blood'},
+  tmp:{n:'Body temperature',sys:'excr',unit:'°F',ic:'temp',d:'how hot the body is'},
+  xray:{n:'X-ray',sys:'skel',unit:'',ic:'eye',d:'shows the bones and any breaks'},
+  refl:{n:'Reflex test',sys:'nerv',unit:'',ic:'bolt',d:'how fast the nerves and muscles react'},
+  wat:{n:'Water level',sys:'excr',unit:'',ic:'water',d:'how much water the body is holding'}
 };
 /* normal readings, shown for tests that don't matter in a case */
 const CB_NORM={hr:['72','normal'],br:['14','normal'],o2:['98','normal'],sug:['95','normal'],tmp:['98.6','normal'],xray:['Bones look healthy','normal'],refl:['Quick, normal reflexes','normal'],wat:['Normal','normal']};
@@ -320,7 +320,7 @@ function cbFigure(lit,sig,zk){zk=zk||1;
     if(sig.pulse!=null&&pts.length){const a=Math.min(pts.length-1,Math.floor(sig.pulse)),b=Math.min(pts.length-1,a+1),f=sig.pulse-a,x=pts[a][0]+(pts[b][0]-pts[a][0])*f,y=pts[a][1]+(pts[b][1]-pts[a][1])*f;
       t+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${13*zk}" fill="#fff6b0" opacity=".35"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${6*zk}" fill="#fff"/>`;}
     sig.nodes.forEach(k=>{const N=CB_NODE[k],[x,y]=cbP(N.x,N.y),i=sig.path.indexOf(k),bad=sig.bad===k;
-      t+=`<g class="cbnode${i>=0?' on':''}${bad?' bad':''}" data-node="${k}" tabindex="${sig.lock?-1:0}" role="button" aria-label="${N.n}">
+      t+=`<g class="cbnode${i>=0?' on':''}${bad?' bad':''}" data-node="${k}" tabindex="${sig.lock?-1:0}" role="button" aria-label="${N.n}"><title>${N.n}</title>
         <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="11" fill="transparent"/>
         <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(i>=0?6.5:5.5)*Math.max(zk,.7)}" fill="${bad?'#ff4a4a':i>=0?'#ffe066':N.k==='out'?'#ff7aa8':N.k==='rec'?'#5ad1ff':'#c9d6f0'}" stroke="#0a1226" stroke-width="${2*zk}"/>
         ${i>=0?`<text x="${(x+(N.lx||9)*zk).toFixed(1)}" y="${(y-6*zk).toFixed(1)}" text-anchor="${N.lx<0?'end':'start'}" font-size="${12*zk}" font-weight="900" fill="#fff" stroke="#0a1226" stroke-width="${3*zk}" paint-order="stroke">${i+1}</text>`:''}</g>`;});
@@ -345,13 +345,13 @@ function cbMon(G){
   if(L.kind!=='case'){
     const head=svgEl(`<svg viewBox="124 20 92 108" class="cbhead" role="img" aria-label="Head close-up">${cbHead(G)}</svg>`);
     return h('div',{class:'cbmon sig'},h('b',{class:'cbmh'},'Head close-up'),head,h('small',{class:'cbmhint'},'Tap a dot here or on the body.'),
-      h('b',{class:'cbmh'},'Key'),h('div',{class:'cbkey'},...[['#5ad1ff','receptor'],['#c9d6f0','nerve, spinal cord or brain'],['#ff7aa8','muscle or memory']].map(([c,t])=>h('span',null,h('i',{style:`background:${c}`}),t))));}
+      h('b',{class:'cbmh'},'Key'),h('div',{class:'cbkey'},...[['#5ad1ff','Receptor: senses the stimulus. Start here.'],['#c9d6f0','Nerve, spinal cord, brain: carry the message'],['#ff7aa8','Muscle or memory: the end of the path']].map(([c,t])=>h('span',null,h('i',{style:`background:${c}`}),t))));}
   const res=S.done||{},v=k=>res[k]?(L.tests[k]?L.tests[k][0]:CB_NORM[k][0]):'--',st=k=>res[k]?(L.tests[k]?L.tests[k][1]:'normal'):'';
   const hr=res.hr?+(L.tests.hr?L.tests.hr[0]:72):72,per=Math.max(.35,60/hr);
   const row=(k,lab,col)=>h('div',{class:'cbvit '+st(k),style:`--vc:${col}`},h('small',null,lab),h('b',null,v(k)),h('em',null,CB_TESTS[k].unit));
   return h('div',{class:'cbmon'},h('b',{class:'cbmh'},'Vitals'),
     svgEl(`<svg viewBox="0 0 144 44" class="cbecgbox" preserveAspectRatio="none" aria-hidden="true"><rect width="144" height="44" rx="6" fill="#0a1a2e"/><path d="${cbECG(144,44)}" stroke="#3fe08a" stroke-width="2" fill="none" vector-effect="non-scaling-stroke" class="${res.hr?'cbecg':''}" style="animation-duration:${(per*2).toFixed(2)}s"/></svg>`),
-    row('hr','Heart rate','#3fe08a'),row('br','Breathing','#5ad1ff'),row('o2','Blood oxygen','#5ad1ff'),row('sug','Blood sugar','#ffb35a'));
+    row('hr','Heart rate','#3fe08a'),row('br','Breathing','#5ad1ff'),row('o2','Blood oxygen','#5ad1ff'),row('sug','Blood sugar','#ffb35a'),Object.keys(res).length?null:h('small',{class:'cbmhint'},'Run a test to fill these in.'));
 }
 function cbHead(G){const S=G.st,L=G.L;return CB_DEFS+`<rect x="124" y="20" width="92" height="108" fill="url(#cbGlow)"/>`+cbFigure({nerv:true},{nodes:L.nodes,path:S.path,pulse:S.pulse,bad:S.bad,lock:S.busy||G.done},.5);}
 function cbECG(w,h){let d=`M0 ${h/2}`;for(let x=0;x<w;x+=36){d+=`h10l3 -4 3 4h4l3 -16 4 30 3 -18h6`;}return d;}
@@ -369,17 +369,21 @@ function cbSide(G){
   const S=G.st,L=G.L,lock=S.busy||G.done,out=[];
   if(L.kind==='case'){
     out.push(h('div',{class:'osl'},h('span',{class:'stepchip'},'1'),'Predict: where does it start?'));
-    out.push(h('div',{class:'cbsys',role:'group','aria-label':'Which system starts it'},...ngMix(Object.keys(CB_SYS)).map(k=>{const s=CB_SYS[k],on=S.pick===k,m=S.mark&&S.mark.start;
+    out.push(h('div',{class:'cbsys',role:'group','aria-label':'Which system starts it'},...(S.sysOrder||(S.sysOrder=ngMix(Object.keys(CB_SYS)))).map(k=>{const s=CB_SYS[k],on=S.pick===k,m=S.mark&&S.mark.start;
       return h('button',{type:'button',class:'cbsysb'+(on?' on':'')+(on&&m?' '+m:''),disabled:lock||S.locked,'aria-pressed':on?'true':'false',title:s.job,style:`--sc:${s.c}`,onclick:()=>{S.pick=k;S.mark=null;S.msg=null;S.hiSys=k;ngRender();}},h('i'),s.n);})));
-    out.push(h('div',{class:'osl'},h('span',{class:'stepchip'},'2'),'Run tests',h('small',null,`${Object.keys(S.done||{}).length} run · best is ${L.par}`)));
-    out.push(h('div',{class:'cbtests'},...Object.keys(CB_TESTS).filter(k=>L.tests[k]||['hr','br','o2','sug','tmp','xray','refl'].includes(k)).slice(0,8).map(k=>{const T=CB_TESTS[k],dn=S.done&&S.done[k];
-      return h('button',{type:'button',class:'cbtest'+(dn?' done':''),disabled:lock||!S.pick||dn,onclick:()=>cbTest(k)},I(T.ic),h('span',null,T.n));})));
+    const nrun=Object.keys(S.done||{}).length,tn=h('small',{class:'cbnote'},S.pick?'Tap a test to run it. Point at one to see what it checks.':'Step 1 first: pick a body system. Then the tests unlock.');
+    out.push(h('div',{class:'osl'},h('span',{class:'stepchip'},'2'),'Run tests that check your idea',h('small',null,`${nrun} run · fewer is better (best: ${L.par})`)));
+    out.push(h('div',{class:'cbtests'},...Object.keys(CB_TESTS).filter(k=>L.tests[k]||['hr','br','o2','sug','tmp','xray','refl'].includes(k)).slice(0,8).map(k=>{const T=CB_TESTS[k],dn=S.done&&S.done[k],say=()=>{tn.textContent=T.n+': '+T.d+'.';};
+      return h('button',{type:'button',class:'cbtest'+(dn?' done':''),disabled:lock||!S.pick||dn,title:T.n+': '+T.d,'aria-label':T.n+': '+T.d,onmouseenter:say,onfocus:say,onclick:()=>cbTest(k)},I(T.ic),h('span',null,T.n));})));
+    out.push(tn);
     out.push(h('div',{class:'osl'},h('span',{class:'stepchip'},'3'),'Build the cause chain',h('small',null,'in the case file')));
     out.push(ngBtn([I('check'),' Check the chain'],cbCheck,'good',{disabled:lock||!S.pick||S.chain.includes(null),style:'width:100%;font-size:17px'}));
+    if(!lock&&(!S.pick||S.chain.includes(null)))out.push(h('small',{class:'cbnote'},!S.pick?'Pick a starting system (step 1) first.':'Fill all 3 slots of the cause chain first.'));
   }else{
     out.push(h('div',{class:'sfq'},h('b',null,h('span',{class:'stepchip'},'1'),' ',L.q.t),ngChoices(S.qo,S.ans,v=>{S.ans=v;S.mark=null;S.msg=null;ngRender();},{cls:'col',locked:lock,label:L.q.t,mark:S.mark&&S.mark.q?{[S.ans]:S.mark.q}:null})));
     out.push(h('div',{class:'osl'},h('span',{class:'stepchip'},'2'),'Build the path',h('small',null,'tap the body or the case file')));
     out.push(ngBtn([I('bolt'),S.busy?' Sending…':' Send the signal'],cbSend,'good',{disabled:lock||!S.ans||S.path.length<2,style:'width:100%;font-size:17px'}));
+    if(!lock&&(!S.ans||S.path.length<2))out.push(h('small',{class:'cbnote'},!S.ans?'Pick what happens first (step 1).':'Add at least 2 stops to the path.'));
   }
   return out;
 }
@@ -389,7 +393,8 @@ function cbChainUI(G){const S=G.st,L=G.L,lock=S.busy||G.done,out=[];if(L.kind!==
         h('em',null,i===0?'First':i===1?'Then':'So'),c?h('span',null,h('b',null,CB_SYS[c[0]].n+': '),c[1]):h('span',{class:'cbph'},'tap a card below'));}));
     out.push(slots);
     out.push(h('div',{class:'cbdeck'},...S.deck.filter(id=>!S.chain.includes(id)).map(id=>{const c=L.cards[id];return h('button',{type:'button',class:'cbcard',disabled:lock,style:`--sc:${CB_SYS[c[0]].c}`,onclick:()=>{const j=S.chain.indexOf(null);if(j<0)return;S.chain[j]=id;S.mark=null;S.msg=null;ngRender();}},h('i'),c[1]);})));
-  return h('div',{class:'cbchbox'},h('div',{class:'cbcht'},h('b',null,'Cause chain'),h('small',null,'first, then, so')),...out);}
+  const decoy=Math.max(0,S.deck.length-3);
+  return h('div',{class:'cbchbox'},h('div',{class:'cbcht'},h('b',null,'Cause chain'),h('small',null,'first, then, so')),h('small',{class:'cbnote cbnotew'},'Tap the 3 cards that happened, in order. '+(decoy?(decoy===1?'1 card does not':decoy+' cards do not')+' belong. Tap a card in a slot to take it back out.':'Tap a card in a slot to take it back out.')),...out);}
 function cbShowMsg(){requestAnimationFrame(()=>{const m=document.querySelector('#ngMain .cbmsg');if(m)try{m.scrollIntoView({block:'nearest',behavior:Art.reduced()?'auto':'smooth'});}catch(e){}});}
 function cbAdd(k){const S=G.st;if(S.busy||G.done||S.path.includes(k))return;S.path.push(k);S.bad=null;S.mark=null;S.msg=null;ngRender();}
 
@@ -496,6 +501,7 @@ ngDef({key:'codeblue',name:'Code Blue',ic:'pulse',std:'MS-LS1-3 · LS1-8',subj:'
   short:'Read a body scan. Trace how body systems team up, and send messages from your senses to your brain.',
   menuDesc:'Patients arrive with symptoms. Predict which body system starts the problem, run tests on a body scan and build the cause chain. Then fire signals from your senses through nerves to your brain.',
   intro:'You run the scanner. **Predict** where a problem starts, run **tests** and build the **cause chain** across body systems. In signal levels, build the path a message takes from a receptor to the brain or a muscle.',
+  howL:L=>L.kind==='signal'?['**Predict:** tap what you think happens first.','**Build the path:** tap the dots on the body, or the buttons, in the order the message travels. Start at the **receptor** that senses the stimulus. End at a **muscle** or **memory**.','Press **Send the signal**. If it stops, the red stop says why. Tap **×** to cut the path there and rebuild it. No mistakes earns 3 stars.']:['**Read the patient card,** then **predict:** tap the body system you think starts the problem.','**Run tests** that check your idea. Each test lights up a body system and fills the Patient chart. Only run tests that help: fewer is better (best is '+L.par+').','**Build the cause chain:** tap 3 cards in order (first, then, so). Not every card belongs. Press **Check the chain**. A wrong start or card is a mistake. No mistakes earns 3 stars.'],
   how:['**Predict** first: which system starts it, or what happens first.','**Run tests** (fewer is better) or **tap the body** to build the signal path.','**Check the chain** or **Send the signal**. A wrong start, card or stop is a mistake. No mistakes earns 3 stars.'],
   levels:CB_LEVELS,packs:CB_PACKS,
   cheer:['Case closed!','Great diagnosis!','Systems expert!'],

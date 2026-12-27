@@ -92,7 +92,7 @@ function ngBrief(force){
   const ov=h('div',{class:'ngbrief',role:'dialog','aria-modal':'true','aria-label':'How to play '+d.name},
     h('div',{class:'nbcard'},h('h2',null,d.name+': '+L.name),h('p',{class:'nbsub'},...ngRich(L.story||d.short||'')),
       L.intro?h('div',{class:'nbtip'},I('bulb'),' ',h('b',null,'New in this level: '),...ngRich(L.intro)):null,
-      h('div',{class:'osl'},'How to play'),h('ol',null,...d.how.map(t=>h('li',null,h('span',null,...ngRich(t))))),
+      h('div',{class:'osl'},'How to play'),h('ol',null,...(d.howL?d.howL(L):d.how).map(t=>h('li',null,h('span',null,...ngRich(t))))),
       h('div',{class:'nbgo'},go)));
   ov.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();go.click();}});
   document.body.append(ov);setTimeout(()=>go.focus(),30);
