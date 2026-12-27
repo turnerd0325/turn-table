@@ -1083,6 +1083,11 @@ body.cfproj #s-ng[data-g="casefile"] .cfhead b{font-size:26px}
 .sgwall.fall .sgbrick{transform-box:fill-box;transform-origin:center;animation:sgfall .9s ease-in forwards}
 @keyframes sgfall{to{transform:translate(var(--dx),calc(var(--dy) + 60px)) rotate(var(--r));opacity:.85}}
 .sgbounce{animation:sgbounce .6s ease-out forwards}@keyframes sgbounce{to{transform:translate(-26px,24px)}}
+.sgthru{animation:sgthru .8s ease-in forwards}@keyframes sgthru{to{transform:translate(46px,var(--fy))}}
+.sgblk.fly{transform-box:fill-box;transform-origin:center;animation:sgtopple 1s cubic-bezier(.4,0,.8,.6) forwards}
+@keyframes sgtopple{to{transform:translate(var(--dx),calc(var(--dy) + 90px)) rotate(var(--r));opacity:.9}}
+.sgtower.wob{animation:sgwob .7s ease-out}@keyframes sgwob{25%{transform:rotate(2.5deg)}55%{transform:rotate(-1.5deg)}80%{transform:rotate(.6deg)}}
+@media (prefers-reduced-motion:reduce){.sgblk.fly{animation-duration:.01s}.sgtower.wob{animation:none}}
 .sgforce{animation:sgforce 1.2s ease-out}@keyframes sgforce{from{opacity:0}20%{opacity:1}}
 .sgbars{display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;font-size:11.5px;background:#fff;border:2px solid #d5deee;border-radius:12px;padding:6px 10px}
 .sgbar{display:grid;grid-template-columns:150px 1fr 52px;align-items:center;gap:6px;font-size:12px;font-weight:800;color:#3a4660}
