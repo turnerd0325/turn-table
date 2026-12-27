@@ -18,6 +18,14 @@
   /* ------------------------------------------------------------------ content */
   var CHANGELOG = [
     {
+      id: '2026-12-27d', date: '2026-12-27', title: 'Show work pad and formula card in the math games',
+      improvements: [
+        ['A pad to show their work', 'In the 16 games that use math (Siege Lab, Crash Lab, Space Courier, Particle Pen, Pup Predictor, Atom Builder and more), students tap Show work and write out their math with a finger, a stylus or the mouse. They can hide the pad and their work stays on it for that level.'],
+        ['A formula for each level', 'A Formula button shows the formula for the level being played. It stays hidden during Pre-Tests and Post-Tests.'],
+        ['You choose in Teacher Twist', 'Set Show work to Required and students must write some work on the pad before they can check an answer on a math level. You can also hide the Formula button. Drawings stay on the student’s device: they are never saved or sent anywhere.']
+      ]
+    },
+    {
       id: '2026-12-27c', date: '2026-12-27', title: 'Siege Lab: Topple the Tower',
       improvements: [
         ['Two new tower levels', 'Siege Lab has a new pack, Topple the Tower (levels 10 and 11). Students launch at a tower of wooden crates and then a tower of stone blocks. A block breaks only if the projectile hits it with enough kinetic energy, so a slow or light shot bounces off.'],

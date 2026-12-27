@@ -18,7 +18,8 @@
       SG_K='**Energy in the projectile** = stored energy × mass ÷ (mass + 10)',
       SG_V='**Speed** = √(2 × energy in the projectile ÷ mass)',
       SG_R='**Distance** = speed² × sin(2 × angle) ÷ 9.8',
-      SG_R45='At 45°: **distance** = speed² ÷ 9.8';
+      SG_R45='At 45°: **distance** = speed² ÷ 9.8',
+      SG_HIT='**Energy when it hits** = energy in the projectile − mass × 9.8 × height of the hit';
   var NG_ORB=['**Gravity’s pull** grows with mass and shrinks with distance²','Twice as far away = ¼ of the pull'];
   var WORK={
     siege:{n:'Siege Lab',lv:{0:{f:[SG_E,SG_K,SG_V,SG_R45],m:1},1:{f:[SG_E,SG_K,SG_V,SG_R45],m:1},
@@ -27,7 +28,9 @@
       4:{f:[SG_K,SG_V,SG_R45],m:1},5:{f:[SG_E,SG_K,SG_V,SG_R,SIN],m:1},
       6:{f:['**Momentum** = mass × speed','The catapult gets the same push backward. More momentum = a longer roll back.',SG_K,SG_V,SG_R],m:1},
       7:{f:['Force of the ball on the wall = force of the wall on the ball (same size, opposite way)',SG_R,SIN],m:1},
-      8:{f:['**Force** = energy ÷ stopping distance','A softer facing = a longer stopping distance = a smaller force'],m:1}}},
+      8:{f:['**Force** = energy ÷ stopping distance','A softer facing = a longer stopping distance = a smaller force'],m:1},
+      9:{f:[SG_E,SG_K,SG_HIT,'A crate breaks with **2,000 J** or more'],m:1},
+      10:{f:[SG_E,SG_K,SG_HIT,SG_R,'A stone block breaks with **4,200 J** or more'],m:1}}},
     courier:{n:'Space Courier',lv:{'*':{f:['**Change in speed** = push ÷ mass. A small push = 1 ÷ mass, a big push = 2 ÷ mass','Empty pod: mass 1 · with 2 crates: mass 2','Each second the pod moves its speed: **distance** = add up the speed of every second','Dock = right distance **and** speed 0'],m:1}}},
     crash:{n:'Crash Lab',lv:{0:{f:['Forces come in pairs: A pushes B = B pushes A, the same size','**Change in speed** = force ÷ mass. Less mass = a bigger change'],m:1},
       1:{f:['**Momentum** = mass × speed','Total momentum before = total momentum after','Equal masses that bounce: the moving cart stops and the other one takes its speed'],m:1},
