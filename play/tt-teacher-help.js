@@ -18,6 +18,14 @@
   /* ------------------------------------------------------------------ content */
   var CHANGELOG = [
     {
+      id: '2026-12-27c', date: '2026-12-27', title: 'Siege Lab: Topple the Tower',
+      improvements: [
+        ['Two new tower levels', 'Siege Lab has a new pack, Topple the Tower (levels 10 and 11). Students launch at a tower of wooden crates and then a tower of stone blocks. A block breaks only if the projectile hits it with enough kinetic energy, so a slow or light shot bounces off.'],
+        ['Misses explain the science', 'When a shot bounces off, students see the speed and energy it hit with and how much the blocks need. The stone tower shows that a fast pumpkin still carries less energy than a heavier iron ball (MS-PS3-1).'],
+        ['Tests stay the same', 'The Pre-Test and Post-Test use the same levels as before, so earlier scores still compare.']
+      ]
+    },
+    {
       id: '2026-12-27b', date: '2026-12-27', title: 'More realistic game art',
       improvements: [
         ['Real-looking scenes in 21 games', 'Crash Lab, Hazard HQ, Moonwatch, Gravity & Scale, Space Courier, Deep Time, Earth Engine, Water’s Journey, Planet Steward, Ripple, Ecosystem Engineer, Weather Desk, Pangaea Rebuild, Prospector, Siege Lab, Wave Tuner, Keep It Frozen, Breeder’s Choice, Field Golf, Coaster Architect and Evidence Lab now use realistic skies, rock, water, land and space pictures.'],
