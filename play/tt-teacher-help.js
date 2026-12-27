@@ -18,6 +18,13 @@
   /* ------------------------------------------------------------------ content */
   var CHANGELOG = [
     {
+      id: '2026-12-27b', date: '2026-12-27', title: 'More realistic game art',
+      improvements: [
+        ['Real-looking scenes in 21 games', 'Crash Lab, Hazard HQ, Moonwatch, Gravity & Scale, Space Courier, Deep Time, Earth Engine, Water’s Journey, Planet Steward, Ripple, Ecosystem Engineer, Weather Desk, Pangaea Rebuild, Prospector, Siege Lab, Wave Tuner, Keep It Frozen, Breeder’s Choice, Field Golf, Coaster Architect and Evidence Lab now use realistic skies, rock, water, land and space pictures.'],
+        ['Same games, same answers', 'Only the art changed. Levels, scoring, Pre-Tests and Post-Tests work exactly as before, and each game loads only its own pictures.']
+      ]
+    },
+    {
       id: '2026-12-27', date: '2026-12-27', title: 'Nothing cut off on Chromebook screens',
       improvements: [
         ['Every word and picture fits', 'Labels, hint cards, info cards and buttons now show in full in every game, on Chromebook and computer screens. Long level stories have a Read button that opens the whole story.'],

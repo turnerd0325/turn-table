@@ -215,12 +215,14 @@ function rpScene(kind){
   const vig=`<radialGradient id="${u}v" cx=".5" cy=".45" r=".75"><stop offset=".62" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></radialGradient><rect width="${W}" height="${H}" fill="url(#${u}v)"/>`;
   const blades=(y0,col,n,seed)=>{let s=seed||3,t='';const r=()=>(s=(s*9301+49297)%233280)/233280;for(let i=0;i<n;i++){const x=r()*W,y=y0+r()*(H-y0),hh=8+r()*12;t+=`M${x.toFixed(0)} ${y.toFixed(0)}q${(r()*6-3).toFixed(1)} -${(hh/2).toFixed(0)} ${(r()*8-4).toFixed(1)} -${hh.toFixed(0)}`;}return `<path d="${t}" stroke="${col}" stroke-width="2" fill="none" stroke-linecap="round" opacity=".55"/>`;};
   const pines=(y,col,n,sc,seed)=>{let s=seed||5,t='';const r=()=>(s=(s*9301+49297)%233280)/233280;for(let i=0;i<n;i++){const x=i*W/(n-1)+r()*20-10,hh=(40+r()*30)*sc;t+=`<path d="M${x} ${y-hh}l${hh*.32} ${hh}h-${hh*.64}z"/>`;}return `<g fill="${col}">${t}</g>`;};
+  /* rendered habitat (tools/art/scenes.py, drawn to the same ground lines); the shapes under it show while it loads */
+  const img=(k,c)=>`<image href="art/rp-${k}.webp" width="${W}" height="${H}" preserveAspectRatio="none"${c?` class="${c}"`:''}/>`;
   let b='';
   if(kind==='pond'){
     b=`<defs>${sky('#6fbfff','#cfeaff','#e8f6ff')}<linearGradient id="${u}w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fb3c9"/><stop offset="1" stop-color="#1d6f8a"/></linearGradient></defs>
 <rect width="${W}" height="${H}" fill="url(#${u}s)"/>${sun(640,50,110)}
 <path d="M0 150q60-34 120-14t130-6 140 8 150-14 220 10V190H0z" fill="#5e9f4a"/><path d="M0 168q90-22 190-6t190 0 200-4 180 6V200H0z" fill="#4c8c3c"/>
-<path d="M0 182q190-14 380 0t380 0V${H}H0z" fill="url(#${u}w)"/>
+<path d="M0 182q190-14 380 0t380 0V${H}H0z" fill="url(#${u}w)"/>${img('pond')}${sun(640,50,90)}
 <g fill="none" stroke="#bff0ff" stroke-width="2" opacity=".35"><ellipse cx="200" cy="260" rx="60" ry="8"/><ellipse cx="520" cy="320" rx="80" ry="10"/><ellipse cx="380" cy="390" rx="70" ry="8"/><ellipse cx="640" cy="230" rx="44" ry="6"/></g>
 <g fill="#4f9a3a" stroke="#2f6a22" stroke-width="2"><path d="M690 380a26 10 0 1 0 1 0l-12 4z"/><path d="M60 230a22 8 0 1 0 1 0l-10 3z"/><path d="M470 400a20 7 0 1 0 1 0l-9 3z"/></g><circle cx="694" cy="376" r="5" fill="#ffd1e6"/>
 <g stroke="#5a7a2a" stroke-width="3" stroke-linecap="round"><path d="M20 ${H}v-120M34 ${H}v-96M748 ${H}v-130M734 ${H}v-100"/></g><g fill="#7a4a24"><rect x="15" y="${H-136}" width="10" height="28" rx="5"/><rect x="743" y="${H-146}" width="10" height="30" rx="5"/></g>${vig}`;
@@ -229,8 +231,8 @@ function rpScene(kind){
 <rect width="${W}" height="${H}" fill="url(#${u}s)"/>${sun(650,60,120)}
 <g fill="#fff" opacity=".85"><ellipse cx="140" cy="60" rx="46" ry="14"/><ellipse cx="170" cy="50" rx="30" ry="14"/><ellipse cx="460" cy="40" rx="38" ry="11"/></g>
 <path d="M0 170q120-50 260-20t250-10 250 0V${H}H0z" fill="#7cbf6a" class="rpgreen"/><path d="M0 170q120-50 260-20t250-10 250 0V${H}H0z" fill="#d8b866" class="rpdry"/>
-${kind==='orchard'?`<g class="rpgreen" opacity=".9">${[60,150,620,700].map((x,i)=>`<path d="M${x} 168v-30" stroke="#6b4a2a" stroke-width="6"/><circle cx="${x}" cy="${130-i%2*6}" r="${22+i%2*4}" fill="#4f9a3a"/><circle cx="${x-8}" cy="${124-i%2*6}" r="4" fill="#e23b3b"/><circle cx="${x+9}" cy="${136-i%2*6}" r="4" fill="#e23b3b"/>`).join('')}</g>`:''}
-<path d="M0 200q200-30 400-6t360-8V${H}H0z" fill="url(#${u}g)" class="rpgreen"/><path d="M0 200q200-30 400-6t360-8V${H}H0z" fill="url(#${u}d)" class="rpdry"/>
+<path d="M0 200q200-30 400-6t360-8V${H}H0z" fill="url(#${u}g)" class="rpgreen"/><path d="M0 200q200-30 400-6t360-8V${H}H0z" fill="url(#${u}d)" class="rpdry"/>${img('meadow','rpgreen')}${img('meadow-dry','rpdry')}${sun(650,60,100)}
+${kind==='orchard'?`<g class="rpgreen">${[60,150,620,700].map((x,i)=>RK.tree(x,170+i%2*4,1.5+i%2*.2,{col:'#4a9440'})+[[-9,-38],[8,-30],[-2,-46],[12,-44]].map(([a,c])=>`<circle cx="${x+a*(1.5+i%2*.2)}" cy="${170+c*(1.5+i%2*.2)}" r="3.2" fill="#d8322f"/><circle cx="${x+a*(1.5+i%2*.2)-1}" cy="${170+c*(1.5+i%2*.2)-1}" r="1.1" fill="#fff" opacity=".6"/>`).join('')).join('')}</g>`:''}
 <g class="rpgreen">${blades(210,'#2f7a2a',140,7)}${kind==='orchard'?[...Array(26)].map((_,i)=>`<circle cx="${(i*97)%W}" cy="${220+(i*53)%190}" r="3.2" fill="${['#ffd1e6','#fff','#ffe066'][i%3]}"/>`).join(''):''}</g>
 <g class="rpdry">${blades(210,'#8a6420',120,7)}<path d="M120 300l20 14 -8 16M520 360l16-10 10 14M600 260l-18 12" stroke="#7a5418" stroke-width="2" fill="none"/></g>${vig}`;
   }else if(kind==='forest'||kind==='autumn'){
@@ -238,13 +240,13 @@ ${kind==='orchard'?`<g class="rpgreen" opacity=".9">${[60,150,620,700].map((x,i)
     b=`<defs>${sky(au?'#ffcf8a':'#8fd0f0',au?'#ffe9c8':'#d8f0f6',au?'#fff4e2':'#eef9fb')}<linearGradient id="${u}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${au?'#b8823a':'#5a8a3a'}"/><stop offset="1" stop-color="${au?'#7a4e22':'#3a5e2a'}"/></linearGradient></defs>
 <rect width="${W}" height="${H}" fill="url(#${u}s)"/>${sun(au?120:640,50,110)}
 <g opacity=".55">${[30,110,200,300,420,520,610,700].map((x,i)=>`<rect x="${x-5}" y="90" width="10" height="120" fill="#5a3e24"/><circle cx="${x}" cy="${86-i%3*8}" r="${34+i%2*8}" fill="${[c1,c2,c3][i%3]}"/>`).join('')}</g>
-<path d="M0 205q190-22 380-4t380-6V${H}H0z" fill="url(#${u}g)"/>
+<path d="M0 205q190-22 380-4t380-6V${H}H0z" fill="url(#${u}g)"/>${img(au?'autumn':'forest')}${sun(au?120:640,50,80)}
 ${[...Array(30)].map((_,i)=>`<path transform="translate(${(i*131)%W} ${220+(i*71)%190}) rotate(${i*47})" d="M-6 0c2-4 10-4 12 0-2 4-10 4-12 0z" fill="${au?['#f0a040','#c8602a','#e8c050'][i%3]:['#7a5a2a','#9a7038','#5a8a3a'][i%3]}" opacity=".7"/>`).join('')}${vig}`;
   }else if(kind==='park'){
     b=`<defs>${sky('#7cc4ff','#d8efff','#eef8ff')}<linearGradient id="${u}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9ccf6a"/><stop offset="1" stop-color="#5f9a40"/></linearGradient><linearGradient id="${u}r" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5fc0f0"/><stop offset="1" stop-color="#2f8ad0"/></linearGradient></defs>
 <rect width="${W}" height="${H}" fill="url(#${u}s)"/>${sun(90,50,100)}
 <path d="M0 150l90-80 60 40 90-90 110 100 70-50 110 80 90-60 140 100V${H}H0z" fill="#8a9ab8"/><path d="M150 110l90-90 46 42-30-6-24 18-30-10z M460 130l90-60 50 34-28-6-20 12z" fill="#fff" opacity=".9"/>
-${pines(170,'#2f5e3a',18,1,3)}<path d="M0 160q190-20 380 0t380-6V${H}H0z" fill="url(#${u}g)"/>
+${pines(170,'#2f5e3a',18,1,3)}<path d="M0 160q190-20 380 0t380-6V${H}H0z" fill="url(#${u}g)"/>${img('park')}${sun(90,50,80)}
 <path d="M0 400q120-40 230-30t200-60 200-30 130-40" stroke="url(#${u}r)" stroke-width="22" fill="none" stroke-linecap="round" opacity=".9"/><path d="M0 400q120-40 230-30t200-60 200-30 130-40" stroke="#dff4ff" stroke-width="3" fill="none" stroke-dasharray="14 22" opacity=".7"/>
 ${blades(190,'#3f7a2a',90,9)}${vig}`;
   }else if(kind==='lake'){
@@ -252,7 +254,7 @@ ${blades(190,'#3f7a2a',90,9)}${vig}`;
 <rect width="${W}" height="${H}" fill="url(#${u}w)"/><g fill="url(#${u}l)"><path d="M120 0h50l-90 ${H}h-40z"/><path d="M330 0h40l-40 ${H}h-50z"/><path d="M560 0h60l40 ${H}h-50z"/></g>
 <path d="M0 14q47 -8 95 0t95 0 95 0 95 0 95 0 95 0 95 0 95 0V0H0z" fill="#dff7ff" opacity=".6"/>
 <g fill="#fff" opacity=".35">${[[80,120,4],[90,90,3],[700,200,5],[690,160,3],[420,60,3]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>
-<path d="M0 380q120-24 260-6t260-10 240 4V${H}H0z" fill="#c9b07a"/><path d="M0 396q190-14 380 0t380-4V${H}H0z" fill="#a88e58"/>
+<path d="M0 380q120-24 260-6t260-10 240 4V${H}H0z" fill="#c9b07a"/><path d="M0 396q190-14 380 0t380-4V${H}H0z" fill="#a88e58"/>${img('lake')}
 <g stroke="#3f8a4a" stroke-width="4" fill="none" stroke-linecap="round"><path d="M40 ${H}c-8-40 10-60 0-100M56 ${H}c6-30-6-50 4-80M720 ${H}c8-40-10-60 0-110M704 ${H}c-6-30 6-50-4-70"/></g>
 <g fill="#7a7a72"><ellipse cx="200" cy="392" rx="26" ry="10"/><ellipse cx="560" cy="390" rx="20" ry="8"/></g>${vig}`;
   }

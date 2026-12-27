@@ -80,12 +80,14 @@ const PG_SHAPE={
   gr:'M30 3C50 0 74 6 86 20C93 36 84 56 70 72C60 84 50 94 42 97C36 84 30 70 22 56C14 40 14 18 30 3Z'};
 const pgInitRot=(G,t,i)=>G.i===0||ngT()?0:[90,0,270,180,0,90,180][(i+G.i)%7];
 function pgDefs(p){return `<defs><radialGradient id="${p}sea" cx=".45" cy=".4" r=".85"><stop offset="0" stop-color="#2f86c6"/><stop offset="1" stop-color="#0d3b6e"/></radialGradient>
-<pattern id="${p}wv" width="44" height="22" patternUnits="userSpaceOnUse"><path d="M0 11q11-7 22 0t22 0" stroke="#bfe3ff" stroke-width="1.2" fill="none" opacity=".35"/></pattern>
+<pattern id="${p}wv" width="44" height="22" patternUnits="userSpaceOnUse"><path d="M0 11q11-7 22 0t22 0" stroke="#bfe3ff" stroke-width="1.1" fill="none" opacity=".16"/></pattern>
+<pattern id="${p}land" width="70" height="70" patternUnits="userSpaceOnUse"><image href="art/map-land.webp" width="70" height="70"/></pattern>
+<pattern id="${p}seaT" width="200" height="200" patternUnits="userSpaceOnUse"><image href="art/map-sea.webp" width="200" height="200"/></pattern>
 <pattern id="${p}tx" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#000" opacity=".12"/><circle cx="6.5" cy="6" r=".8" fill="#fff" opacity=".18"/></pattern>
 <linearGradient id="${p}hl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient></defs>`;}
 /* continent art centred on 0,0, scaled to w x h */
 function pgLand(id,w,hh,p,extra){p=p||'pg';const c=PGC[id][1],sx=w/100,sy=hh/100,tr=`scale(${sx.toFixed(3)} ${sy.toFixed(3)}) translate(-50 -50)`;
-  return `<g transform="${tr}"><path d="${PG_SHAPE[id]}" fill="#05203d" opacity=".35" transform="translate(1.6 2.4)"/><path d="${PG_SHAPE[id]}" fill="${c}"/><path d="${PG_SHAPE[id]}" fill="url(#${p}tx)"/><path d="${PG_SHAPE[id]}" fill="url(#${p}hl)"/><path d="${PG_SHAPE[id]}" fill="none" stroke="${Art.shade(c,-.45)}" stroke-width="${(2.2/Math.min(sx,sy)).toFixed(2)}" stroke-linejoin="round"/>${extra||''}</g>`;}
+  return `<g transform="${tr}">${p==='tg'?'':`<path d="${PG_SHAPE[id]}" fill="none" stroke="#8fd3ef" stroke-width="${(12/Math.min(sx,sy)).toFixed(2)}" stroke-linejoin="round" opacity=".28"/>`}<path d="${PG_SHAPE[id]}" fill="#05203d" opacity=".35" transform="translate(1.6 2.4)"/><path d="${PG_SHAPE[id]}" fill="${c}"/>${p==='tg'?'':`<path d="${PG_SHAPE[id]}" fill="url(#${p}land)" style="mix-blend-mode:multiply" opacity=".75"/>`}<path d="${PG_SHAPE[id]}" fill="url(#${p}tx)" opacity=".5"/><path d="${PG_SHAPE[id]}" fill="url(#${p}hl)"/><path d="${PG_SHAPE[id]}" fill="none" stroke="${Art.shade(c,-.45)}" stroke-width="${(2.2/Math.min(sx,sy)).toFixed(2)}" stroke-linejoin="round"/>${extra||''}</g>`;}
 const pgSlots=L=>{const sl={};L.slots.forEach(([id,x,y,w,hh])=>{sl[id]={id,x,y,w,h:hh,cx:x+w/2,cy:y+hh/2};});return sl;};
 const pgTile=(L,id)=>L.tiles.find(t=>t.id===id);
 /* evidence state of each border mark: 'ok' both sides have it, '' not decided yet */
@@ -94,7 +96,7 @@ function pgMarks(G){const L=G.L,S=G.st,out={};
     out[bi+e]=ta&&tb&&ra&&rb&&pgTile(L,ta).ev.includes(e)&&pgTile(L,tb).ev.includes(e)?'ok':'';}));return out;}
 function pgFitBoard(G){
   const L=G.L,S=G.st,W=460,H=300,sl=pgSlots(L),mk=pgMarks(G),bad=new Set(S.bad||[]),badEv=S.badEv||{};
-  let t=pgDefs('pg')+`<rect width="${W}" height="${H}" fill="url(#pgsea)"/><rect width="${W}" height="${H}" fill="url(#pgwv)" class="pgwaves"/>`;
+  let t=pgDefs('pg')+`<rect width="${W}" height="${H}" fill="url(#pgsea)"/><rect width="${W}" height="${H}" fill="url(#pgseaT)" opacity=".55" style="mix-blend-mode:soft-light"/><rect width="${W}" height="${H}" fill="url(#pgseaT)" opacity=".25"/><rect width="${W}" height="${H}" fill="url(#pgwv)" class="pgwaves"/>`;
   for(let x=46;x<W;x+=46)t+=`<path d="M${x} 0V${H}" stroke="#bfe3ff" stroke-width=".6" opacity=".18"/>`;for(let y=50;y<H;y+=50)t+=`<path d="M0 ${y}H${W}" stroke="#bfe3ff" stroke-width=".6" opacity=".18"/>`;
   t+=`<text x="8" y="${H-8}" font-size="10" font-weight="800" fill="#cfe8ff" opacity=".85">About 250 million years ago</text>`;
   /* empty spots under everything */

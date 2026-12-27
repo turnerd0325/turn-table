@@ -98,16 +98,16 @@ GV_LEVELS.forEach(L=>{if(L.kind==='sling')L.sol=gvSlingSolve(L);if(L.kind==='orb
 /* ---- drawing ---- */
 function gvBody(t,x,y,s){
   const B=GV_B[t]||{},r=(s||B.r);
-  if(t==='jupiter')return `<g transform="translate(${x} ${y})"><circle r="${r}" fill="#d9a066"/><path d="M${-r} -6h${2*r}M${-r*.9} 4h${1.8*r}M${-r*.7} 13h${1.4*r}" stroke="#a8683a" stroke-width="4" opacity=".7"/><ellipse cx="${r*.3}" cy="8" rx="6" ry="3.5" fill="#c0502a"/><circle r="${r}" fill="url(#gvShade)"/></g>`;
-  if(t==='earth')return `<g transform="translate(${x} ${y})"><circle r="${r}" fill="#3f8fe0"/><path d="M-8 -10c5 2 4 7 -1 9s-3 8 2 9M5 -12c3 3 8 2 9 6" fill="none" stroke="#5fbf5a" stroke-width="5" stroke-linecap="round"/><circle r="${r}" fill="url(#gvShade)"/></g>`;
-  return `<g transform="translate(${x} ${y})"><circle r="${r}" fill="#c9c4bc"/><circle cx="-3" cy="-2" r="2.4" fill="#a8a29a"/><circle cx="3" cy="4" r="1.6" fill="#a8a29a"/><circle r="${r}" fill="url(#gvShade)"/></g>`;
+  /* rendered bodies (play/art): Jupiter's belts, Earth from real coastlines, the Moon's seas and craters */
+  const img={jupiter:'jupiter.webp',earth:'earth-am.webp'}[t]||'moon.webp';
+  return `<g transform="translate(${x} ${y})"><circle r="${r}" fill="${B.c||'#999'}"/><image href="art/${img}" x="${-r}" y="${-r}" width="${2*r}" height="${2*r}"/><circle r="${r}" fill="url(#gvShade)"/>${t==='earth'?`<circle r="${r+1.5}" fill="none" stroke="#8fd0ff" stroke-opacity=".45" stroke-width="2"/>`:''}</g>`;
 }
 function gvSpace(){
   let t=`<defs><radialGradient id="gvShade" cx=".35" cy=".35" r=".75"><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient>
     <radialGradient id="gvStar"><stop offset="0" stop-color="#fff8d0"/><stop offset=".4" stop-color="#ffd24a"/><stop offset="1" stop-color="#ff8a1a" stop-opacity="0"/></radialGradient>
     <radialGradient id="gvNeb" cx=".7" cy=".3" r=".8"><stop offset="0" stop-color="#5a3aa8" stop-opacity=".55"/><stop offset="1" stop-color="#0a0f2a" stop-opacity="0"/></radialGradient></defs>
-    <rect width="760" height="420" fill="#0a0f2a"/><rect width="760" height="420" fill="url(#gvNeb)"/>`;
-  for(let i=0;i<70;i++){const x=(i*97)%760,y=(i*53+i*i)%420,r=(i%5?.8:1.6);t+=`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" opacity="${.3+(i%4)*.15}" class="${i%7?'':'gvtw'}"/>`;}
+    <rect width="760" height="420" fill="#0a0f2a"/><image href="art/space.webp" width="760" height="420" preserveAspectRatio="xMidYMid slice"/><rect width="760" height="420" fill="url(#gvNeb)" opacity=".5"/>`;
+  for(let i=0;i<14;i++){const x=(i*97)%760,y=(i*53+i*i)%420;t+=`<circle cx="${x}" cy="${y}" r="1.3" fill="#fff" opacity=".7" class="${i%3?'':'gvtw'}"/>`;}
   return t;
 }
 function gvProbe(x,y,a){return `<g transform="translate(${x} ${y}) rotate(${a||0})" class="gvprobe"><path d="M-9 -5 L9 0 L-9 5 L-6 0Z" fill="#e9edf5" stroke="#8a97b4" stroke-width="1.2"/><rect x="-6" y="-12" width="5" height="7" fill="#4f95ff"/><rect x="-6" y="5" width="5" height="7" fill="#4f95ff"/></g>`;}
@@ -185,7 +185,7 @@ const GV_TABLE=keys=>h('table',{class:'gvtab'},h('tr',null,h('th',null,'Planet')
 
 function gvCalcSvg(S){
   const done=k=>S.r>k||(S.r===k&&S.mark);
-  let t=`<rect width="760" height="300" fill="#0d1838"/>`;for(let i=0;i<40;i++)t+=`<circle cx="${(i*89)%760}" cy="${(i*37)%170}" r="${i%5?.8:1.5}" fill="#fff" opacity=".55"/>`;
+  let t=`<rect width="760" height="300" fill="#0d1838"/><image href="art/space.webp" width="760" height="300" preserveAspectRatio="xMidYMid slice"/>`;
   t+=`<path d="M0 232 C120 222 260 236 400 226 S640 222 760 230 V300 H0Z" fill="#4f7a34"/><rect y="250" width="760" height="50" fill="#5f8a3a"/>`;
   [[190,'#c0703a'],[250,'#8a5a9a'],[560,'#3a7ac0'],[620,'#c0a03a']].forEach(([x,c])=>{t+=`<rect x="${x}" y="212" width="34" height="26" fill="${c}"/><path d="M${x-4} 214 L${x+17} 196 L${x+38} 214Z" fill="#6a3a2a"/><rect x="${x+12}" y="224" width="9" height="14" fill="#3a2a1a"/><rect x="${x+4}" y="218" width="7" height="6" fill="#ffe27a"/>`;});
   [[150],[320],[480],[690]].forEach(([x])=>{t+=`<rect x="${x-2}" y="222" width="4" height="16" fill="#5a3a1a"/><circle cx="${x}" cy="214" r="12" fill="#2f6a2f"/>`;});

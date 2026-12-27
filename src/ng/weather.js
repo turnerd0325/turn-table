@@ -272,6 +272,8 @@ function wdDefs(){return `<defs>
 <linearGradient id="wdBar" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#101b38"/><stop offset="1" stop-color="#1d3264"/></linearGradient>
 <pattern id="wdWv" width="26" height="14" patternUnits="userSpaceOnUse"><path d="M0 9q6.5-5 13 0t13 0" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="1.4"/></pattern>
 <clipPath id="wdClip"><rect width="760" height="440"/></clipPath>
+<pattern id="wdLandT" width="300" height="300" patternUnits="userSpaceOnUse"><image href="art/map-land.webp" width="300" height="300"/></pattern>
+<pattern id="wdSeaT" width="220" height="220" patternUnits="userSpaceOnUse"><image href="art/map-sea.webp" width="220" height="220"/></pattern>
 <marker id="wdAr" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0 0L10 5 0 10z" fill="#fff"/></marker>
 <marker id="wdArW" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3.6" markerHeight="3.6" orient="auto"><path d="M0 0L10 5 0 10z" fill="#fff"/></marker>
 </defs>`;}
@@ -297,14 +299,15 @@ function wdFrame(G,R,right){const [tag,txt]=wdTicker(G,R),air=R.t==='tv',long=tx
 /* ---------------- New York base map (built once) ---------------- */
 let WD_NYB=null;
 function wdNYBase(){if(WD_NYB)return WD_NYB;const P=wxNY,S=(a,c)=>wxSm(a,P,c),g=WD_GEO,xy=(lo,la)=>P(lo,la).map(wxF);
-  let t=`<rect width="760" height="440" fill="url(#wdLand)"/>`;
-  t+=`<path d="${S(g.ocean)}" fill="url(#wdSea)"/><path d="${S(g.ocean)}" fill="url(#wdWv)"/>`;
-  t+=`<path d="${S(g.ny)}" fill="url(#wdNYg)" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/>`;
+  /* land and sea carry rendered aerial tiles (tools/art/maptiles.py); neighbours stay a little greyer than New York */
+  let t=`<rect width="760" height="440" fill="url(#wdLand)"/><rect width="760" height="440" fill="url(#wdLandT)" opacity=".55"/><rect width="760" height="440" fill="#dfe3d6" opacity=".42"/>`;
+  t+=`<path d="${S(g.ocean)}" fill="url(#wdSea)"/><path d="${S(g.ocean)}" fill="url(#wdSeaT)" opacity=".7"/><path d="${S(g.ocean)}" fill="url(#wdWv)"/>`;
+  t+=`<path d="${S(g.ny)}" fill="url(#wdNYg)"/><path d="${S(g.ny)}" fill="url(#wdLandT)" opacity=".62" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/>`;
   [[-74.2,44.05,88,62],[-74.4,42.15,40,20],[-75.65,43.72,24,16],[-77.6,42.2,70,22]].forEach(([lo,la,rx,ry])=>{const [x,y]=xy(lo,la);t+=`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="url(#wdMtn)"/>`;});
   [[-74.6,44.25],[-74.1,44.15],[-73.85,43.95],[-74.4,43.85],[-74.0,44.4],[-74.5,42.2],[-74.2,42.12]].forEach(([lo,la])=>{const [x,y]=xy(lo,la);t+=`<path d="M${x-7} ${+y+3}L${x} ${y-6}L${+x+7} ${+y+3}" fill="none" stroke="#6a8748" stroke-width="1.6" stroke-linejoin="round" opacity=".55"/>`;});
   g.borders.forEach(b=>{t+=`<path d="${S(b,false)}" fill="none" stroke="#6f8160" stroke-width="1.3" stroke-dasharray="5 4" opacity=".6"/>`;});
-  t+=`<path d="${S(g.li)}" fill="url(#wdNYg)" stroke="#fff" stroke-width="2"/>`;
-  g.lakes.forEach(l=>{const d=S(l);t+=`<path d="${d}" fill="url(#wdLake)" stroke="#eaf6ff" stroke-width="1.6" stroke-opacity=".85"/><path d="${d}" fill="url(#wdWv)"/>`;});
+  t+=`<path d="${S(g.li)}" fill="url(#wdNYg)"/><path d="${S(g.li)}" fill="url(#wdLandT)" opacity=".8" stroke="#fff" stroke-width="2"/>`;
+  g.lakes.forEach(l=>{const d=S(l);t+=`<path d="${d}" fill="url(#wdLake)" stroke="#eaf6ff" stroke-width="1.6" stroke-opacity=".85"/><path d="${d}" fill="url(#wdSeaT)" opacity=".45"/><path d="${d}" fill="url(#wdWv)"/>`;});
   g.rivers.forEach(([w,pts])=>{t+=`<path d="${S(pts,false)}" fill="none" stroke="#4f9fe0" stroke-width="${w}" stroke-linecap="round"/>`;});
   [[-79.4,44.4,16,11],[-75.85,43.21,13,4]].forEach(([lo,la,rx,ry])=>{const [x,y]=xy(lo,la);t+=`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="url(#wdLake)" stroke="#eaf6ff" stroke-width="1.2"/>`;});
   const lab=(lo,la,s,txt,o)=>{const [x,y]=xy(lo,la);return `<text x="${x}" y="${y}" text-anchor="middle" font-size="${s}" font-weight="800" ${o}>${txt}</text>`;};
@@ -398,10 +401,10 @@ function wdNYBoard(G,R,mode){
 
 /* ---------------- North America / Atlantic board ---------------- */
 let WD_NAB=null;
-function wdNABase(){if(WD_NAB)return WD_NAB;let t=`<rect width="760" height="440" fill="url(#wdSea)"/><rect width="760" height="440" fill="url(#wdWv)"/>`;
+function wdNABase(){if(WD_NAB)return WD_NAB;let t=`<rect width="760" height="440" fill="url(#wdSea)"/><rect width="760" height="440" fill="url(#wdSeaT)" opacity=".7"/><rect width="760" height="440" fill="url(#wdWv)"/>`;
   for(let lo=-120;lo<=10;lo+=20){const x=wxNA(lo,0)[0];t+=`<path d="M${wxF(x)} 0V440" stroke="#fff" stroke-opacity=".08"/>`;}
   for(let la=20;la<=70;la+=10){const y=wxNA(0,la)[1];t+=`<path d="M0 ${wxF(y)}H760" stroke="#fff" stroke-opacity=".08"/>`;}
-  WD_NA.land.forEach(p=>{t+=`<path d="${wxSm(p,wxNA)}" fill="url(#wdNYg)" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>`;});
+  WD_NA.land.forEach(p=>{const d=wxSm(p,wxNA);t+=`<path d="${d}" fill="url(#wdNYg)"/><path d="${d}" fill="url(#wdLandT)" opacity=".8" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>`;});
   const lab=(lo,la,s,txt,o)=>{const [x,y]=wxNA(lo,la);return `<text x="${wxF(x)}" y="${wxF(y)}" text-anchor="middle" font-size="${s}" font-weight="800" ${o}>${txt}</text>`;};
   t+=lab(-104,47,13,'NORTH AMERICA','fill="#5d6f4c" letter-spacing="3" opacity=".7"')+lab(-48,32,13,'ATLANTIC OCEAN','fill="#e8f5ff" font-style="italic" letter-spacing="2" opacity=".85"')
     +lab(4,46.5,10,'EUROPE','fill="#5d6f4c" letter-spacing="2" opacity=".7"')+lab(1,23,10,'AFRICA','fill="#5d6f4c" letter-spacing="2" opacity=".7"')+lab(-122,22,11,'PACIFIC','fill="#e8f5ff" font-style="italic" letter-spacing="2" opacity=".85"');
@@ -449,10 +452,14 @@ function wdBeachBoard(G,R,ran){const night=!!R.night,S=G.st,T=WD_BT[night?'night
 <linearGradient id="wdBsand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${night?'#8f7f5c':'#f3dca2'}"/><stop offset="1" stop-color="${night?'#6b5d40':'#dcbd78'}"/></linearGradient></defs>`;
   t+=`<rect width="760" height="440" fill="url(#wdBsky)"/>`;
   if(night)t+=[...Array(34)].map((_,i)=>`<circle cx="${(i*137+40)%760}" cy="${(i*71+38)%200+30}" r="${i%5===0?1.8:1.1}" fill="#fff" opacity="${.5+(i%3)*.2}"/>`).join('')+`<circle cx="110" cy="80" r="24" fill="#f4efd2"/><circle cx="121" cy="72" r="22" fill="#0e1c40"/>`;
-  else t+=`<circle cx="110" cy="80" r="70" fill="url(#wdSunG)"/><circle cx="110" cy="80" r="27" fill="#ffd23f" stroke="#ffb000" stroke-width="3"/>`;
-  t+=`<path d="M372 338Q560 328 760 336V440H372Z" fill="url(#wdBsea)"/><path d="M372 338Q560 328 760 336V440H372Z" fill="url(#wdWv)"/>`+[0,1,2].map(i=>`<path d="M${420+i*110} ${358+i*22}q14-6 28 0t28 0" stroke="#fff" stroke-width="2.2" fill="none" opacity=".5" class="wdwave"/>`).join('');
-  t+=`<path d="M0 296H290Q332 296 356 310L452 352L452 440H0Z" fill="url(#wdBsand)"/><path d="M0 286H286Q320 286 336 298L0 302Z" fill="${night?'#3f6b3a':'#6fb35a'}"/>`;
-  [[104,0],[162,1],[226,0]].forEach(([x,k])=>{t+=`<g transform="translate(${x} 286)"><rect x="0" y="-34" width="46" height="34" fill="${k?'#e9e1d2':'#f4f0e8'}" stroke="#7a6a55" stroke-width="1.5"/><path d="M-5 -34L23 -54L51 -34Z" fill="${k?'#b0533a':'#4f6a8a'}"/><rect x="18" y="-16" width="10" height="16" fill="#7a5a3a"/><rect x="5" y="-27" width="9" height="8" fill="${night?'#ffd77a':'#bfe3ff'}"/><rect x="32" y="-27" width="9" height="8" fill="${night?'#ffd77a':'#bfe3ff'}"/></g>`;});
+  else t+=`<image href="art/sky-day.webp" x="0" y="-60" width="760" height="380" preserveAspectRatio="xMidYMid slice" opacity=".9"/><circle cx="110" cy="80" r="74" fill="url(#rk-glowW)" opacity=".6"/><circle cx="110" cy="80" r="22" fill="#fffbe6"/>`;
+  t+=`<image href="art/hills-far.webp" x="-40" y="214" width="840" height="110" preserveAspectRatio="none" opacity="${night?.35:.75}"/>`;
+  t+=`<path d="M372 338Q560 328 760 336V440H372Z" fill="url(#wdBsea)"/><path d="M372 338Q560 328 760 336V440H372Z" fill="url(#wdSeaT)" opacity="${night?.3:.6}"/><path d="M372 338Q560 328 760 336V440H372Z" fill="url(#wdWv)"/><path d="M372 338Q560 328 760 336" stroke="#f4fbff" stroke-width="3" fill="none" opacity=".55"/>`+[0,1,2].map(i=>`<path d="M${420+i*110} ${358+i*22}q14-6 28 0t28 0" stroke="#fff" stroke-width="2.2" fill="none" opacity=".5" class="wdwave"/>`).join('');
+  const sand='M0 296H290Q332 296 356 310L452 352L452 440H0Z',turf='M0 286H286Q320 286 336 298L0 302Z';
+  t+=`<path d="${sand}" fill="url(#wdBsand)"/>${RK.tex(sand,'grain',night?.4:.9)}<path d="M356 310L452 352L452 440L420 440L340 330Z" fill="#000" opacity=".06"/><path d="M356 310L452 352" stroke="#c9a868" stroke-width="5" opacity=".35"/>
+    <path d="${turf}" fill="${night?'#3f6b3a':'#5f9e48'}"/>${RK.tex(turf,'grass',night?.35:.85)}`;
+  [[127,0],[185,1],[249,0]].forEach(([x,k])=>{t+=RK.house(x,288,1.55,{wall:k?'#e9e1d2':'#f4f0e8',roof:k?'#b0533a':'#4f6a8a'});});
+  if(night)t+=`<rect width="760" height="440" fill="#0a1736" opacity=".38" pointer-events="none"/>${[127,185,249].map(x=>`<circle cx="${x}" cy="272" r="16" fill="#ffd77a" opacity=".18"/>`).join('')}`;
   t+=`<text x="150" y="420" text-anchor="middle" font-size="16" font-weight="900" fill="#5a4020" letter-spacing="3" opacity=".75">LAND</text><text x="600" y="420" text-anchor="middle" font-size="16" font-weight="900" fill="#fff" letter-spacing="3" opacity=".8">OCEAN</text>`;
   /* heat shimmer over the warmer side */
   const wx=night?600:170;t+=`<g class="wdshim" opacity="${ran?.8:0}">${[0,1,2].map(i=>`<path d="M${wx-40+i*40} 280q-6-10 0-20t0-20" stroke="${night?'#ffb38a':'#ff8a5c'}" stroke-width="2.5" fill="none" stroke-linecap="round"/>`).join('')}</g>`;
