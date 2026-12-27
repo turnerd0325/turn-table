@@ -723,8 +723,8 @@ body.ingame .ngsvg.kfsvg,.ngsvg.kfsvg{display:block;width:100%;height:auto;max-h
 .kftile.hint{outline:3px dashed #ffd23f;outline-offset:1px}
 .kftile svg{flex:none;width:26px;height:26px}
 .kftn{display:grid;min-width:0;line-height:1.1}
-.kftn b{font-size:12px;letter-spacing:-.1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.kftn small{font-size:10px;color:#6b7a99;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kftn b{font-size:12px;letter-spacing:-.1px;overflow-wrap:break-word}
+.kftn small{font-size:10px;color:#6b7a99;overflow-wrap:break-word}
 .kfin{position:absolute;top:-6px;right:-6px;width:18px;height:18px;border-radius:50%;background:#2f6bff;color:#fff;font-size:11px;font-weight:900;display:grid;place-items:center;box-shadow:0 2px 4px rgba(0,0,0,.2)}
 .kftray.locked .kftile{opacity:.55}
 .kfbudget{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:8px;font-size:13.5px;background:#f2f6fc;border-radius:10px;padding:6px 10px}

@@ -355,7 +355,7 @@ function kfInput(G){
 let KF_DRAG=null;
 function kfDragInit(){
   if(KF_DRAG)KF_DRAG.destroy();
-  KF_DRAG=Art.drag({root:$('ngGrid'),items:'.kftile',targets:'.kfslot',
+  KF_DRAG=Art.drag({root:$('s-ng'),items:'.kftile',targets:'.kfslot',
     accept:(it,t)=>!!(G&&G.key==='frozen'&&G.st&&!G.st.busy&&!G.done&&!(G.L.type==='invest'&&G.st.phase!=='B')&&it.dataset.cat===t.dataset.cat),
     label:it=>it.getAttribute('aria-label')||'material',
     onDrop:(it,t)=>kfPlace(it.dataset.cat,it.dataset.v)});

@@ -84,7 +84,7 @@ const crBg=`<defs><linearGradient id="crbg" x1="0" y1="0" x2="0" y2="1"><stop of
   <filter id="crglow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
   <rect width="${CR_W}" height="${CR_H}" fill="url(#crbg)"/>${[...Array(9)].map((_,i)=>`<rect x="${20+i*84}" y="22" width="56" height="10" rx="5" fill="#fff6d0" opacity=".16"/>`).join('')}`;
 const crVig=`<rect width="${CR_W}" height="${CR_H}" fill="url(#crvig)" pointer-events="none"/>`;
-const crArrow=(x1,y,len,col,lab,up)=>{const x2=x1+len,d=Math.sign(len)||1;return `<g filter="url(#crglow)"><path d="M${x1} ${y}H${x2-d*14}" stroke="${col}" stroke-width="8" stroke-linecap="round"/><path d="M${x2} ${y}l${-d*18} -12v24z" fill="${col}"/></g>${lab?crTxt((x1+x2)/2,y+(up?-14:30),lab,15,col,'middle'):''}`;};
+const crArrow=(x1,y,len,col,lab,up)=>{const x2=x1+len,d=Math.sign(len)||1;const lw=lab?lab.length*9+8:0,lx=Math.min(CR_W-lw/2-10,Math.max(lw/2+10,(x1+x2)/2));return `<g filter="url(#crglow)"><path d="M${x1} ${y}H${x2-d*14}" stroke="${col}" stroke-width="8" stroke-linecap="round"/><path d="M${x2} ${y}l${-d*18} -12v24z" fill="${col}"/></g>${lab?crTxt(lx,y+(up?-14:30),lab,15,col,'middle'):''}`;};
 const crStar=(x,y,r)=>`<path d="${[...Array(16)].map((_,i)=>{const a=i*Math.PI/8,rr=i%2?r*.45:r;return (i?'L':'M')+(x+Math.cos(a)*rr).toFixed(1)+' '+(y+Math.sin(a)*rr).toFixed(1);}).join('')}Z" fill="#ffd23f" stroke="#ff7a1a" stroke-width="3"/>`;
 function crCar(x,y,col,flip,s){s=s||1;return `<g transform="translate(${x} ${y}) scale(${flip?-s:s} ${s})"><path d="M-70 0h140v-22q0-10-10-12l-30-6-22-22h-46l-20 22-12 4q-10 4-10 14z" fill="${col}" stroke="#1a1f2e" stroke-width="3"/><path d="M-36 -56h20v18h-38zM-10 -56h22l18 18h-40z" fill="#bfe3ff" stroke="#1a1f2e" stroke-width="2"/><path d="M-70 -22h140" stroke="#fff" stroke-opacity=".25" stroke-width="3"/><rect x="58" y="-24" width="12" height="8" rx="2" fill="#ffe8a0"/><circle cx="-38" cy="2" r="15" fill="#20242e" stroke="#9aa3b4" stroke-width="3"/><circle cx="40" cy="2" r="15" fill="#20242e" stroke="#9aa3b4" stroke-width="3"/><circle cx="-38" cy="2" r="5" fill="#9aa3b4"/><circle cx="40" cy="2" r="5" fill="#9aa3b4"/></g>`;}
 function crTruck(x,y,col,s){s=s||1;return `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-120" y="-92" width="150" height="80" rx="6" fill="#e8ecf2" stroke="#1a1f2e" stroke-width="3"/><path d="M30 -12v-66h40l26 30v36z" fill="${col}" stroke="#1a1f2e" stroke-width="3"/><path d="M40 -72h26l20 24h-46z" fill="#bfe3ff" stroke="#1a1f2e" stroke-width="2"/><rect x="-122" y="-14" width="222" height="12" fill="#3a3f4a"/><rect x="88" y="-30" width="10" height="10" rx="2" fill="#ffe8a0"/>${[-92,-58,64].map(c=>`<circle cx="${c}" cy="0" r="17" fill="#20242e" stroke="#9aa3b4" stroke-width="3"/><circle cx="${c}" cy="0" r="6" fill="#9aa3b4"/>`).join('')}${crTxt(-45,-46,'2,000 kg',16,'#1a1f2e','middle').replace('stroke="#1a1f2e"','stroke="#e8ecf2"')}</g>`;}
@@ -98,11 +98,11 @@ const crN=n=>Math.round(n).toLocaleString('en-US');
 /* ---------------- board ---------------- */
 function crArt(G){const S=G.st,L=G.L,T=S.t||0,R=!!S.res&&T>=1;let t=crBg;
   if(L.kind==='force'){const tc=.45,pre=Math.min(1,T/tc),post=Math.max(0,(T-tc)/(1-tc)),hit=S.res&&T>=tc;
-    const tx=110+150*pre+(hit?40*post:0),cx=650-150*pre+(hit?80*post:0);
+    const tx=126+150*pre+(hit?40*post:0),cx=590-150*pre+(hit?80*post:0);
     t+=`<rect x="0" y="300" width="${CR_W}" height="12" fill="#5a606e"/>`+crTruck(tx,300,'#2f7ae0',.9)+crCar(cx+70,300,'#e5484d',true,.9);
     if(hit&&T<tc+.25)t+=crStar(cx+5,250,34);
-    const yA=166;t+=crArrow(cx-6,yA,150,'#ffb84a','truck pushes car: 6,000 N',true);
-    if(S.fv)t+=crArrow(cx-14,yA+70,-Math.round(150*S.fv/6000),R?(S.fv===L.push?'#3fc07c':'#e5484d'):'#7ad0ff',`car pushes truck: ${crN(S.fv)} N`);
+    const yA=136;t+=crArrow(cx-6,yA,150,'#ffb84a','truck pushes car: 6,000 N',true);
+    if(S.fv)t+=crArrow(cx-14,yA+70,-Math.round(150*S.fv/6000),R?(S.fv===L.push?'#3fc07c':'#e5484d'):'#7ad0ff',`car pushes truck: ${crN(S.fv)} N`,true);
     else t+=crTxt(cx-20,yA+76,'car pushes truck: ? N',15,'#7ad0ff','end');
     t+=crTxt(30,60,'Truck 2,000 kg',16,'#9fd0ff')+crTxt(730,60,'Car 1,000 kg',16,'#ffb0b0','end');
     if(R){t+=crPill(380,390,`Truck slowed by 3 m/s · car slowed by 6 m/s`,{anchor:'middle',fs:15});}}

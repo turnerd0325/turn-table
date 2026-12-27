@@ -121,7 +121,7 @@ function ppSquare(G,P,kn){
 let PP_DRAG=null,ppLastDrop=0;
 function ppDragInit(){
   if(PP_DRAG)PP_DRAG.destroy();
-  PP_DRAG=Art.drag({root:$('ngGrid'),items:'.pptok:not(.off):not(.unk)',targets:'.ppcell',
+  PP_DRAG=Art.drag({root:$('s-ng'),items:'.pptok:not(.off):not(.unk)',targets:'.ppcell',
     accept:(it,t)=>{if(!G||G.key!=='pup'||G.done)return false;const st=G.L.steps[G.st.step];return !!(st&&st.t==='square')&&G.st.sq[+t.dataset.r][+t.dataset.c].length<2;},
     label:it=>it.getAttribute('aria-label')||'allele',
     onDrop:(it,t)=>ppDrop(+t.dataset.r,+t.dataset.c,it.dataset.a)});

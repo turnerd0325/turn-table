@@ -259,7 +259,7 @@ function lzHintUI(){
   const names=LZ_ORDER.filter(t=>cnt[t]).map(t=>cnt[t]+' '+LZT[t][0].toLowerCase()+(cnt[t]>1&&t!=='B'?'s':cnt[t]>1?'s':''));
   b.hidden=n===0;b.replaceChildren(...[n>=1?h('div',null,I('bulb'),' ',h('b',null,'Clue: '),d.clue):null,
     n>=2?h('div',null,I('lens'),' ',h('b',null,'Pieces: '),'This level can be solved with '+d.par+' piece'+(d.par>1?'s':'')+': '+andList(names)+'.'):null,
-    n>=3?h('div',null,I('eye'),' ',h('b',null,'Answer: '),'The dashed squares on the maze show where the pieces go. Click them to flip.'):null]);
+    n>=3?h('div',null,I('eye'),' ',h('b',null,'Answer: '),'The dashed squares on the maze show where the pieces go. Click them to flip.'):null].filter(Boolean));
 }
 function lzWin(){
   const d=lzCur(),n=lzUsed(),stars=n<=d.par?3:n<=d.par+1?2:1;

@@ -562,7 +562,7 @@ function wdAir(G){const S=G.st,svg=S.el&&S.el.svg;if(!svg)return;const tick=svg.
 /* ---------------- drag and drop ---------------- */
 let WD_DRAG=null;
 function wdDragInit(){if(WD_DRAG)WD_DRAG.destroy();
-  WD_DRAG=Art.drag({root:$('ngGrid'),items:'.wdcard',targets:'.wdtgt',accept:wdAccept,label:it=>it.getAttribute('aria-label')||'card',onDrop:wdDrop});}
+  WD_DRAG=Art.drag({root:$('s-ng'),items:'.wdcard',targets:'.wdtgt',accept:wdAccept,label:it=>it.getAttribute('aria-label')||'card',onDrop:wdDrop});}
 function wdAccept(it,t){if(!G||G.key!=='weather'||!G.st||G.st.busy||G.done)return false;const S=G.st,ik=it.dataset.k,tk=t.dataset.k;
   if(tk==='slot')return ik==='icon'&&it.dataset.f===t.dataset.f&&S.ph==='cast';
   if(tk==='reg')return ik==='fac'&&!S.fac[t.dataset.id];

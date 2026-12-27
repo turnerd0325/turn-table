@@ -152,10 +152,10 @@ function wvGrid(kind,id){
 function wvRulers(kind){
   const X0=WV.X0,X1=WV.X1,RY=WV.RY,AX=WV.AX,dark=kind!=='rope';
   const fg=dark?'#dbe8ff':'#2a3b5c',bg=dark?'rgba(6,14,30,.72)':'rgba(255,255,255,.92)';
-  let t=`<rect x="${X0-8}" y="${RY-12}" width="${X1-X0+16}" height="42" rx="10" fill="${bg}"/>`;
+  let t=`<rect x="${X0-32}" y="${RY-12}" width="${X1-X0+40}" height="42" rx="10" fill="${bg}"/>`;
   for(let x=0;x<=40;x++)t+=`<line x1="${X0+x*WV.CM}" y1="${RY-8}" x2="${X0+x*WV.CM}" y2="${RY-8+(x%5?5:10)}" stroke="${fg}" stroke-width="${x%5?1:1.6}" opacity=".8"/>`;
   for(let x=0;x<=40;x+=5)t+=`<text x="${X0+x*WV.CM}" y="${RY+25}" text-anchor="middle" font-size="12" font-weight="800" fill="${fg}">${x}</text>`;
-  t+=`<text x="${X1+10}" y="${RY+25}" font-size="11" font-weight="800" fill="${fg}">cm</text>`;
+  t+=`<text x="${X0-14}" y="${RY+25}" text-anchor="end" font-size="11" font-weight="800" fill="${fg}">cm</text>`;
   t+=`<rect x="${AX-12}" y="${wvAY(5.5)}" width="24" height="${5.5*WV.AY+12}" rx="10" fill="${bg}"/>`;
   for(let a=0;a<=5;a++)t+=`<line x1="${AX-8}" y1="${wvAY(a)}" x2="${AX-1}" y2="${wvAY(a)}" stroke="${fg}" stroke-width="1.4"/><text x="${AX+8}" y="${wvAY(a)+4}" text-anchor="middle" font-size="10" font-weight="800" fill="${fg}">${a}</text>`;
   return t;

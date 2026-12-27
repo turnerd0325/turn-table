@@ -187,7 +187,7 @@ function pgPic(R){
 let PG_DRAG=null,pgLastDrop=0;
 const pgList=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
 function pgDragInit(){if(PG_DRAG)PG_DRAG.destroy();
-  PG_DRAG=Art.drag({root:$('ngGrid'),items:'.pgtile',targets:'.pgslot',
+  PG_DRAG=Art.drag({root:$('s-ng'),items:'.pgtile',targets:'.pgslot',
     accept:()=>!!(G&&G.key==='pangaea'&&G.L.type==='fit'&&!G.st.ok&&!G.done),label:it=>it.getAttribute('aria-label')||'continent',
     onDrop:(it,t)=>pgPlace(it.dataset.t,t.dataset.s)});}
 function pgPlace(tid,sid){const L=G.L,S=G.st;if(S.ok||G.done)return;pgLastDrop=Date.now();

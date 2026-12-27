@@ -81,7 +81,7 @@ body.ingame .screen .btn:not(:disabled):active{transform:translateY(2px) scale(.
   body.ingame #s-evidence .coach{margin:0 0 8px;padding:9px 14px!important}
 
   /* a game opens with a short fade instead of a jump */
-  body.ingame :is(#s-ng,#s-laser,#s-blackout,#s-coaster,#s-evidence):not([hidden]) :is(.ngmain,.omain,.camain,.evgrid,.ngside,.oside,.caside){animation:ttGameIn .32s ease-out both}
+  body.ingame :is(#s-ng,#s-laser,#s-blackout,#s-coaster,#s-evidence):not([hidden]) :is(.ngmain,.omain,.camain,.evgrid,.ngside,.oside,.caside){animation:ttGameIn .32s ease-out backwards}
   @keyframes ttGameIn{from{opacity:0}to{opacity:1}}
 }
 /* short screens: the directions stay large but take less height */
