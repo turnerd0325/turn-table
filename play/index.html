@@ -3631,6 +3631,7 @@ button.pnwr .pnsw{width:34px;height:14px;border-radius:5px;box-shadow:inset 0 0 
 </style>
 <link rel="stylesheet" href="tt-theme.css?v=6">
 <link rel="stylesheet" href="tt-game-fit.css?v=9">
+<link rel="stylesheet" href="tt-work.css?v=1">
 <link rel="stylesheet" href="tt-game-look.css?v=2">
 </head>
 <body>
@@ -4612,7 +4613,8 @@ button.pnwr .pnsw{width:34px;height:14px;border-radius:5px;box-shadow:inset 0 0 
 <script src="tt-qpick.js?v=1"></script>
 <script src="tt-why.js?v=2"></script>
 <script src="tt-assign.js?v=2"></script>
-<script src="tt-twist.js?v=6"></script>
+<script src="tt-twist.js?v=7"></script>
+<script src="tt-work.js?v=1"></script>
 <script src="tt-share-link.js?v=1"></script>
 <script>
 (function(){
@@ -28083,6 +28085,14 @@ try{if(window.TTTopics)genLiveQs=TTTopics.wrap(genLiveQs);}catch(e){console.erro
 try{if(window.TTQPick&&window.TTTopics)TTQPick.init({gen:()=>genLiveQs(+$('tlN').value,$('tlMix').value),launch:qs=>tlLaunch($('tlTitle').value.trim()||'Class game',qs,+$('tlLim').value)});}catch(e){console.error(e);}
 try{if(window.TTAssign)TTAssign.init({rpc:(f,a,t)=>rpc(f,a,t),prof:()=>(me?prof():null),TA,curClass:()=>curClass(),needWrite:()=>needWrite(),games:()=>SW_GAMES.filter(g=>g[0]!=='explore'),jpClean:o=>jpClean(o),saveAll:()=>saveAll(),renderMenu:()=>renderMenu(),onMenu:()=>!$('s-menu').hidden,subjHome:()=>!menuSubj,openGame:k=>{if(ttOpenGame)ttOpenGame(k);}});}catch(e){console.error(e);}
 try{if(window.TTTwist)TTTwist.init({prof:()=>prof(),games:()=>SW_GAMES,game:()=>scGame,teacherId:()=>(TA.me&&TA.me.teacher&&TA.me.teacher.id)||'',rpc:(f,a,t)=>rpc(f,a,t),wrapLive:f=>{const g0=genLiveQs;genLiveQs=f(g0);}});}catch(e){console.error(e);}
+/* Show work pad and formula card (tt-work.js): which math game, level and question is on screen. Drawings never leave the page. */
+try{if(window.TTWork)TTWork.init({prof:()=>(me?prof():null),unit:()=>{
+  const test=!!(typeof TST!=='undefined'&&TST);
+  if(!$('s-ng').hidden&&G)return {g:G.key,lv:G.i,u:G.key+':'+G.i+(ngT()?':t':''),test:test||ngT()};
+  if(!$('s-coaster').hidden&&typeof CAS!=='undefined'&&CAS)return {g:'coaster',lv:CAS.i,u:'coaster:'+CAS.i+(test?':t':''),test};
+  if(!$('s-atom').hidden&&AT&&!AT.rush)return {g:'atom',lv:0,u:'atom:'+(AT.test?'t':AT.level)+':'+AT.i,test:test||!!AT.test};
+  if(!$('s-balance').hidden&&typeof BL!=='undefined'&&BL)return {g:'balance',lv:0,u:'balance:'+(BL.test?'t':'')+':'+BL.i,test:test||!!BL.test};
+  return null;}});}catch(e){console.error(e);}
 /* links from the landing page: ?teacher (sign in) and ?teacher=new (create account) */
 ttSrcCapture(); /* save the visitor's source (utm/fbclid) whatever screen they land on */
 (()=>{const sp=new URLSearchParams(location.search),tq=sp.get('teacher');if(tq===null)return;

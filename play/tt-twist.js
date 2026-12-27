@@ -7,7 +7,7 @@
    Students' answers to warm-up questions are never sent anywhere or saved. */
 (function(){
   'use strict';
-  var BR=null, LIVE_MAX=30, CLASS_MAX=12, GN_MAX=29, NO_CARD={'s-speed':1,'s-diner':1,'s-live':1,'s-join':1};
+  var BR=null, LIVE_MAX=30, CLASS_MAX=12, GN_MAX=27, NO_CARD={'s-speed':1,'s-diner':1,'s-live':1,'s-join':1};
   /* timed games: the card shows on the screen before the clock starts */
   var SETUP_CARD={'s-speed-setup':'speed','s-diner-setup':'diner'};
   function gameList(){try{var g=BR&&BR.games&&BR.games();if(Array.isArray(g))return g;}catch(e){}return [];}
@@ -21,7 +21,12 @@
   /* "Easier questions" is saved as a reserved entry beside the game challenges (the server keeps those) */
   var EASY='_easy';
   function isEasy(t){return !!(t&&t.gn&&t.gn[EASY]);}
-  function gnRows(gn){return Object.keys(gn||{}).filter(function(k){return k!==EASY;}).map(function(k){return {g:k,t:gn[k]};});}
+  /* math games (tt-work.js): _work = the show work pad is required, _nof = the formula card is hidden.
+     Reserved entries start with _, so they are never a game challenge. The server keeps 30 entries, so GN_MAX + 3 = 30. */
+  var WORK='_work',NOF='_nof';
+  function isSet(t,k){return !!(t&&t.gn&&t.gn[k]);}
+  function gnRows(gn){return Object.keys(gn||{}).filter(function(k){return k.charAt(0)!=='_';}).map(function(k){return {g:k,t:gn[k]};});}
+  function mathNames(){try{return (window.TTWork&&TTWork.games())||[];}catch(e){return [];}}
   /* ready-made twists a teacher can tap, then edit */
   var IDEAS={
     speed:['Get your average under 4 seconds per element.','Play 3 rounds and write down your best average.','Beat your own best average time.'],
@@ -160,6 +165,10 @@
 .tw-diff>div:first-child{flex:1 1 320px}
 .tw-diff b{font:650 17px Fraunces,Georgia,serif}
 .tw-diff p{margin:2px 0 0;font-size:13px;line-height:1.4;color:#42566a}
+.tw-math{margin-top:8px}
+.tw-mrow{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding-top:8px;border-top:1px solid #e6ecf2}
+.tw-mrow>div:first-child{flex:1 1 320px}
+.tw-mlist{flex:1 1 100%;font-size:12.5px!important;color:#5b6d80!important}
 .tw-lvl{display:flex;gap:4px;background:#e9eff5;border-radius:12px;padding:4px}
 .tw-lvl button{font:inherit;font-weight:750;font-size:14.5px;border:0;background:transparent;color:#42566a;border-radius:9px;padding:8px 16px;cursor:pointer}
 .tw-lvl button[aria-checked=true]{background:#1e8c74;color:#fff;box-shadow:0 4px 10px -6px rgba(8,60,48,.8)}
@@ -412,14 +421,16 @@ body .card.tw-home{border:3px solid #e8833a;margin-top:10px;background:linear-gr
   function mountDash(node,o){
     if(!node||!o||!o.cls)return;var C=o.cls;
     var D=DRAFT[C.id];
-    if(!D){var t=C.twist||{};D=DRAFT[C.id]={on:!!t.on,easy:isEasy(t),note:t.note||'',qs:fromClean(t.qs),gn:gnRows(t.gn),dirty:false};}
+    if(!D){var t=C.twist||{};D=DRAFT[C.id]={on:!!t.on,easy:isEasy(t),work:isSet(t,WORK),nof:isSet(t,NOF),note:t.note||'',qs:fromClean(t.qs),gn:gnRows(t.gn),dirty:false};}
     var live=h('span',{class:'tw-live'}),panel=h('div',{class:'tw-panel'}),msg=h('p',{class:'tw-msg',role:'status'});
     function liveTxt(){var on=!!(C.twist&&C.twist.on);live.className='tw-live'+(on?' on':'');live.textContent=on?'On for this class':'Standard';}
     function say(t,bad){msg.className='tw-msg'+(bad?' bad':'');msg.textContent=t;}
     async function save(on){
       var body={on:on,note:D.note,qs:cleanQs(D.qs),gn:gnClean()},goals=Object.keys(body.gn).length;
       if(D.easy)body.gn[EASY]='on';
-      if(on&&!D.easy&&!body.note.trim()&&!body.qs.length&&!goals){say('Pick Easier, or add a note, a game challenge or a finished question first.',true);return false;}
+      if(D.work)body.gn[WORK]='on';
+      if(D.nof)body.gn[NOF]='on';
+      if(on&&!D.easy&&!D.work&&!D.nof&&!body.note.trim()&&!body.qs.length&&!goals){say('Pick Easier or a math game setting, or add a note, a game challenge or a finished question first.',true);return false;}
       say('Saving\u2026');
       try{
         var r=await o.rpc('tt_a_set_twist',{p_class:C.id,p_twist:body},10000);
@@ -427,7 +438,7 @@ body .card.tw-home{border:3px solid #e8833a;margin-top:10px;background:linear-gr
         if(!r||!r.ok)throw 0;
         C.twist=r.twist;D.dirty=false;liveTxt();
         D.gn=gnRows(r.twist&&r.twist.gn);gnBlank();gnDraw();
-        D.easy=isEasy(r.twist);lvlDraw();
+        D.easy=isEasy(r.twist);lvlDraw();D.work=isSet(r.twist,WORK);D.nof=isSet(r.twist,NOF);mathDraw();
         say(on?'Saved. Students see it the next time they open their menu.':'Back to the standard games. Your twist is kept for later.');
         return true;
       }catch(e){say('That did not save. Check the Wi-Fi and try again.',true);return false;}
@@ -443,6 +454,23 @@ body .card.tw-home{border:3px solid #e8833a;margin-top:10px;background:linear-gr
     var diff=h('div',{class:'tw-diff'},h('div',null,h('b',{text:'Science question difficulty'}),
       h('p',{text:'For the typed Science Check questions in the games. Easier gives words to use and a sentence starter from the first try, and shows a model answer after 3 tries instead of 5.'})),
       h('div',{class:'tw-lvl',role:'radiogroup','aria-label':'Science question difficulty'},std,eas));
+    /* math games: the show work pad and the formula card (tt-work.js) */
+    var wOpt=h('button',{type:'button',role:'radio',text:'Optional'}),wReq=h('button',{type:'button',role:'radio',text:'Required'});
+    var fShow=h('button',{type:'button',role:'radio',text:'Show'}),fHide=h('button',{type:'button',role:'radio',text:'Hide'});
+    function mathDraw(){wOpt.setAttribute('aria-checked',String(!D.work));wReq.setAttribute('aria-checked',String(!!D.work));
+      fShow.setAttribute('aria-checked',String(!D.nof));fHide.setAttribute('aria-checked',String(!!D.nof));}
+    wOpt.onclick=function(){D.work=false;D.dirty=true;mathDraw();say('');};wReq.onclick=function(){D.work=true;D.dirty=true;mathDraw();say('');};
+    fShow.onclick=function(){D.nof=false;D.dirty=true;mathDraw();say('');};fHide.onclick=function(){D.nof=true;D.dirty=true;mathDraw();say('');};
+    mathDraw();
+    var mg=mathNames();
+    var math=h('div',{class:'tw-diff tw-math'},
+      h('div',null,h('b',{text:'Math games: show work'}),
+        h('p',{text:'Students can always open a pad and write out their math with a finger, a stylus or the mouse. Required means a student has to write some work on the pad before they can check an answer on a level that uses math. The drawings stay on the student\u2019s device. They are not saved or sent anywhere.'})),
+      h('div',{class:'tw-lvl',role:'radiogroup','aria-label':'Show work pad'},wOpt,wReq),
+      h('div',{class:'tw-mrow'},h('div',null,h('b',{text:'Formula card'}),
+        h('p',{text:'A small Formula tab shows the formula for the level. Hide it when you want students to work out the math on their own.'})),
+        h('div',{class:'tw-lvl',role:'radiogroup','aria-label':'Formula card'},fShow,fHide)),
+      mg.length?h('p',{class:'tw-mlist',text:'Works in '+mg.length+' games: '+mg.join(', ')+'.'}):null);
     var ed=editor(D,CLASS_MAX,function(){D.dirty=true;ed.tick();},true);
     /* a challenge for single games */
     function gnClean(){var o={};D.gn.forEach(function(r){var t=String(r.t||'').replace(/\s+/g,' ').trim();if(r.g&&t)o[r.g]=t;});return o;}
@@ -476,10 +504,10 @@ body .card.tw-home{border:3px solid #e8833a;margin-top:10px;background:linear-gr
     saveB.onclick=async function(){saveB.disabled=true;await save(true);saveB.disabled=false;};
     prevB.onclick=function(){var qs=cleanQs(D.qs);
       var gn=gnClean(),gk=qs.length?(qs[0].g||''):(Object.keys(gn)[0]||'');
-      if(!D.easy&&!D.note.trim()&&!qs.length&&!gk){say('Add a note, a game challenge or a question to preview.',true);return;}
+      if(!D.easy&&!D.work&&!D.nof&&!D.note.trim()&&!qs.length&&!gk){say('Add a note, a game challenge or a question to preview.',true);return;}
       var pq=null;qs.forEach(function(q){if(!pq&&(!q.g||q.g===gk))pq=q;});
-      card({easy:D.easy,note:D.note.trim(),chal:gk?gn[gk]:'',game:gameName(gk),q:pq,teacher:(o.teacher&&o.teacher.name)||'Your teacher',preview:true});};
-    panel.append(diff,
+      card({easy:D.easy,work:D.work,nof:D.nof,note:D.note.trim(),chal:gk?gn[gk]:'',game:gameName(gk),q:pq,teacher:(o.teacher&&o.teacher.name)||'Your teacher',preview:true});};
+    panel.append(diff,math,
       h('label',{class:'tw-lab',for:note.id,text:'A note for every game (optional)'}),note,noteIdeas,
       h('div',{class:'tw-sep'}),
       h('div',{class:'tw-h'},'A challenge for one game',h('small',{text:'optional'})),
@@ -488,7 +516,7 @@ body .card.tw-home{border:3px solid #e8833a;margin-top:10px;background:linear-gr
       h('div',{class:'tw-sep'}),ed,
       h('p',{class:'tw-hint',text:'Each student gets one of your questions as a warm-up when they open a game, until they have seen them all. A question set to one game is asked in that game only. In timed games it comes before the clock starts. Answers are not graded, saved or shared.'}),
       h('div',{class:'tw-row'},saveB,prevB));
-    var sw=modeSwitch(D.on,['Standard games','Every game exactly as built.','Set question difficulty and add your own notes, goals and questions.'],async function(v){
+    var sw=modeSwitch(D.on,['Standard games','Every game exactly as built.','Set question difficulty and show-work rules, and add your own notes, goals and questions.'],async function(v){
       D.on=v;panel.hidden=!v;
       if(!v){if(C.twist&&C.twist.on){var ok=await save(false);if(!ok){D.on=true;sw.set(true);panel.hidden=false;}}else say('');}
       else say(C.twist&&C.twist.on?'':'Fill it in, then tap Save twist to switch it on for this class.');
@@ -498,7 +526,7 @@ body .card.tw-home{border:3px solid #e8833a;margin-top:10px;background:linear-gr
     node.replaceChildren(h('div',{class:'tw-top'},
       h('div',{class:'tw-intro'},
         h('div',{class:'tw-h'},h('span',{class:'tw-new',text:'NEW'}),h('span',{text:'Teacher Twist for '+C.name}),live),
-        h('p',{class:'tw-p',text:'Make the games yours: choose question difficulty, then add your own notes, goals and questions.'}),
+        h('p',{class:'tw-p',text:'Make the games yours: choose question difficulty, require shown work in the math games, then add your own notes, goals and questions.'}),
         h('p',{class:'tw-wip'},h('b',{text:'Work in progress. More to come.'}),' I want as much teacher input as possible. ',
           h('a',{href:'mailto:dennisturner@thesciencehooklab.com?subject=Teacher%20Twist%20idea',text:'Email me your idea'}),' or text me at (518) 245-6916.')),
       sw),panel,msg);
@@ -519,6 +547,8 @@ body .card.tw-home{border:3px solid #e8833a;margin-top:10px;background:linear-gr
     var res=h('p',{class:'tw-res',role:'status'}),go=h('button',{type:'button',class:'tw-btn',text:o.q?'Start playing':'Got it'});
     var body=h('div',{class:'tw-popbody'});
     if(o.easy&&o.preview)body.append(h('p',{class:'tw-quote tw-chal'},h('small',{text:'Easier science questions are on'}),'Students get words to use and a sentence starter on every Science Check.'));
+    if(o.work&&o.preview)body.append(h('p',{class:'tw-quote tw-chal'},h('small',{text:'Show work is required'}),'In the math games, students write their work on the Show work pad before they can check an answer.'));
+    if(o.nof&&o.preview)body.append(h('p',{class:'tw-quote tw-chal'},h('small',{text:'The formula card is hidden'}),'Students work out the math without the Formula tab.'));
     if(o.note)body.append(h('p',{class:'tw-quote',text:o.note}));
     if(o.chal)body.append(h('p',{class:'tw-quote tw-chal'},h('small',{text:o.game?'Your challenge in '+o.game:'Your challenge in this game'}),o.chal));
     var done=!o.q;
@@ -579,7 +609,7 @@ body .card.tw-home{border:3px solid #e8833a;margin-top:10px;background:linear-gr
     b.onclick=function(){card({note:F.note,chal:F.chal,game:gameName(g),q:null,teacher:X.teacher,again:true});};
   }
   /* menu: mark the games the teacher aimed something at */
-  function picks(X){var o={};if(!X)return o;Object.keys(X.t.gn||{}).forEach(function(k){if(k!==EASY)o[k]=1;});(X.t.qs||[]).forEach(function(q){if(q&&q.g)o[q.g]=1;});return o;}
+  function picks(X){var o={};if(!X)return o;Object.keys(X.t.gn||{}).forEach(function(k){if(k.charAt(0)!=='_')o[k]=1;});(X.t.qs||[]).forEach(function(q){if(q&&q.g)o[q.g]=1;});return o;}
   function menuPicks(m,X){
     var P=picks(X),names={};Object.keys(P).forEach(function(k){var n=gameName(k);if(n)names[n]=1;});
     Array.prototype.forEach.call(m.querySelectorAll('.mcard,.ptile[data-k]'),function(c){

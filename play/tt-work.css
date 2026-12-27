@@ -1,0 +1,81 @@
+/* Turn-Table: Show work pad and formula card (tt-work.js) */
+.tw2-ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+/* the two tabs: bottom-left corner, small, always there in a math game */
+.tw2-tabs{display:inline-flex;gap:6px;align-items:center;flex:none}
+.tw2-tabs.float{position:fixed;left:10px;bottom:10px;z-index:8500}
+.tw2-tabs.hdr{margin-right:8px}
+.tw2-tabs.hdr .tw2-tab{min-height:32px;padding:6px 12px;border-radius:999px;background:#f0b429;border-color:#f0b429;color:#12283b;font-size:13.5px}
+.tw2-tabs.hdr .tw2-tab:hover{background:#ffc94d;border-color:#ffc94d}
+.tw2-tabs.hdr .tw2-tab.on{background:#fff;border-color:#fff;color:#12283b}
+.tw2-tabs.hdr .tw2-req{background:#12283b;color:#fff}
+.tw2-tabs.hdr .tw2-worktab.need.done .tw2-req{background:#12634f;color:#fff}
+.tw2-tabs[hidden]{display:none}
+.tw2-tab{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;min-height:36px;border-radius:10px;border:1.5px solid #c9d3e0;background:#fff;color:#12283b;font:700 14px/1 Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.tw2-tabs.float .tw2-tab{border-radius:999px;box-shadow:0 6px 18px -8px rgba(18,40,59,.45)}
+.tw2-tab:hover{border-color:#8fa3bd}
+.tw2-tab:focus-visible{outline:3px solid #f0b429;outline-offset:2px}
+.tw2-tab.on{background:#12283b;color:#fff;border-color:#12283b}
+.tw2-tab[hidden]{display:none}
+.tw2-req{display:none;margin-left:2px;padding:3px 7px;border-radius:999px;background:#fff1e6;color:#a84e12;font-size:11px;font-weight:800;letter-spacing:.02em}
+.tw2-worktab.need .tw2-req{display:inline-block}
+.tw2-worktab.need.done .tw2-req{background:#e3f4ee;color:#12634f}
+.tw2-worktab.need.done .tw2-req::before{content:"\2713  "}
+.tw2-tab.on .tw2-req{background:rgba(255,255,255,.18);color:#fff}
+.tw2-tabs.hdr .tw2-tab.on .tw2-req{background:#12283b;color:#fff}
+/* formula card: opens above the tabs */
+.tw2-fcard{position:fixed;left:10px;bottom:10px;z-index:8501;width:min(380px,calc(100vw - 20px));max-height:calc(100vh - 140px);overflow:auto;background:#fffdf6;border:1.5px solid #e9d9a8;border-radius:14px;box-shadow:0 18px 40px -16px rgba(18,40,59,.45);padding:10px 14px 12px;color:#12283b;font:500 14.5px/1.42 Inter,system-ui,sans-serif}
+.tw2-fcard[hidden]{display:none}
+.tw2-fhead{display:flex;align-items:center;gap:8px;margin-bottom:4px;color:#8a5a0a}
+.tw2-fhead b{font-size:15px;flex:1}
+.tw2-fcard ul{margin:0;padding:0 0 0 18px}
+.tw2-fcard li{margin:5px 0}
+.tw2-fcard li b{color:#12283b}
+.tw2-x{border:0;background:transparent;color:#4d6073;padding:4px;border-radius:8px;cursor:pointer;display:inline-flex}
+.tw2-x:hover{background:#f1ead2}
+/* the pad */
+.tw2-pad{position:fixed;z-index:8502;left:10px;bottom:10px;width:min(42vw,580px);height:min(52vh,480px);min-width:320px;min-height:250px;display:flex;flex-direction:column;background:#fff;border:1.5px solid #c9d3e0;border-radius:16px;box-shadow:0 24px 50px -18px rgba(18,40,59,.55);overflow:hidden;font-family:Inter,system-ui,sans-serif;color:#12283b}
+.tw2-pad[hidden]{display:none}
+.tw2-pad:not(.docked){bottom:auto}
+.tw2-pad.big{width:min(72vw,1000px);height:min(78vh,760px)}
+.tw2-head{display:flex;align-items:baseline;gap:10px;padding:8px 12px 4px;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none}
+.tw2-head:active{cursor:grabbing}
+.tw2-title{font-size:15px}
+.tw2-sub{font-size:12px;color:#6b7a99;font-weight:600}
+.tw2-tools{display:flex;align-items:center;gap:6px;padding:4px 10px 8px;flex-wrap:wrap}
+.tw2-gap{flex:1}
+.tw2-tool{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:38px;height:38px;padding:0 9px;border-radius:10px;border:1.5px solid #d5deea;background:#fff;color:#12283b;font:700 13px/1 Inter,system-ui,sans-serif;cursor:pointer}
+.tw2-tool:hover{border-color:#8fa3bd}
+.tw2-tool:focus-visible{outline:3px solid #f0b429;outline-offset:1px}
+.tw2-tool.on{background:#12283b;border-color:#12283b;color:#fff}
+.tw2-tool.sure{background:#c0392b;border-color:#c0392b;color:#fff}
+.tw2-color::after{content:"";width:18px;height:18px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 2px rgba(255,255,255,.7)}
+.tw2-color.on{background:#fff;border-color:var(--c);box-shadow:0 0 0 2px var(--c)}
+.tw2-paper{position:relative;flex:1;margin:0 10px;border-radius:10px;border:1px solid #e3e9f2;overflow:hidden;
+  background-color:#fff;background-image:linear-gradient(#e7eefb 1px,transparent 1px),linear-gradient(90deg,#e7eefb 1px,transparent 1px);background-size:24px 24px}
+.tw2-cv{position:absolute;inset:0;display:block;touch-action:none;cursor:crosshair}
+.tw2-cv.erasing{cursor:cell}
+.tw2-note{margin:6px 12px 9px;min-height:18px;font-size:13px;font-weight:600;color:#4d6073}
+.tw2-note.bad{color:#a8320f}
+/* see-through: the game shows through the paper, so students can write next to the numbers */
+.tw2-pad.see{background:rgba(255,255,255,.55);backdrop-filter:none}
+.tw2-pad.see .tw2-paper{background-color:rgba(255,255,255,.08);background-image:none;border-style:dashed;border-color:#9fb0c8}
+.tw2-pad.shake{animation:tw2Shake .42s ease}
+@keyframes tw2Shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+@media (prefers-reduced-motion:reduce){.tw2-pad.shake{animation:none}}
+/* phones: the pad is a sheet across the bottom */
+@media (max-width:699px){
+  .tw2-tab{padding:6px 10px;font-size:13px;min-height:34px}
+  .tw2-pad,.tw2-pad.big{left:6px!important;right:6px;top:auto!important;bottom:6px;width:auto;min-width:0;height:min(62vh,520px)}
+  .tw2-pad.big{height:calc(100vh - 70px)}
+  .tw2-sub{display:none}
+  .tw2-tools{gap:4px;padding:2px 8px 6px;flex-wrap:nowrap}
+  .tw2-tool{min-width:33px;height:36px;padding:0 5px}
+  .tw2-gap{min-width:2px}
+  .tw2-hide span{display:none}
+  .tw2-fcard{bottom:6px;left:6px;width:calc(100vw - 12px)}
+}
+.tw2-fcard li.tw2-tli{list-style:none;margin-left:-18px}
+.tw2-tab2{border-collapse:collapse;font-size:12.5px;width:100%}
+.tw2-tab2 th,.tw2-tab2 td{border:1px solid #eadfba;padding:3px 4px;text-align:center;white-space:nowrap}
+.tw2-tab2 th{background:#fbf3d9;font-weight:700}
+.tw2-tab2 tr th:first-child{text-align:left;white-space:normal}
