@@ -8,7 +8,7 @@
    Ad and social tags (utm_*, fbclid, ttclid, gclid...) are saved as the visitor's source and do NOT count as a reason to leave this page. */
 (function(){try{var l=location,s=l.search,h=l.hash,ls=window.localStorage,p=ls.getItem('pte_profiles_v1'),t=ls.getItem('tt_ta');
 var q=new URLSearchParams(s),m={},any=0,rest=0;
-q.forEach(function(v,k){if(/^utm_/.test(k)||/^(fbclid|ttclid|gclid|igshid|msclkid|mc_eid|mc_cid)$/.test(k)){m[k]=v.slice(0,120);any=1;}else rest=1;});
+q.forEach(function(v,k){if(/^utm_/.test(k)||/^(fbclid|ttclid|gclid|igshid|msclkid|mc_eid|mc_cid)$/.test(k)){m[k]=v.slice(0,120);any=1;}else if(k==='pricepreview'){}else rest=1;});
 if(any){m.at=new Date().toISOString().slice(0,10);var j=JSON.stringify(m);if(!ls.getItem('tt_src_first'))ls.setItem('tt_src_first',j);ls.setItem('tt_src_last',j);}
 if(rest||h||(p&&p!=='{}')||t){l.replace('/play/'+s+h);}}catch(e){}})();
 </script>
