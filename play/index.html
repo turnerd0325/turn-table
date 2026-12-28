@@ -6204,7 +6204,9 @@ function ttSrcCapture(){
     localStorage.setItem('tt_src_last',JSON.stringify(s));}catch(e){}
 }
 function ttSrc(){try{return {first:JSON.parse(localStorage.getItem('tt_src_first')||'null'),last:JSON.parse(localStorage.getItem('tt_src_last')||'null')};}catch(e){return {};}}
-const TT_PRICE={turntable:{annual:36,monthly:7},bundle:{annual:79,monthly:16}};
+/* Founding prices ($36 / $79 a year) close for new teachers at 12:00 AM ET on Jan 1, 2027; then $55 / $99. Founding teachers keep theirs. */
+const TT_FOUNDING_END=Date.parse('2027-01-01T05:00:00Z'),ttFnd=()=>Date.now()<TT_FOUNDING_END;
+const TT_PRICE={turntable:{get annual(){return ttFnd()?36:55;},monthly:7,regular:55},bundle:{get annual(){return ttFnd()?79:99;},monthly:16,regular:99}};
 function tpxPlan(o){o=o||{};let pref={};try{pref=JSON.parse(sessionStorage.getItem('tt_copref')||'{}')||{};}catch(e){}
   const plan=(o.plan||pref.plan)==='bundle'?'bundle':'turntable',billing=(o.billing||pref.billing)==='monthly'?'monthly':'annual',v=TT_PRICE[plan][billing];
   return {content_name:plan==='bundle'?'Hook + Check Bundle':'Turn-Table',content_category:billing,currency:'USD',value:v,predicted_ltv:billing==='monthly'?v*12:v};}
@@ -6417,7 +6419,10 @@ function renderCardGate(T){
   const end=new Date(Date.now()+7*864e5);
   const product=bundle?'Turn-Table™ + The Science Hook Lab':'Turn-Table™';
   const price=monthly?`$${pp.value} a month`:`$${pp.value} a year`;
-  const priceNote=!bundle&&!monthly?' (founding price, regular $49)':'';
+  const priceNote=!monthly&&ttFnd()?` (founding price, regular $${TT_PRICE[bundle?'bundle':'turntable'].regular})`:'';
+  /* Bundle-first: offer the other plan on the card page, so nobody is stuck on the one the link picked. */
+  const per=monthly?'monthly':'annual',swapTo=bundle?'turntable':'bundle',swapDiff=TT_PRICE.bundle[per]-TT_PRICE.turntable[per];
+  const swap=()=>{try{sessionStorage.setItem('tt_copref',JSON.stringify({plan:swapTo,billing:per}));}catch(e){}ttTeacherPx('CardPagePlanSwap',{to:swapTo},true);renderCardGate(T);};
   const promo=monthly?null:ttPromoNow();
   const step=(when,what,cls)=>h('li',{class:cls||''},h('b',null,when),h('span',null,what));
   body.replaceChildren(h('div',{class:'card td-gate'},
@@ -6428,6 +6433,7 @@ function renderCardGate(T){
     h('ol',{class:'td-steps'},
       step('Today','Full access to every game, Class Games and Pre/Post-Tests. $0.','now'),
       step(fmt(end),`Trial ends. ${price}${priceNote} starts, unless you cancel.`)),
+    h('p',{class:'td-email'},h('a',{href:'#',onclick:e=>{e.preventDefault();swap();}},bundle?`Just want Turn-Table? Switch to Turn-Table alone, $${TT_PRICE.turntable[per]} a ${monthly?'month':'year'}`:`Add The Science Hook Lab lesson openers for just $${swapDiff} more a ${monthly?'month':'year'}`)),
     h('p',{class:'td-cancel'},h('b',null,'Cancel in seconds, online. '),`Tap Manage billing on your dashboard any time before ${fmt(end)} and you pay nothing. No phone call, no email needed.`),
     promo?h('p',{class:'td-promo'},h('b',null,promo.label+': '),'use code ',h('b',{class:'td-pcode'},promo.code),` for ${promo.pct}% off your first year (${promo.ends}). Tap "Add code" under the price on the next page.`):null,
     h('div',{class:'td-gatebtns'},h('button',{class:'btn good big',type:'button',onclick:()=>goCheckout()},'Start my free trial: $0 today'),
@@ -6495,7 +6501,7 @@ function renderDash(){
     T.expired&&T.free_lock?h('div',{class:'td-banner'},h('b',null,'Your free trial has ended. '),'Your students can still play the free version: Speed Find, Cell Shop and Moonwatch (first levels, 3 plays a day). Everything else, Pre-Test and Post-Test, and Class Games come with a membership. ',h('a',{href:'#',onclick:e=>{e.preventDefault();goCheckout({trial:0});}},'Upgrade now')):
 T.expired?h('div',{class:'td-banner'},'Your free trial has ended. You can still look at your classes and scores, but you cannot start class games or make new classes. ',TT_CHECKOUT_LIVE?h('a',{href:'#',onclick:e=>{e.preventDefault();goCheckout({trial:0});}},'Upgrade to keep going'):'Contact Turn-Table™ to keep going','.'):
     TT_CHECKOUT_LIVE&&T.card_skipped&&T.plan==='trial'?h('div',{class:'td-up'},h('div',null,h('b',null,'Free day pass. '),h('span',null,'Add a card any time to get your full 7-day free trial. No charge until it ends.')),h('div',{class:'td-upact'},h('a',{class:'btn sm good',href:'#',onclick:e=>{e.preventDefault();goCheckout();}},'Add my card'))):
-    TT_CHECKOUT_LIVE&&T.plan==='trial'&&T.role!=='founder'?h('div',{class:'td-up'},h('div',null,h('b',null,'Founding price: $36 a year '),h('s',null,'$49'),h('b',{class:'td-save'},' You save $13 every year.'),h('span',null,' Locked in for as long as you stay, for the first 100 teachers. Turn-Table unlocks as soon as you check out.')),h('div',{class:'td-upact'},h('a',{class:'btn sm good',href:'#',onclick:e=>{e.preventDefault();goCheckout({trial:0});}},'Upgrade now'),h('a',{class:'td-month',href:'#',onclick:e=>{e.preventDefault();goCheckout({trial:0,billing:'monthly'});}},'or pay monthly, $7 a month'))):null
+    TT_CHECKOUT_LIVE&&T.plan==='trial'&&T.role!=='founder'?h('div',{class:'td-up'},h('div',null,...(ttFnd()?[h('b',null,'Founding price: $36 a year '),h('s',null,'$55'),h('b',{class:'td-save'},' You save $19 every year.'),h('span',null,' Locked in for as long as you stay, if you start by Dec 31. Turn-Table unlocks as soon as you check out.')]:[h('b',null,'Turn-Table: $55 a year. '),h('span',null,'Under $5 a month, billed yearly. Turn-Table unlocks as soon as you check out.')])),h('div',{class:'td-upact'},h('a',{class:'btn sm good',href:'#',onclick:e=>{e.preventDefault();goCheckout({trial:0});}},'Upgrade now'),h('a',{class:'td-month',href:'#',onclick:e=>{e.preventDefault();goCheckout({trial:0,billing:'monthly'});}},'or pay monthly, $7 a month'))):null
 );
   const step=(n,...kids)=>h('li',null,h('i',null,n),h('span',null,...kids));
   els.push(h('div',{class:'card td-classes'},
@@ -28121,7 +28127,8 @@ try{if(window.TTWork)TTWork.init({prof:()=>(me?prof():null),unit:()=>{
 ttSrcCapture(); /* save the visitor's source (utm/fbclid) whatever screen they land on */
 (()=>{const sp=new URLSearchParams(location.search),tq=sp.get('teacher');if(tq===null)return;
   const pl=sp.get('plan'),bi=sp.get('billing');
-  if(pl||bi){try{sessionStorage.setItem('tt_copref',JSON.stringify({plan:pl==='bundle'?'bundle':'turntable',billing:bi==='monthly'?'monthly':'annual'}));}catch(e){}}
+  /* New teachers with no plan in the link start on the Bundle (Bundle-first); they can switch on the card page. */
+  if(pl||bi||tq==='new'){try{sessionStorage.setItem('tt_copref',JSON.stringify({plan:pl==='turntable'?'turntable':(pl==='bundle'||tq==='new')?'bundle':'turntable',billing:bi==='monthly'?'monthly':'annual'}));}catch(e){}}
   if(sp.get('checkout')==='done')TA.coDone=true;if(sp.get('billing')==='1')TA.goBilling=true;
   try{history.replaceState(history.state,'',location.pathname);}catch(e){}
   if(TA.s)ensureTeacher('dash').then(ok=>{if(ok)openDash();});else{openTAuth();if(tq==='new')setTaMode('up');}})();

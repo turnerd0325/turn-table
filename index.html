@@ -540,7 +540,11 @@ h2{background:linear-gradient(100deg,var(--ink) 0%,var(--ink) 60%,#2b3f86 100%);
   .cmp .r{grid-template-columns:110px 1fr 44px}
   .plan{padding:28px}
 }
+html:not(.fndx) [data-fnd="0"]{display:none!important}
+html.fndx [data-fnd="1"]{display:none!important}
+.plan .alt a{color:inherit;font-weight:700}
 </style>
+<script>/* Founding prices close for new teachers at 12:00 AM ET on Jan 1, 2027 */if(Date.now()>=Date.parse('2027-01-01T05:00:00Z')||/[?&]pricepreview=jan1\b/.test(location.search))document.documentElement.classList.add('fndx');</script>
 </head>
 <body>
 
@@ -572,7 +576,8 @@ h2{background:linear-gradient(100deg,var(--ink) 0%,var(--ink) 60%,#2b3f86 100%);
       <h1>Give them a game they can only win by learning.<span>And you see who actually knows it.</span></h1>
       <p class="lede">Most review games make science the ticket to a game that has nothing to do with science, so kids rush the questions. In Turn-Table, the science <em>is</em> the game: build the atom, wire the circuit, rebuild Pangaea. A wrong answer gets a reason, not a red X, and your dashboard shows who really gets it.</p>
       <p class="deal" id="heroDeal" hidden><b>Cyber Monday</b>Code <code>CYBORGMON</code> takes 30% off your first year. Ends Tue 10 am ET.</p>
-      <p class="offer"><b>$36 a year</b> founding price for the first 100 teachers · <b>7 days free</b></p>
+      <p class="offer" data-fnd="1"><b>$36 a year</b> founding price, only until Dec 31 · <b>7 days free</b></p>
+      <p class="offer" data-fnd="0"><b>Under $5 a month</b>, billed yearly · <b>7 days free</b></p>
       <div class="ctas">
         <a class="btn sun" href="/play/?teacher=new">Start my free 7-day trial</a>
         <a class="btn ghost" href="#games">See all 41 games</a>
@@ -917,30 +922,44 @@ h2{background:linear-gradient(100deg,var(--ink) 0%,var(--ink) 60%,#2b3f86 100%);
     <div>
     <div class="sec-head">
       <h2>One teacher. Every game. Every class.</h2>
-      <p class="lede">The first 100 teachers get a founding price that never goes up while they stay. Each membership covers 6 classes and 130 students, and extra sections are $15 a year.</p>
+      <p class="lede" data-fnd="1">Founding prices end Dec 31 and never go up while you stay. Each membership covers 6 classes and 130 students, and extra sections are $15 a year.</p>
+      <p class="lede" data-fnd="0">Get both and you save $35 a year. Each membership covers 6 classes and 130 students, and extra sections are $15 a year. Founding teachers keep their price for as long as they stay.</p>
     </div>
-    <p class="fine">Founding prices are on yearly plans only. Try everything free for 7 days and cancel anytime. If you don't continue, your students keep a free version with 3 games.</p>
+    <p class="fine"><span data-fnd="1">Founding prices are on yearly plans only. </span>Try everything free for 7 days and cancel anytime. If you don't continue, your students keep a free version with 3 games.</p>
     </div>
     <div class="plans">
-      <div class="plan">
-        <h3>Turn-Table <span class="save fnd">Founding</span></h3>
-        <div class="price">$36<small>/ year</small></div>
-        <div class="was">After founding spots fill: <span><s>$49</s> a year</span><span class="off">You save $13 every year</span></div>
-        <p class="alt">Founding price, locked in for as long as you stay.</p>
-        <ul><li><span><a href="#games">All 41 games</a>, plus <a href="#class">Live Quiz and Quiz Board Maker</a></span></li><li>Pre-Test and Post-Test with growth reports</li><li>6 classes and 130 students</li></ul>
-        <a class="btn line" href="/play/?teacher=new&amp;plan=turntable">Start your free trial</a>
-        <p class="nocharge">No charge until the end of the trial period.</p>
-        <a class="monthly" href="/play/?teacher=new&amp;plan=turntable&amp;billing=monthly">Prefer to pay monthly? $7 a month</a>
-      </div>
       <div class="plan best">
-        <h3>Hook + Check Bundle <span class="save">Founding</span></h3>
+        <h3>Hook + Check Bundle <span class="save" data-fnd="1">Founding</span><span class="save" data-fnd="0">Best value</span></h3>
+        <div data-fnd="1">
         <div class="price">$79<small>/ year</small></div>
-        <div class="was">After founding spots fill: <span><s>$99</s> a year</span><span class="off">You save $20 every year</span></div>
+        <div class="was">From Jan 1: <span><s>$99</s> a year</span><span class="off">You save $20 every year</span></div>
         <p class="alt">Founding price, locked in for as long as you stay.</p>
+        </div>
+        <div data-fnd="0">
+        <div class="price">$99<small>/ year</small></div>
+        <div class="was">Bought separately: <span><s>$134</s> a year</span><span class="off">You save $35 every year</span></div>
+        <p class="alt">About $8.25 a month, billed yearly.</p>
+        </div>
         <ul><li>Everything in Turn-Table</li><li>The Science Hook Lab: a curiosity and engagement focused lesson opener generator</li><li>Also creates worksheets, bundles, slides and quizzes</li><li>Open each unit with a hook, close it with proof of growth</li></ul>
         <a class="btn sun" href="/play/?teacher=new&amp;plan=bundle">Start your free trial</a>
         <p class="nocharge">No charge until the end of the trial period.</p>
         <a class="monthly" href="/play/?teacher=new&amp;plan=bundle&amp;billing=monthly">Prefer to pay monthly? $16 a month</a>
+      </div>
+      <div class="plan">
+        <h3>Turn-Table <span class="save fnd" data-fnd="1">Founding</span></h3>
+        <div data-fnd="1">
+        <div class="price">$36<small>/ year</small></div>
+        <div class="was">From Jan 1: <span><s>$55</s> a year</span><span class="off">You save $19 every year</span></div>
+        <p class="alt">Founding price, locked in for as long as you stay.</p>
+        </div>
+        <div data-fnd="0">
+        <div class="price">$55<small>/ year</small></div>
+        <p class="alt">Under $5 a month, billed yearly. Want lesson openers too? <a href="/play/?teacher=new&amp;plan=bundle">Get the Bundle for $44 more.</a></p>
+        </div>
+        <ul><li><span><a href="#games">All 41 games</a>, plus <a href="#class">Live Quiz and Quiz Board Maker</a></span></li><li>Pre-Test and Post-Test with growth reports</li><li>6 classes and 130 students</li></ul>
+        <a class="btn line" href="/play/?teacher=new&amp;plan=turntable">Start your free trial</a>
+        <p class="nocharge">No charge until the end of the trial period.</p>
+        <a class="monthly" href="/play/?teacher=new&amp;plan=turntable&amp;billing=monthly">Prefer to pay monthly? $7 a month</a>
       </div>
     </div>
 
@@ -986,7 +1005,7 @@ h2{background:linear-gradient(100deg,var(--ink) 0%,var(--ink) 60%,#2b3f86 100%);
   </div>
 </footer>
 
-<div class="mbar" id="mbar" aria-hidden="true"><span><b>7 days free</b>then $36 a year, founding price</span><a class="btn sun" href="/play/?teacher=new" tabindex="-1">Start free trial</a></div>
+<div class="mbar" id="mbar" aria-hidden="true"><span data-fnd="1"><b>7 days free</b>then $36 a year, founding price</span><span data-fnd="0"><b>7 days free</b>then under $5 a month, billed yearly</span><a class="btn sun" href="/play/?teacher=new" tabindex="-1">Start free trial</a></div>
 <script>
 /* Cyber Monday code in the hero: same window as the card page (until Tue Dec 1, 10 am ET) */
 (()=>{const n=Date.now(),d=document.getElementById('heroDeal');if(d&&n>=Date.parse('2026-11-30T00:00:00Z')&&n<Date.parse('2026-12-01T15:00:00Z'))d.hidden=false;})();
