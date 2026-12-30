@@ -6204,8 +6204,8 @@ function ttSrcCapture(){
     localStorage.setItem('tt_src_last',JSON.stringify(s));}catch(e){}
 }
 function ttSrc(){try{return {first:JSON.parse(localStorage.getItem('tt_src_first')||'null'),last:JSON.parse(localStorage.getItem('tt_src_last')||'null')};}catch(e){return {};}}
-/* Founding prices ($36 / $79 a year) close for new teachers at 12:00 AM ET on Jan 1, 2027; then $55 / $99. Founding teachers keep theirs. */
-const TT_FOUNDING_END=Date.parse('2027-01-01T05:00:00Z'),ttFnd=()=>Date.now()<TT_FOUNDING_END;
+/* Founding prices ($36 / $79 a year) closed for new teachers at 4:00 PM ET on Dec 30, 2026; now $55 / $99. Founding teachers keep theirs. */
+const TT_FOUNDING_END=Date.parse('2026-12-30T21:00:00Z'),ttFnd=()=>Date.now()<TT_FOUNDING_END;
 const TT_PRICE={turntable:{get annual(){return ttFnd()?36:55;},monthly:7,regular:55},bundle:{get annual(){return ttFnd()?79:99;},monthly:16,regular:99}};
 function tpxPlan(o){o=o||{};let pref={};try{pref=JSON.parse(sessionStorage.getItem('tt_copref')||'{}')||{};}catch(e){}
   const plan=(o.plan||pref.plan)==='bundle'?'bundle':'turntable',billing=(o.billing||pref.billing)==='monthly'?'monthly':'annual',v=TT_PRICE[plan][billing];
