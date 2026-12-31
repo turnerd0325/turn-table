@@ -6409,7 +6409,10 @@ async function goCheckout(o){o=o||{};let pref={};try{pref=JSON.parse(sessionStor
   location.href=TT_CHECKOUT_URL+'?'+q.toString();}
 async function skipCard(btn){btn.disabled=true;
   const r=await tcall('tt_t_skip_card');if(!r){btn.disabled=false;return;}
-  TA.me=r;ttTeacherPx('SkipCard',{content_name:'Turn-Table free day'},true);renderDash();showT('s-tdash');}
+  TA.me=r;ttTeacherPx('SkipCard',{content_name:'Turn-Table free day'},true);
+  /* "Do this first" email for the free day. The Hook Lab confirms this sign-in with Turn-Table before sending. */
+  try{fetch('https://app.thesciencehooklab.com/api/public/tt-day-pass',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({token:TA.s.access_token}),keepalive:true}).catch(()=>{});}catch(e){}
+  renderDash();showT('s-tdash');}
 function renderCardGate(T){
   const body=$('tdBody');
   if(TA.coWait)return body.replaceChildren(h('div',{class:'card td-gate'},h('h2',null,'Setting up your free trial…'),h('p',{class:'sub'},'This takes a few seconds after checkout. The page will open by itself.')));
