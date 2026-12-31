@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turn-Table for Schools: Pricing, Quotes, Privacy and IT | Turn-Table™</title>
+<meta name="description" content="School and department pricing for Turn-Table middle school science games: one yearly price, one invoice payable by purchase order, nickname-only student sign-in, and the two web addresses IT needs to allow.">
+<link rel="canonical" href="https://turntable.thesciencehooklab.com/schools/">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<meta property="og:title" content="Turn-Table™ for Schools and Departments">
+<meta property="og:description" content="One yearly price for your science department, one invoice payable by purchase order, and nickname-only student sign-in.">
+<meta property="og:url" content="https://turntable.thesciencehooklab.com/schools/">
+<meta property="og:image" content="https://turntable.thesciencehooklab.com/welcome/img/og-turntable.jpg">
+<link rel="preload" href="/welcome/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/welcome/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Bricolage";src:url(/welcome/fonts/bricolage.woff2) format("woff2");font-weight:200 800;font-stretch:75% 100%;font-display:swap}
+@font-face{font-family:"Figtree";src:url(/welcome/fonts/figtree.woff2) format("woff2");font-weight:300 900;font-display:swap}
+:root{
+  --night:#071330;--night2:#0e2250;--night3:#16306a;--sun:#ffc857;--sun2:#ffdf9a;
+  --ink:#0c1630;--text:#3a4560;--muted:#69748f;--mist:#f2f5fb;--line:#e1e7f1;--white:#fff;
+  --good:#0f7a3c;--goodbg:#e8f6ee;--bad:#b3261e;--badbg:#fdeceb;
+  --display:"Bricolage",ui-sans-serif,system-ui,sans-serif;--body:"Figtree",ui-sans-serif,system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--white);color:var(--text);font:400 17px/1.62 var(--body);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px;border-radius:8px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 32px}
+h1,h2,h3{font-family:var(--display);color:var(--ink);margin:0;letter-spacing:-.02em;font-stretch:94%}
+p{margin:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 22px;border-radius:999px;font:600 16px/1 var(--body);text-decoration:none;border:1.5px solid transparent;transition:transform .15s,background .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn.sun{background:var(--sun);color:var(--night)}.btn.sun:hover{background:var(--sun2)}
+.btn.ghost{color:#fff;border-color:rgba(255,255,255,.3)}.btn.ghost:hover{border-color:#fff}
+
+/* nav */
+.nav{background:var(--night)}
+.nav .wrap{display:flex;align-items:center;gap:20px;height:76px}
+.brand{display:flex;align-items:center;gap:12px;color:#fff;text-decoration:none;font:750 22px/1 var(--display);font-stretch:90%;white-space:nowrap}
+.brand img{width:40px;height:40px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.4))}
+.brand sup{font-size:.42em;font-weight:600;margin-left:2px;opacity:.8}
+.brand small{display:block;font:500 12px/1 var(--body);color:#a9b5d1;margin-top:5px}
+.nav .end{margin-left:auto;display:flex;align-items:center;gap:18px}
+.nav .end a.txt{color:#c9d3ea;text-decoration:none;font-weight:600;font-size:15px}
+.nav .end a.txt:hover{color:#fff}
+
+/* hero */
+.hero{background:radial-gradient(900px 420px at 85% 0%,#1d3c86 0%,transparent 60%),linear-gradient(180deg,var(--night) 0%,var(--night2) 100%);color:#c9d3ea;padding:56px 0 64px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:56px;align-items:center}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font:700 13px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--sun);margin-bottom:18px}
+.hero h1{color:#fff;font-size:clamp(38px,5vw,62px);line-height:1.02;font-weight:760;max-width:14ch}
+.hero .lede{font-size:19px;line-height:1.6;color:#b4c0dc;margin-top:20px;max-width:52ch}
+.meta{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:22px;font-size:14px;color:#93a1c4}
+.meta a{color:#fff;overflow-wrap:anywhere}
+.who{background:#fff;color:var(--text);border-radius:24px;padding:26px 26px 20px;box-shadow:0 30px 60px -20px rgba(0,0,0,.5)}
+.who h2{font-size:22px;line-height:1.2;margin-bottom:4px}
+.who>p{font-size:15px;color:var(--muted);margin-bottom:14px}
+.who ul{list-style:none;margin:0;padding:0}
+.who li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:15.5px}
+.who li b{color:var(--ink);font-weight:650;flex:1}
+.tag{font:700 12.5px/1 var(--body);padding:7px 10px;border-radius:999px;white-space:nowrap}
+.tag.y{background:var(--goodbg);color:var(--good)}.tag.n{background:var(--badbg);color:var(--bad)}.tag.m{background:#fff4d6;color:#8a5a00}
+
+/* promises */
+.promises{background:var(--mist);padding:48px 0}
+.pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.pcard{background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px 22px 20px;display:flex;gap:16px;align-items:flex-start}
+.pcard svg{flex:none;width:40px;height:40px}
+.pcard h3{font-size:19px;line-height:1.2;margin-bottom:6px}
+.pcard p{font-size:15.5px;color:var(--muted);line-height:1.5}
+
+/* nickname band */
+.nick{background:var(--sun);color:var(--night);padding:34px 0}
+.nick .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:center}
+.nick h2{font-size:clamp(28px,3.4vw,40px);line-height:1.05;color:var(--night)}
+.nick p{margin-top:10px;font-size:17px;max-width:56ch}
+.ex{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.ex div{background:rgba(255,255,255,.75);border-radius:16px;padding:14px 16px}
+.ex b{display:block;font:700 13px/1 var(--body);letter-spacing:.06em;text-transform:uppercase;margin-bottom:10px}
+.ex .ok b{color:var(--good)}.ex .no b{color:var(--bad)}
+.ex span{display:inline-block;font:600 15px/1 var(--body);background:#fff;border-radius:999px;padding:8px 12px;margin:0 6px 6px 0}
+.ex .no span{text-decoration:line-through;text-decoration-color:var(--bad);color:#6b5d40}
+
+/* body */
+.body{padding:56px 0 64px}
+.body .wrap{display:grid;grid-template-columns:240px minmax(0,1fr);gap:56px;align-items:start}
+.body .wrap>*{min-width:0}
+.toc{position:sticky;top:24px;font-size:15px}
+.toc b{display:block;font:700 13px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+.toc a{display:block;text-decoration:none;color:var(--text);padding:6px 0 6px 14px;border-left:2px solid var(--line)}
+.toc a:hover,.toc a.on{color:var(--ink);border-left-color:var(--sun);font-weight:600}
+article section{padding:30px 0;border-top:1px solid var(--line);scroll-margin-top:16px}
+article section:first-child{border-top:0;padding-top:0}
+article h2{font-size:clamp(26px,2.8vw,34px);line-height:1.1;margin-bottom:14px}
+article h3{font-size:18px;margin:18px 0 8px}
+article p{margin:0 0 12px;max-width:72ch}
+article ul{margin:0 0 12px;padding-left:22px;max-width:72ch}
+article li{margin:5px 0}
+article li b,article p b{color:var(--ink)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:6px}
+.box{border:1px solid var(--line);border-radius:18px;padding:18px 20px}
+.box h3{margin-top:0}
+.box ul{margin-bottom:0}
+.box.no{background:#fbfcfe}
+table{width:100%;border-collapse:collapse;font-size:15.5px;margin:6px 0 4px}
+th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:700 13px/1.2 var(--body);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);background:var(--mist)}
+td:first-child{font-weight:650;color:var(--ink);white-space:nowrap}
+.law{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:6px}
+.law .box p{font-size:15.5px;margin:0}
+.law .box h3{font-size:19px}
+.note{background:var(--mist);border-radius:14px;padding:14px 16px;font-size:15px;color:var(--muted);max-width:none}
+.contact{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px;background:var(--night);color:#c9d3ea;border-radius:22px;padding:26px 28px}
+.contact h2{color:#fff;margin:0 0 6px}
+.contact p{margin:0;color:#a9b5d1}
+.contact a.mail{overflow-wrap:anywhere;max-width:100%;color:var(--night);background:var(--sun);text-decoration:none;font-weight:700;border-radius:999px;padding:13px 20px}
+footer{background:var(--night);color:#93a1c4;font-size:14px;padding:22px 0}
+footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between}
+footer a{color:#c9d3ea}
+
+@media (max-width:1000px){
+  .hero .wrap,.nick .wrap{grid-template-columns:1fr;gap:32px}
+  .pgrid{grid-template-columns:1fr 1fr}
+  .body .wrap{grid-template-columns:1fr;gap:28px}
+  .toc{position:static;display:flex;flex-wrap:wrap;gap:8px}
+  .toc b{width:100%;margin-bottom:4px}
+  .toc a{border:1px solid var(--line);border-radius:999px;padding:7px 12px}
+  .law{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  .wrap{padding:0 16px}
+  .nav .end a.txt{display:none}
+  .nav .wrap{height:68px}
+  .brand small{display:none}
+  .hero{padding:36px 0 44px}
+  .pgrid,.cols,.ex{grid-template-columns:1fr}
+  .who{padding:20px 18px 14px}
+  .tablewrap{overflow-x:auto}
+  td:first-child{white-space:normal}
+  th,td{padding:10px 8px}
+  .contact{padding:22px 20px}
+}
+@media print{.nav,.toc,footer,.btn{display:none}.hero{background:#fff;color:#000}.hero h1,.hero .lede{color:#000}.body .wrap{display:block}}
+/* ---- schools page ---- */
+.card2 td:first-child{white-space:normal}
+.card2 td:last-child{white-space:nowrap}
+.skip{position:absolute;left:12px;top:-60px;z-index:20;background:var(--sun);color:var(--night);padding:10px 14px;border-radius:10px;font-weight:700;text-decoration:none}.skip:focus{top:12px}
+main :focus-visible{outline-color:var(--ink)}
+.hero :focus-visible,.contact :focus-visible{outline-color:var(--sun)}
+body{--muted:#5b6682}
+.hero .ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.glance li span{font:600 14px/1.3 var(--body);color:var(--muted);text-align:right}
+.glance li b{flex:1}
+.sec{padding:60px 0;scroll-margin-top:64px}
+.sec.mist{background:var(--mist)}
+.sec-head{max-width:760px;margin-bottom:28px}
+.sec-head .k{display:block;font:700 13px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;color:#8a5a00;margin-bottom:12px}
+.sec-head h2{font-size:clamp(28px,3.4vw,42px);line-height:1.06}
+.sec-head p{margin-top:12px;font-size:18px;max-width:64ch}
+.jump{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.jump .wrap{position:relative;display:flex;gap:8px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
+.jump .wrap::-webkit-scrollbar{display:none}
+.jump a{flex:none;text-decoration:none;font:600 14.5px/1 var(--body);color:var(--text);border:1px solid var(--line);border-radius:999px;padding:9px 14px;white-space:nowrap}
+.jump a:hover,.jump a.on{border-color:var(--ink);color:var(--ink)}
+.pk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.pk .card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:24px 24px 22px;display:flex;flex-direction:column}
+.pk .card.best{border:2px solid var(--sun);box-shadow:0 18px 40px -24px rgba(12,22,48,.45)}
+.pk h3{font-size:22px;line-height:1.15}
+.pk .for{font-size:15.5px;color:var(--muted);margin-top:6px}
+.pk .price{font:760 46px/1 var(--display);color:var(--ink);margin-top:18px;font-stretch:90%}
+.pk .price small{font:600 16px/1 var(--body);color:var(--muted);margin-left:4px}
+.pk .reg{font-size:14.5px;color:var(--muted);margin-top:8px}
+.pk .badge{display:inline-block;font:700 12px/1 var(--body);letter-spacing:.04em;text-transform:uppercase;background:#fff4d6;color:#8a5a00;border-radius:999px;padding:6px 9px;margin-left:6px;vertical-align:3px}
+.pk ul{list-style:none;margin:18px 0 20px;padding:0;font-size:15.5px}
+.pk li{padding:7px 0 7px 26px;position:relative;border-top:1px solid var(--line)}
+.pk li:before{content:"";position:absolute;left:4px;top:14px;width:10px;height:6px;border-left:2px solid var(--good);border-bottom:2px solid var(--good);transform:rotate(-45deg)}
+.pk .btn{margin-top:auto}
+.btn.ink{background:var(--night);color:#fff}.btn.ink:hover{background:var(--night3)}
+.btn.line{border-color:var(--ink);color:var(--ink)}.btn.line:hover{background:var(--mist)}
+.under{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:18px}
+.under .box{background:#fff}
+.under .box p{font-size:15.5px;margin:0}
+.under .box h3{font-size:19px;margin:0 0 6px}
+.fine{font-size:14.5px;color:var(--muted);margin-top:16px;max-width:90ch}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;counter-reset:s}
+.steps li{background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px;counter-increment:s}
+.steps li:before{content:counter(s);display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--sun);color:var(--night);font:760 19px/1 var(--display);margin-bottom:14px}
+.steps h3{font-size:19px;line-height:1.2;margin-bottom:6px}
+.steps p{font-size:15.5px;color:var(--text)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
+.two>*{min-width:0}
+.facts{background:#fff;border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.facts table{margin:0}
+.facts td{font-size:15.5px}
+.facts td:first-child{width:38%;white-space:normal}
+.facts tr:last-child td{border-bottom:0}
+.list{margin:0;padding-left:22px}
+.list li{margin:7px 0;font-size:16px}
+.list li b{color:var(--ink)}
+.card2{background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px 24px}
+.card2 h3{font-size:20px;margin-bottom:10px}
+.card2+.card2{margin-top:18px}
+code.addr{font:600 15px/1.3 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ink);overflow-wrap:anywhere}
+.ol{margin:0;padding-left:22px}.ol li{margin:6px 0}
+.tablewrap{overflow-x:auto}
+.mail{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px}
+.mail label{display:block;font:700 13px/1 var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+.mail input,.mail textarea{width:100%;font:400 16px/1.55 var(--body);color:var(--ink);border:1px solid #8a94ab;border-radius:12px;padding:12px 14px;background:#fbfcfe}
+.mail textarea{min-height:360px;resize:vertical}
+.mail .row{margin-bottom:14px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.acts .ok{font:600 14.5px/1.3 var(--body);color:var(--good)}
+form.q{background:#fff;border:1px solid var(--line);border-radius:22px;padding:24px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px}
+.f label,.f legend{display:block;font:650 15px/1.3 var(--body);color:var(--ink);margin-bottom:6px}
+.f label i,.f legend i{font-style:normal;color:var(--muted);font-weight:500}
+.f input,.f select,.f textarea{width:100%;font:400 16px/1.4 var(--body);color:var(--ink);border:1px solid #8a94ab;border-radius:12px;padding:11px 13px;background:#fff;min-height:46px}
+.f textarea{min-height:96px;resize:vertical}
+.f.full{grid-column:1/-1}
+fieldset.f{border:0;margin:0;padding:0}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px}
+.checks label{display:flex;gap:10px;align-items:flex-start;font:500 15.5px/1.35 var(--body);color:var(--text);margin:0}
+.checks input{width:20px;height:20px;min-height:0;flex:none;margin:1px 0 0}
+.priv{font-size:14.5px;color:var(--muted);margin-top:14px}
+.faq details{background:#fff;border:1px solid var(--line);border-radius:16px;padding:0 20px;margin-bottom:10px}
+.faq summary{cursor:pointer;font:650 17px/1.35 var(--body);color:var(--ink);padding:16px 0;list-style:none}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:after{content:"+";float:right;font-weight:500;color:var(--muted);margin-left:12px}
+.faq details[open] summary:after{content:"\2212"}
+.faq details p{padding:0 0 16px;font-size:16px;max-width:80ch}
+.contact{margin-top:8px}
+.contact .acts{margin-top:0}
+.contact a.mail2{color:var(--night);background:var(--sun);text-decoration:none;font-weight:700;border-radius:999px;padding:13px 20px;overflow-wrap:anywhere}
+.contact a.tel{color:#fff;text-decoration:none;font-weight:700;border:1.5px solid rgba(255,255,255,.35);border-radius:999px;padding:12px 20px}
+@media (max-width:1000px){
+  .pk{grid-template-columns:1fr}
+  .steps{grid-template-columns:1fr 1fr}
+  .two,.under{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  .sec{padding:40px 0}
+  .steps,.grid2,.checks{grid-template-columns:1fr}
+  .hero .ctas .btn{width:100%}
+  .pk .price{font-size:40px}
+  form.q,.mail{padding:18px 16px}
+  .facts td:first-child{width:auto}
+  .facts td{display:block;border-bottom:0;padding:8px 14px}
+  .facts td:first-child{padding-top:14px;padding-bottom:0}
+  .facts tr{display:block;border-bottom:1px solid var(--line)}
+  .contact a.mail2,.contact a.tel{width:100%;text-align:center}
+}
+@media print{.jump,form.q,.acts,.hero .ctas{display:none}.sec{padding:20px 0}}
+</style>
+</head>
+<body>
+<a class="skip" href="#packages">Skip to packages</a>
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="/"><img src="/icon.svg" width="40" height="40" alt=""><span>Turn-Table<sup>™</sup><small>A Science Hook Lab product</small></span></a>
+    <div class="end">
+      <a class="txt" href="/">About</a>
+      <a class="txt" href="/games/">All games</a>
+      <a class="btn sun" href="#quote">Request a quote</a>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <div class="eyebrow">For schools and districts</div>
+      <h1>Turn-Table for your whole science department.</h1>
+      <p class="lede">One yearly price covers your science teachers, on one invoice your school can pay with a purchase order. Students play on school Chromebooks with a class code, a nickname and a 4-digit PIN, so students never give an email address or their full name.</p>
+      <div class="ctas"><a class="btn sun" href="#quote">Request a quote</a><a class="btn ghost" href="#principal">Ask your principal</a></div>
+      <div class="meta"><span>Questions: <a href="mailto:dennisturner@thesciencehooklab.com">dennisturner@thesciencehooklab.com</a></span><span>Call or text <a href="tel:+15182456916">(518) 245-6916</a></span></div>
+    </div>
+    <div class="who glance" aria-labelledby="glT">
+      <h2 id="glT">At a glance</h2>
+      <p>What schools usually ask first.</p>
+      <ul>
+        <li><b>Price</b><span>From $199 a year</span></li>
+        <li><b>Paying</b><span>One invoice, purchase order, net 30</span></li>
+        <li><b>Paperwork</b><span>W-9 and quote on request</span></li>
+        <li><b>Student data</b><span>Nickname and PIN only</span></li>
+        <li><b>IT setup</b><span>Allow 2 web addresses</span></li>
+        <li><b>Training</b><span>30 minutes for your department</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<nav class="jump" aria-label="On this page">
+  <div class="wrap">
+    <a href="#packages">Packages</a><a href="#how">How buying works</a><a href="#business">Business office</a><a href="#privacy">Privacy review</a><a href="#it">IT setup</a><a href="#teachers">What teachers get</a><a href="#principal">Ask your principal</a><a href="#quote">Request a quote</a><a href="#faq">Questions</a>
+  </div>
+</nav>
+
+<section class="sec" id="packages">
+  <div class="wrap">
+    <div class="sec-head"><span class="k">Packages</span><h2>One yearly price for your department.</h2><p>Founding school prices are for the first 10 schools, for their first year. Each teacher in the package gets a full Turn-Table teacher account, with every game and every class tool.</p></div>
+    <div class="pk">
+      <div class="card">
+        <h3>Teacher Team</h3>
+        <p class="for">Up to 4 teachers at one school</p>
+        <div class="price">$199<small>/ year</small></div>
+        <p class="reg">Founding school price. After the first 10 schools: $249 a year.</p>
+        <ul><li>All 41 games, Live Quiz and Quiz Board Maker</li><li>Pre-Test and Post-Test with growth reports</li><li>One invoice for the team</li><li>30-minute training</li></ul>
+        <a class="btn line" href="#quote" data-pkg="Teacher Team">Request a quote</a>
+      </div>
+      <div class="card best">
+        <h3>Department <span class="badge">Recommended</span></h3>
+        <p class="for">Up to 12 science teachers at one school</p>
+        <div class="price">$599<small>/ year</small></div>
+        <p class="reg">Founding school price. After the first 10 schools: $799 a year.</p>
+        <ul><li>All 41 games, Live Quiz and Quiz Board Maker</li><li>Pre-Test and Post-Test with growth reports</li><li>One invoice for the department</li><li>30-minute department training</li></ul>
+        <a class="btn sun" href="#quote" data-pkg="Department">Request a quote</a>
+      </div>
+      <div class="card">
+        <h3>Department + Hook Lab</h3>
+        <p class="for">Up to 12 science teachers at one school</p>
+        <div class="price">$799<small>/ year</small></div>
+        <p class="reg">Founding school price. After the first 10 schools: $999 a year.</p>
+        <ul><li>Everything in Department</li><li>The Science Hook Lab for every teacher: a lesson opener (hook) generator for science</li><li>Also builds worksheets, slides and quizzes</li><li>Open a unit with a hook, close it with a Post-Test</li></ul>
+        <a class="btn line" href="#quote" data-pkg="Department + Hook Lab">Request a quote</a>
+      </div>
+    </div>
+    <div class="under">
+      <div class="box"><h3>Three or more schools?</h3><p>District pricing starts at $599 per school at the founding price. Tell us how many schools and teachers, and we'll send a written quote.</p><p style="margin-top:12px"><a class="btn line" href="#quote" data-pkg="More than one school">Request a district quote</a></p></div>
+      <div class="box"><h3>Already paying for Turn-Table yourself?</h3><p>When your school buys a package, you get your own Turn-Table payment back.</p></div>
+    </div>
+    <p class="fine">Prices are in US dollars, for 12 months from the start date your school picks. A single teacher can still subscribe on their own for $55 a year, so a full Teacher Team or Department costs less per teacher than single plans. More than 12 teachers? Ask, and we'll add seats to your quote.</p>
+  </div>
+</section>
+
+<section class="sec mist" id="how">
+  <div class="wrap">
+    <div class="sec-head"><span class="k">How buying works</span><h2>From quote to class code in four steps.</h2></div>
+    <ol class="steps">
+      <li><h3>Request a quote</h3><p>Use the <a href="#quote">quote form</a>, or email Dennis. We usually reply within 2 school days.</p></li>
+      <li><h3>Get a written quote</h3><p>It names the package, the price and the start date you choose. Quotes are good for 60 days.</p></li>
+      <li><h3>Send a purchase order</h3><p>We send one invoice, payable in 30 days. Your teachers can start as soon as the order is in.</p></li>
+      <li><h3>Teachers set up classes</h3><p>Each teacher's account is switched to your school license, and your department gets a 30-minute training.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="sec" id="business">
+  <div class="wrap two">
+    <div>
+      <div class="sec-head"><span class="k">For the business office</span><h2>Vendor details in one place.</h2><p>Everything a bookkeeper or purchasing secretary needs to set us up and pay the invoice.</p></div>
+      <p class="fine">Need a district form filled in, a vendor portal registration or a sole source letter? Email it to Dennis and he'll send it back.</p>
+    </div>
+    <div class="facts"><table>
+      <tr><td>Vendor</td><td>Dennis Turner, The Science Hook Lab (sole proprietor)</td></tr>
+      <tr><td>Product</td><td>Turn-Table school license (optional: The Science Hook Lab)</td></tr>
+      <tr><td>Quote</td><td>Written quote on request, good for 60 days</td></tr>
+      <tr><td>Purchase orders</td><td>Accepted. Email the PO to dennisturner@thesciencehooklab.com</td></tr>
+      <tr><td>Invoice terms</td><td>One invoice, net 30</td></tr>
+      <tr><td>Term</td><td>12 months from the start date your school chooses</td></tr>
+      <tr><td>W-9</td><td>Sent on request</td></tr>
+      <tr><td>Renewal</td><td>Nothing renews on its own. We contact you before the year ends.</td></tr>
+      <tr><td>Contact</td><td>Dennis Turner, <a href="mailto:dennisturner@thesciencehooklab.com">dennisturner@thesciencehooklab.com</a>, call or text <a href="tel:+15182456916">(518) 245-6916</a></td></tr>
+    </table></div>
+  </div>
+</section>
+
+<section class="sec mist" id="privacy">
+  <div class="wrap">
+    <div class="sec-head"><span class="k">For privacy reviewers</span><h2>Built to collect as little as possible.</h2><p>Turn-Table was built by a classroom teacher, so it asks students for as little as possible. The full policy is on the <a href="/privacy/">Privacy and Student Data page</a>.</p></div>
+    <div class="two">
+      <div>
+        <div class="card2"><h3>What students give us</h3>
+          <ul class="list"><li>A nickname they make up, and a 4-digit PIN stored scrambled (hashed)</li><li>The class they joined with their teacher's class code</li><li>Game results: scores, stars, levels, Pre-Test and Post-Test scores</li><li>Feedback messages they choose to send their own teacher</li></ul>
+          <p class="fine" style="margin-top:12px"><b>Never collected from students:</b> full names, email addresses, birthdays, photos, voice, location, contacts, or anything from a Google account. Students don't sign in with Google, Clever or any outside account.</p>
+        </div>
+        <div class="card2"><h3>How it's protected</h3>
+          <ul class="list"><li><b>Only their teacher sees results.</b> Every request is checked on our server, and a teacher can open only their own classes. Classmates see a nickname and score in live class games. Dennis Turner, who runs Turn-Table, can reach the database only to keep it running, fix a problem or help a teacher.</li><li><b>No ads or trackers on student screens.</b> Student screens load no ad pixels, analytics or outside scripts.</li><li><b>Never sold.</b> Student data is never sold, used for marketing or used to train AI.</li><li><b>Encrypted.</b> HTTPS for every page and save, and the database provider encrypts stored data.</li><li><b>Lockouts.</b> Too many wrong PINs locks that nickname for a while.</li><li><b>If something goes wrong.</b> If student data is ever exposed, we tell the affected teachers and schools promptly and within the time New York Education Law 2-d requires.</li></ul>
+        </div>
+      </div>
+      <div>
+        <div class="card2"><h3>Deleting data</h3>
+          <ul class="list"><li>A teacher can delete a student and all of their scores from the dashboard, right away.</li><li>Ask by email and we delete a whole class, account or school within 30 days, and confirm when it's done.</li></ul>
+        </div>
+        <div class="card2"><h3>Services we use</h3>
+          <div class="tablewrap"><table>
+            <tr><th>Service</th><th>Student data?</th></tr>
+            <tr><td>Supabase (through Lovable Cloud), database and teacher sign-in</td><td>Yes, stored for us</td></tr>
+            <tr><td>GitHub Pages, hosts the website files</td><td>No (standard web logs)</td></tr>
+            <tr><td>Stripe, teacher payments</td><td>No</td></tr>
+            <tr><td>Email provider, teacher account emails</td><td>No</td></tr>
+            <tr><td>Meta, ad measurement on some teacher pages only</td><td>No</td></tr>
+          </table></div>
+        </div>
+        <div class="card2"><h3>Your district's agreement</h3>
+          <p>Send us your district's data privacy agreement, New York Parents' Bill of Rights supplement or vendor privacy form, and we'll work through it with you before students start. Turn-Table isn't certified by an outside privacy program.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="it">
+  <div class="wrap">
+    <div class="sec-head"><span class="k">For IT</span><h2>Nothing to install. Two addresses to allow.</h2><p>Turn-Table runs in any web browser and is built for school Chromebooks. No app, browser extension, Chrome policy change or single sign-on setup is needed.</p></div>
+    <div class="two">
+      <div class="card2"><h3>Allow these addresses (HTTPS, port 443)</h3>
+        <div class="tablewrap"><table>
+          <tr><th>Address</th><th>Who needs it</th></tr>
+          <tr><td><code class="addr">turntable.thesciencehooklab.com</code><br><span class="fine">Game site and teacher dashboard</span></td><td>Students and teachers</td></tr>
+          <tr><td><code class="addr">alhnylmjsvumbjnhsior.supabase.co</code><br><span class="fine">Saves sign-ins and scores</span></td><td>Students and teachers</td></tr>
+          <tr><td><code class="addr">app.thesciencehooklab.com</code><br><span class="fine">Teacher billing and The Science Hook Lab</span></td><td>Teachers only</td></tr>
+        </table></div>
+        <p class="fine">Teacher sign-in, sign-up and dashboard pages also load connect.facebook.net for ad measurement. It never loads on student screens, and blocking it changes nothing in Turn-Table.</p>
+        <p class="fine">Teacher account emails, like a password reset, come from notify.turntable.thesciencehooklab.com. Please let them through your mail filter.</p>
+      </div>
+      <div class="card2"><h3>Two-minute test</h3>
+        <ol class="ol"><li>On a student Chromebook on the school network, open <code class="addr">turntable.thesciencehooklab.com/play</code>.</li><li>Enter a teacher's class code, any nickname and a 4-digit PIN.</li><li>If the game menu loads and a game opens, you're all set.</li></ol>
+        <p class="fine">If the page loads but sign-in fails, the second address is most likely blocked. If your web filter puts the site under Games, please allow both student addresses or set them to Education.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec mist" id="teachers">
+  <div class="wrap">
+    <div class="sec-head"><span class="k">What teachers get</span><h2>The game is the science.</h2><p>Most review games ask a few questions, then reward students with game time that has nothing to do with science. In Turn-Table, every move in every game is a science decision. Teachers in 34 states have tried Turn-Table.</p></div>
+    <div class="pgrid">
+      <div class="pcard"><div><h3>41 games, 58 standards</h3><p>Life science, physics, chemistry and Earth and space for grades 6 to 8. The games cover every NGSS middle school life, physical, and Earth and space science standard, plus New York's three extra NYSSLS standards. <a href="/standards/">See games by standard</a>.</p></div></div>
+      <div class="pcard"><div><h3>Pre-Test and Post-Test</h3><p>Almost every game has a Pre-Test and Post-Test mode, with a growth report for each student and class.</p></div></div>
+      <div class="pcard"><div><h3>A dashboard of every class</h3><p>Rosters and scores for every class, a CSV download, and a "Hide student names" switch for projecting.</p></div></div>
+      <div class="pcard"><div><h3>Assignments</h3><p>Assign a game, a self-paced quiz or a Quiz Board to a class or certain students, with an optional due date.</p></div></div>
+      <div class="pcard"><div><h3>Live Quiz and Quiz Board</h3><p>Live Quiz has over 1,500 built-in questions, with Standard, More basic and Modified versions. Quiz Board Maker builds a team review game from 35 New York science standards.</p></div></div>
+      <div class="pcard"><div><h3>You decide what's open</h3><p>Each teacher turns games on and off for each class, so students stay on the unit you're teaching.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="principal">
+  <div class="wrap two">
+    <div>
+      <div class="sec-head"><span class="k">For teachers</span><h2>Ask your principal to get it for your department.</h2><p>Copy this email, change anything you like, and send it to your principal, department head or whoever approves purchases. It links back to this page, so they have the prices, privacy details and IT information in one place.</p></div>
+    </div>
+    <div class="mail">
+      <div class="row"><label for="pSub">Subject</label><input id="pSub" value="Turn-Table for our science department"></div>
+      <div class="row"><label for="pBody">Email</label><textarea id="pBody">Hi,
+
+I've been using Turn-Table, a set of middle school science games built on NGSS standards, and I'd like our science department to have it.
+
+In Turn-Table, the game is the science: students make a science decision on every move, instead of answering a few questions to earn unrelated game time. Almost every game has a Pre-Test and Post-Test, so we can see how much students grow.
+
+Students play on their Chromebooks with a class code, a nickname and a 4-digit PIN. They never give an email address or their full name.
+
+A Department license covers up to 12 science teachers for $599 a year at the founding school price. It comes on one invoice that we can pay with a purchase order, and it includes a 30-minute training for our department.
+
+The prices, privacy details and IT information are all on one page:
+https://turntable.thesciencehooklab.com/schools/
+
+Could we look at getting a quote?
+
+Thank you,
+</textarea></div>
+      <div class="acts"><button class="btn sun" type="button" id="pCopy">Copy the email</button><a class="btn line" id="pOpen" href="#">Open in my email</a><span class="ok" id="pOk" role="status" aria-live="polite"></span></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec mist" id="quote">
+  <div class="wrap two">
+    <div>
+      <div class="sec-head"><span class="k">Request a quote</span><h2>Tell us about your school.</h2><p>Fill this in and press the button. It opens an email from you to Dennis with everything filled in, ready to send. We usually reply within 2 school days.</p></div>
+      <p class="fine">This page doesn't save what you type. Please don't include any student names or student information.</p>
+    </div>
+    <form class="q" id="qForm" novalidate>
+      <div class="grid2">
+        <div class="f"><label for="qName">Your name</label><input id="qName" name="name" autocomplete="name" required></div>
+        <div class="f"><label for="qRole">Your role <i>(optional)</i></label><input id="qRole" name="role" placeholder="Science teacher, principal, business office"></div>
+        <div class="f"><label for="qSchool">School</label><input id="qSchool" name="school" autocomplete="organization" required></div>
+        <div class="f"><label for="qDistrict">District <i>(optional)</i></label><input id="qDistrict" name="district"></div>
+        <div class="f"><label for="qState">State</label><input id="qState" name="state" autocomplete="address-level1" required></div>
+        <div class="f"><label for="qEmail">Your school email</label><input id="qEmail" name="email" type="email" autocomplete="email" required></div>
+        <div class="f"><label for="qPkg">Package</label><select id="qPkg" name="package"><option>Department</option><option>Department + Hook Lab</option><option>Teacher Team</option><option>More than one school</option><option>Not sure yet</option></select></div>
+        <div class="f"><label for="qCount">Number of teachers <i>(optional)</i></label><input id="qCount" name="count" inputmode="numeric"></div>
+        <div class="f full"><label for="qStart">When you'd like to start <i>(optional)</i></label><input id="qStart" name="start" placeholder="For example: as soon as possible, or next school year"></div>
+        <fieldset class="f full"><legend>Paperwork your school needs <i>(optional)</i></legend>
+          <div class="checks">
+            <label><input type="checkbox" name="docs" value="W-9">W-9</label>
+            <label><input type="checkbox" name="docs" value="Data privacy agreement">Data privacy agreement</label>
+            <label><input type="checkbox" name="docs" value="Vendor forms or portal registration">Vendor forms or portal registration</label>
+            <label><input type="checkbox" name="docs" value="Sole source letter">Sole source letter</label>
+            <label><input type="checkbox" name="docs" value="IT information">IT information</label>
+          </div>
+        </fieldset>
+        <div class="f full"><label for="qNotes">Anything else <i>(optional)</i></label><textarea id="qNotes" name="notes" maxlength="800"></textarea></div>
+      </div>
+      <div class="acts"><button class="btn sun" type="submit">Open my quote request</button><button class="btn line" type="button" id="qCopy">Copy it instead</button><span class="ok" id="qOk" role="status" aria-live="polite"></span></div>
+      <p class="priv">No email app on this computer? Press "Copy it instead" and paste it into an email to <a href="mailto:dennisturner@thesciencehooklab.com">dennisturner@thesciencehooklab.com</a>.</p>
+    </form>
+  </div>
+</section>
+
+<section class="sec" id="faq">
+  <div class="wrap two">
+    <div><div class="sec-head"><span class="k">Questions</span><h2>Questions schools ask</h2></div></div>
+    <div class="faq">
+      <details><summary>Can our teachers try it before we buy?</summary><p>Yes. Any teacher can start a free 7-day trial at <a href="/">turntable.thesciencehooklab.com</a> and open every game. A card is needed to start a teacher trial, and it isn't charged if they cancel within the 7 days.</p></details>
+      <details><summary>What does "founding school price" mean?</summary><p>It's the price for the first 10 schools that buy, for their first year. After those spots fill, new schools pay the regular price shown beside it.</p></details>
+      <details><summary>What do students need?</summary><p>A Chromebook or any device with a web browser, their teacher's class code, a nickname and a 4-digit PIN. No email address, no real name and nothing to install.</p></details>
+      <details><summary>Do we need rostering, Clever or Google sign-in?</summary><p>No. Students join their teacher's class with a class code, so there are no student accounts to import and no student data to send us.</p></details>
+      <details><summary>Does it work for high school?</summary><p>The games are written for grades 6 to 8. Five chemistry games (Speed Find, Element Trivia, Atom Builder, Balance It and Compound Lab) also line up with high school standards on the periodic table, atomic structure and balancing equations, so they work well as review in 9th and 10th grade.</p></details>
+      <details><summary>What happens at the end of the year?</summary><p>Nothing renews on its own. We contact you before your year ends. If you don't renew, tell us and we delete your school's student data within 30 days and confirm it in writing.</p></details>
+      <details><summary>What is your refund policy for schools?</summary><p>School refund terms are written into your quote or invoice. If none are written there, the yearly rules on our <a href="/refund/">Refund Policy page</a> apply.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="sec" style="padding-top:0">
+  <div class="wrap">
+    <div class="contact">
+      <div><h2>Talk to the teacher who built it.</h2><p>Dennis Turner is a 7th grade science teacher in New York and the founder of The Science Hook Lab. He answers every message himself.</p></div>
+      <div class="acts"><a class="mail2" href="mailto:dennisturner@thesciencehooklab.com">dennisturner@thesciencehooklab.com</a><a class="tel" href="tel:+15182456916">(518) 245-6916</a></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Turn-Table™ is a Science Hook Lab product.</span>
+    <span><a href="/">About Turn-Table</a> &nbsp; <a href="/games/">All games</a> &nbsp; <a href="/privacy/">Privacy</a> &nbsp; <a href="/terms/">Terms</a> &nbsp; <a href="/refund/">Refunds</a> &nbsp; <a href="/play/">Students: play here</a></span>
+  </div>
+</footer>
+
+<script>
+(()=>{
+const TO='dennisturner@thesciencehooklab.com';
+const say=(id,t)=>{const e=document.getElementById(id);e.textContent=t;clearTimeout(e._t);e._t=setTimeout(()=>{e.textContent='';},4000);};
+const copy=async(text,id)=>{try{await navigator.clipboard.writeText(text);say(id,'Copied. Paste it into an email.');}catch(e){const t=document.createElement('textarea');t.value=text;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();let ok=false;try{ok=document.execCommand('copy');}catch(x){}t.remove();say(id,ok?'Copied. Paste it into an email.':'Select the text and copy it with Ctrl+C.');}};
+const mailto=(to,sub,body)=>'mailto:'+to+'?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body.replace(/\r?\n/g,'\r\n'));
+/* principal email */
+const ps=document.getElementById('pSub'),pb=document.getElementById('pBody');
+document.getElementById('pCopy').addEventListener('click',()=>copy('Subject: '+ps.value+'\n\n'+pb.value,'pOk'));
+document.getElementById('pOpen').addEventListener('click',e=>{e.preventDefault();location.href=mailto('',ps.value,pb.value);});
+/* package buttons fill the form */
+const pkg=document.getElementById('qPkg');
+document.querySelectorAll('[data-pkg]').forEach(a=>a.addEventListener('click',()=>{pkg.value=a.dataset.pkg;}));
+/* quote request */
+const f=document.getElementById('qForm');
+const build=()=>{const v=n=>(f.elements[n].value||'').trim();
+  const docs=[...f.querySelectorAll('input[name=docs]:checked')].map(c=>c.value);
+  const L=['Hi Dennis,','','I would like a quote for Turn-Table.','',
+    'Name: '+v('name'),'Role: '+(v('role')||'-'),'School: '+v('school'),'District: '+(v('district')||'-'),'State: '+v('state'),'Email: '+v('email'),
+    'Package: '+v('package'),'Number of teachers: '+(v('count')||'-'),'Start: '+(v('start')||'-'),'Paperwork needed: '+(docs.join(', ')||'-')];
+  if(v('notes'))L.push('','Notes:',v('notes'));
+  L.push('','Thank you,',v('name'));
+  return {sub:'Turn-Table quote request: '+(v('school')||'my school'),body:L.join('\n')};};
+const check=()=>{for(const el of f.querySelectorAll('[required]')){const empty=!el.value.trim();if(empty||(el.type==='email'&&!el.checkValidity())){el.focus();el.reportValidity&&el.reportValidity();say('qOk',empty?'Please fill in your name, school, state and email.':'Please check your email address.');return false;}}return true;};
+f.querySelectorAll('[required]').forEach(el=>el.setAttribute('aria-required','true'));
+f.addEventListener('submit',e=>{e.preventDefault();if(!check())return;const q=build();location.href=mailto(TO,q.sub,q.body);say('qOk','Your email app should open now.');});
+document.getElementById('qCopy').addEventListener('click',()=>{if(!check())return;const q=build();copy('To: '+TO+'\nSubject: '+q.sub+'\n\n'+q.body,'qOk');});
+/* highlight the section in view */
+const links=[...document.querySelectorAll('.jump a')],map=new Map(links.map(a=>[a.getAttribute('href').slice(1),a]));
+if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){links.forEach(l=>l.classList.remove('on'));const a=map.get(en.target.id);if(a){a.classList.add('on');const row=a.parentNode;row.scrollLeft=Math.max(0,a.offsetLeft-row.clientWidth/2+a.offsetWidth/2);}}});},{rootMargin:'-30% 0px -60% 0px'});document.querySelectorAll('main section[id]').forEach(s=>io.observe(s));}
+})();
+</script>
+</body>
+</html>

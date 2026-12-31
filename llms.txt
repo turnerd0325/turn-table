@@ -6,6 +6,7 @@
 - Student login (nickname, 4-digit PIN and a class code from the teacher; no email or real name): https://turntable.thesciencehooklab.com/play/
 - Every game, with what students do and the standards it covers: https://turntable.thesciencehooklab.com/games/
 - Games by subject: https://turntable.thesciencehooklab.com/games/life-science/ · https://turntable.thesciencehooklab.com/games/physics/ · https://turntable.thesciencehooklab.com/games/chemistry/ · https://turntable.thesciencehooklab.com/games/earth-and-space-science/
+- School and department packages, quotes, purchase orders, privacy review and IT allowlist: https://turntable.thesciencehooklab.com/schools/
 - Find a game by NGSS standard (one page per middle school standard, e.g. https://turntable.thesciencehooklab.com/standards/ms-ps1-4/): https://turntable.thesciencehooklab.com/standards/
 
 ## What teachers get
@@ -71,3 +72,4 @@
 - Teachers can try every game free for 7 days: https://turntable.thesciencehooklab.com/#pricing
 - Turn-Table: $55 a year (under $5 a month, billed yearly) or $7 a month. Hook + Check Bundle (Turn-Table plus The Science Hook Lab): $99 a year or $16 a month. Founding prices of $36 (Turn-Table) and $79 (Bundle) a year are open until Dec 31, 2026 and stay locked in while a teacher stays. Covers 6 classes and 130 students; extra sections are $15 a year.
 - If a teacher doesn't continue after the trial, their students keep a free version with 3 games (Speed Find, Cell Shop and Moonwatch).
+- School packages (founding school prices, first 10 schools, first year): Teacher Team, up to 4 teachers, $199 a year; Department, up to 12 science teachers at one school, $599 a year; Department + The Science Hook Lab, $799 a year. One invoice, payable by purchase order: https://turntable.thesciencehooklab.com/schools/
