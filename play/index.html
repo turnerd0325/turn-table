@@ -6397,6 +6397,7 @@ const TT_CHECKOUT_URL=(()=>{const live='https://app.thesciencehooklab.com/tt-che
 async function goCheckout(o){o=o||{};let pref={};try{pref=JSON.parse(sessionStorage.getItem('tt_copref')||'{}')||{};}catch(e){}
   const r=await tcall('tt_t_checkout_token');if(!r||!r.token)return;
   const q=new URLSearchParams({t:r.token,plan:o.plan||pref.plan||'turntable',billing:o.billing||pref.billing||'annual',trial:o.trial===0?'0':'1'});
+  q.set('deal',ttPromoNow().code); /* so the card page shows the same code */
   /* One ID shared by the browser StartTrial (back from checkout) and the server copy the Stripe webhook
      sends to Meta, so Meta counts the trial once. Plus Meta's own browser cookies so the server copy
      can be matched to the ad click. Teacher pages only. */
@@ -6435,7 +6436,7 @@ function renderCardGate(T){
       step(fmt(end),`Trial ends. ${price}${priceNote} starts, unless you cancel.`)),
     h('p',{class:'td-email'},h('a',{href:'#',onclick:e=>{e.preventDefault();swap();}},bundle?`Just want Turn-Table? Switch to Turn-Table alone, $${TT_PRICE.turntable[per]} a ${monthly?'month':'year'}`:`Add The Science Hook Lab lesson openers for just $${swapDiff} more a ${monthly?'month':'year'}`)),
     h('p',{class:'td-cancel'},h('b',null,'Cancel in seconds, online. '),`Tap Manage billing on your dashboard any time before ${fmt(end)} and you pay nothing. No phone call, no email needed.`),
-    promo?h('p',{class:'td-promo'},h('b',null,promo.label+': '),'use code ',h('b',{class:'td-pcode'},promo.code),` for ${promo.pct}% off your first year (${promo.ends}). Tap "Add code" under the price on the next page.`):null,
+    promo?h('p',{class:'td-promo'},h('b',null,promo.label+': '),'use code ',h('b',{class:'td-pcode'},promo.code),` for ${promo.pct}% off your first year${promo.ends?` (${promo.ends})`:''}. Tap "Add promotion code" on the next page.`):null,
     h('div',{class:'td-gatebtns'},h('button',{class:'btn good big',type:'button',onclick:()=>goCheckout()},'Start my free trial: $0 today'),
       h('p',{class:'td-secure'},'Secure checkout by Stripe. I never see your card number.'),
       T.card_skipped?null:h('button',{class:'td-skip',type:'button',onclick:e=>skipCard(e.currentTarget)},'Not ready? Try it free for 1 day, no card')),
@@ -6449,11 +6450,13 @@ function renderCardGate(T){
 /* Stripe billing portal on the Science Hook Lab (manage card, cancel). */
 async function openBilling(){const r=await tcall('tt_t_checkout_token');if(!r||!r.token)return;
   location.href=TT_CHECKOUT_URL.replace(/\/tt-checkout$/,'/tt-billing')+'?t='+encodeURIComponent(r.token);}
-/* Card-page promo, by time. Black Friday code until Sun Nov 29 7 pm ET, then Cyber Monday until Tue Dec 1 10 am ET (Stripe expiry matches). */
-const TT_PROMOS=[
-  {code:'THANKDEAL25',pct:25,label:'Black Friday',ends:'ends Mon 6:59 pm ET',from:0,until:Date.parse('2026-11-30T00:00:00Z')},
-  {code:'CYBORGMON',pct:30,label:'Cyber Monday',ends:'ends Tue 10 am ET',from:Date.parse('2026-11-30T00:00:00Z'),until:Date.parse('2026-12-01T15:00:00Z')}];
-function ttPromoNow(t){t=t||Date.now();return TT_PROMOS.find(p=>t>=p.from&&t<p.until)||null;}
+/* Card-page promo. NEWYEAR (25%) until TT_SWITCH, then TEACH20 (20%). Keep TT_SWITCH the same as the landing page and the Hook Lab card page. */
+const TT_NY_END=Date.parse('2027-01-04T04:59:00Z'),TT_SWITCH=TT_NY_END;
+function ttCamp(){const s=ttSrc();return (s.last&&s.last.utm_campaign)||(s.first&&s.first.utm_campaign)||'';}
+function ttPromoNow(t){t=t||Date.now();const c=ttCamp();
+  return !/teach/i.test(c)&&t<TT_NY_END&&(t<TT_SWITCH||c==='tt_newyear')
+    ?{label:"New Year's deal",code:'NEWYEAR',pct:25,ends:'ends Sunday, Jan 3'}
+    :{label:'Teacher deal',code:'TEACH20',pct:20,ends:''};}
 /* Wrong email at sign-up: sign out and reopen Create account with name and school filled in. */
 async function taStartOver(T){
   const nm=T.name||'',sc=T.school||'';
