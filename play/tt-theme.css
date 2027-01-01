@@ -276,3 +276,10 @@ body.tt2 .td-acts .btn{margin:0;white-space:nowrap}
   body.tt2 #s-login .lgn-s:has(#classField:not([hidden])) .nickwarn{margin:0 0 8px;padding:7px 10px;font-size:13.5px;line-height:1.3}
   body.tt2 #s-login .lgn-s:has(#classField:not([hidden])) #loginMsg:empty{display:none}
 }
+
+/* teacher sign-up (form-first) */
+#s-tauth [hidden]{display:none!important}
+#taAgreeRow{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.4;margin:10px 0 2px}
+#taAgreeRow input{width:22px;height:22px;flex:none;margin:1px 0 0}
+#taGo{min-height:50px}
+.ta-quote{margin:14px 0 0;padding:10px 14px;border-radius:12px;background:#f1f4fb;color:#33415c;font-size:14px;line-height:1.4;text-align:center}

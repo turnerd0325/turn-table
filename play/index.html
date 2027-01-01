@@ -3630,7 +3630,7 @@ button.pnwr .pnsw{width:34px;height:14px;border-radius:5px;box-shadow:inset 0 0 
 .nickwarn{margin:6px 0 10px;padding:10px 12px;border-radius:12px;background:#fff4d6;border:2px solid #f0c24a;color:#5a3d00;font-size:14.5px;line-height:1.4}.nickwarn b{display:block;color:#3d2900}
 .tm{font-size:.5em;vertical-align:super;line-height:0;margin-left:.08em;font-weight:600;letter-spacing:0}
 </style>
-<link rel="stylesheet" href="tt-theme.css?v=6">
+<link rel="stylesheet" href="tt-theme.css?v=7">
 <link rel="stylesheet" href="tt-game-fit.css?v=9">
 <link rel="stylesheet" href="tt-work.css?v=2">
 <link rel="stylesheet" href="tt-game-look.css?v=2">
@@ -4468,20 +4468,21 @@ button.pnwr .pnsw{width:34px;height:14px;border-radius:5px;box-shadow:inset 0 0 
 <!-- TEACHER ACCOUNTS -->
 <section class="screen" id="s-tauth" hidden>
   <div class="card center lgn-tcard">
-    <div class="lgn-band lgn-bandT"><h1>Teacher Login</h1><p>Teachers only. Sign in with your email and password.</p></div>
+    <div class="lgn-band lgn-bandT"><h1 id="taH">Teacher Login</h1><p id="taSub">Teachers only. Sign in with your email and password.</p></div>
     <a class="lgn-strip lgn-stripS" id="taBack" role="button" tabindex="0"><b>Student?</b> This is the teacher area. <u>Go to the Student Login Area</u> <span aria-hidden="true">&rarr;</span></a>
-    <p class="sub" style="text-align:center">Run class games, see your students' scores, reset student PINs, and switch games on or off for your class.</p>
+    <p class="sub" id="taBlurb" style="text-align:center">Run class games, see your students' scores, reset student PINs, and switch games on or off for your class.</p>
     <div id="taForm">
-      <div class="seg"><button id="taModeIn" class="on" type="button">Sign in</button><button id="taModeUp" type="button">Create account</button></div>
-      <div id="taUpOnly" hidden>
-        <div class="field"><label for="taName">Your name <small>(students will see this)</small></label><input type="text" id="taName" maxlength="60" placeholder="Mr. Turner" autocomplete="name"></div>
-        <div class="field"><label for="taSchool">School <small>(optional)</small></label><input type="text" id="taSchool" maxlength="80" autocomplete="organization"></div>
-      </div>
+      <div class="seg" id="taSeg"><button id="taModeIn" class="on" type="button">Sign in</button><button id="taModeUp" type="button">Create account</button></div>
       <div class="field"><label for="taEmail">Email</label><input type="email" id="taEmail" autocomplete="email" autocapitalize="off" spellcheck="false"></div>
       <div class="field"><label for="taPass">Password <small id="taPassHint" hidden>(at least 8 characters)</small></label><div class="pw"><input type="password" id="taPass" autocomplete="current-password"><button type="button" class="pw-eye" data-for="taPass" aria-label="Show password" aria-pressed="false"></button></div></div>
-      <label class="fb-agree" id="taAgreeRow" hidden><input type="checkbox" id="taAgree"><span>I am a teacher or school staff member. I will follow my school's student privacy rules. Students only use a nickname and a PIN, never their full name. <a href="/privacy/" target="_blank" rel="noopener">Privacy and student data</a></span></label>
+      <div id="taUpOnly" hidden>
+        <div class="field"><label for="taName">Name your students call you</label><input type="text" id="taName" maxlength="60" placeholder="Mr. Turner" autocomplete="name"></div>
+        <div class="field" hidden><label for="taSchool">School <small>(optional)</small></label><input type="text" id="taSchool" maxlength="80" autocomplete="organization"></div>
+      </div>
+      <label class="fb-agree" id="taAgreeRow" hidden><input type="checkbox" id="taAgree"><span>I'm a teacher or school staff, and I'll follow my school's student privacy rules. Students only use a nickname and a PIN, never their full name. <a href="/privacy/" target="_blank" rel="noopener">Privacy</a></span></label>
       <div class="msg bad" id="taMsg"></div>
       <button class="btn" id="taGo" type="button" style="width:100%">Sign in</button>
+      <div id="taUpFoot" hidden><p class="ta-quote">&ldquo;Students have to know the science to win, or they are learning it as they play.&rdquo;<br><b>Rebecca Horton, teacher</b></p><p style="text-align:center;margin:12px 0 0">Already have an account? <a class="tlink" id="taToIn" role="button" tabindex="0">Sign in</a></p></div>
       <p style="text-align:center;margin:12px 0 0" id="taForgotRow"><a class="tlink" id="taForgot" role="button" tabindex="0">Forgot your password?</a></p>
     </div>
     <div id="taCheck" hidden>
@@ -6234,7 +6235,10 @@ function tpxSignErr(t){const f=TPX_ERR.find(x=>x[0].test(t)),reason=f?f[1]:'othe
 function setTaMode(m){
   taMode=m;$('taModeIn').classList.toggle('on',m==='in');$('taModeUp').classList.toggle('on',m==='up');
   $('taUpOnly').hidden=$('taAgreeRow').hidden=$('taPassHint').hidden=(m!=='up');
-  $('taForgotRow').hidden=(m==='up');$('taGo').textContent=m==='up'?'Create my teacher account':'Sign in';
+  $('taForgotRow').hidden=(m==='up');$('taGo').textContent=m==='up'?'Start my free trial':'Sign in';
+  $('taH').textContent=m==='up'?'Start your free 7 days':'Teacher Login';
+  $('taSub').textContent=m==='up'?'Step 1 of 2: make your teacher account. $0 today, cancel anytime.':'Teachers only. Sign in with your email and password.';
+  $('taBack').hidden=$('taBlurb').hidden=$('taSeg').hidden=(m==='up');$('taUpFoot').hidden=(m!=='up');
   $('taPass').autocomplete=m==='up'?'new-password':'current-password';taMsg('');
   if(m==='up'){ttTeacherPx('ViewSignUpForm',null,true);taLog('form_view',true);}
 }
@@ -6253,7 +6257,7 @@ async function taSubmit(){
     if(pw.length<8)return taMsg('Use a password with at least 8 characters.');
     if(!$('taAgree').checked)return taMsg('Please tick the box to confirm.');
     const fix=taEmailFix(email);
-    if(fix&&taWarned!==email){taWarned=email;$('taEmail').value=fix;return taMsg(`Did you mean ${fix}? We fixed it for you. Tap Create my teacher account again. (If ${email} was right, change it back.)`);}
+    if(fix&&taWarned!==email){taWarned=email;$('taEmail').value=fix;return taMsg(`Did you mean ${fix}? We fixed it for you. Tap Start my free trial again. (If ${email} was right, change it back.)`);}
   }else if(!pw)return taMsg('Type your password.');
   taBusy=true;$('taGo').disabled=true;taMsg('Working…',true);
   try{
@@ -6350,7 +6354,7 @@ async function taSetPassword(){
   document.querySelectorAll('.pw-eye').forEach(b=>{const inp=$(b.dataset.for);
     const paint=()=>{const on=inp.type==='text';b.innerHTML=(on?shut:eye)+(on?'Hide':'Show');b.setAttribute('aria-pressed',on?'true':'false');b.setAttribute('aria-label',on?'Hide password':'Show password');};
     b.onclick=()=>{inp.type=inp.type==='password'?'text':'password';paint();inp.focus();};paint();});})();
-$('taModeIn').onclick=()=>setTaMode('in');$('taModeUp').onclick=()=>setTaMode('up');
+$('taModeIn').onclick=()=>setTaMode('in');$('taModeUp').onclick=()=>setTaMode('up');$('taToIn').onclick=()=>setTaMode('in');$('taToIn').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setTaMode('in');}});
 $('taGo').onclick=taSubmit;$('taForgot').onclick=taForgot;$('rcGo').onclick=taSetPassword;
 $('taCheckBack').onclick=()=>openTAuth();
 ['taEmail','taPass','taName','taSchool'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter')taSubmit();}));
