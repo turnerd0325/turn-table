@@ -3603,7 +3603,7 @@ button.pnwr .pnsw{width:34px;height:14px;border-radius:5px;box-shadow:inset 0 0 
 .td-up s{color:#8a94a8;margin-right:2px}.td-save{color:#14794a}
 .td-gatebtns{display:flex;flex-direction:column;align-items:center;gap:10px}
 .td-gate{max-width:640px}
-.pc{display:grid;grid-template-columns:1.25fr 1fr;gap:18px;align-items:start;text-align:left;margin:22px 0 20px}
+.pc{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:stretch;text-align:left;margin:22px 0 20px}
 .pc-card{position:relative;background:#fff;border:2px solid #e2e8f0;border-radius:18px;padding:16px 18px 18px}
 .pc-card.best{background:#fffaf0;border-color:#e8b23a;padding-top:22px}
 .pc-card.on{border-color:#1f9d55;box-shadow:0 0 0 2px #1f9d55,0 10px 26px rgba(12,22,48,.1)}
@@ -3614,16 +3614,12 @@ button.pnwr .pnsw{width:34px;height:14px;border-radius:5px;box-shadow:inset 0 0 
 .on .pc-dot{border-color:#1f9d55}.on .pc-dot::after{content:"";width:12px;height:12px;border-radius:50%;background:#1f9d55}
 .pc-name{flex:1;font-size:19px;font-weight:800}.pc-price{white-space:nowrap;font-size:14px;color:#334155}.pc-price b{font-size:25px;font-weight:800;color:#0f172a}
 .pc-code{margin:2px 0 10px;font-size:14px;color:#14794a;font-weight:700}
-.pc-sec{margin:14px 0 6px;font-size:15.5px;font-weight:800;color:#0f172a}
 .pc ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:7px}
 .pc li{position:relative;padding-left:25px;font-size:14.5px;line-height:1.4;color:#334155}.pc li b{color:#0f172a}
 .pc li::before{content:"✓";position:absolute;left:3px;top:0;color:#14794a;font-weight:900}
-.pc-acad{margin-top:16px;padding:2px 14px 14px;border-radius:14px;background:#ece9ff}.pc-acad li b{display:block}
-.pc-why{margin:0;font-size:14px;line-height:1.4;color:#334155}.pc-note{margin:10px 0 0;font-size:12.5px;line-height:1.4;color:#475569}
-.pc-up{margin:12px 0 0;padding-top:10px;border-top:1px solid #e2e8f0;font-size:14px;font-weight:700;color:#0f172a}
+.pc-terms{margin:10px auto 0;font-size:14px;line-height:1.45;color:#334155;max-width:44ch}
 .td-gate{max-width:820px}
-.pc-stick{display:none}
-@media (max-width:700px){.pc{grid-template-columns:1fr}.pc-stick{display:block;position:sticky;bottom:0;z-index:5;margin:14px -16px -26px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1.5px solid #e2e8f0;border-radius:0 0 16px 16px}.pc-stick .btn{width:100%}body:has(#s-tdash:not([hidden]) .pc-stick) .tth-fab{bottom:88px}}
+@media (max-width:700px){.pc{grid-template-columns:1fr}}
 .td-steps{list-style:none;margin:6px 0 12px;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:left}
 .td-steps li{background:#f5f7fb;border:1.5px solid #e2e8f0;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.35;color:#334155}
 .td-steps li b{display:block;font-size:13px;text-transform:uppercase;letter-spacing:.4px;color:#0f172a;margin-bottom:3px}
@@ -6452,55 +6448,36 @@ function renderCardGate(T){
   const per=monthly?'monthly':'annual',swapTo=bundle?'turntable':'bundle',swapDiff=TT_PRICE.bundle[per]-TT_PRICE.turntable[per];
   const swap=()=>{try{sessionStorage.setItem('tt_copref',JSON.stringify({plan:swapTo,billing:per}));}catch(e){}ttTeacherPx('CardPagePlanSwap',{to:swapTo},true);renderCardGate(T);};
   const promo=monthly?null:ttPromoNow();
-  const step=(when,what,cls)=>h('li',{class:cls||''},h('b',null,when),h('span',null,what));
   /* Two plans, Bundle first. What each one includes, and the price with today's code. */
   const pick=to=>{if((to==='bundle')!==bundle)swap();};
-  const first=k=>promo?h('p',{class:'pc-code'},`$${(TT_PRICE[k][per]*(1-promo.pct/100)).toFixed(2)} your first year with code `,h('b',null,promo.code)):null;
-  const li=(t,d)=>h('li',null,d?h('b',null,t):null,d||t);
+  const first=k=>promo?h('p',{class:'pc-code'},`$${(TT_PRICE[k][per]*(1-promo.pct/100)).toFixed(2)} first year with code `,h('b',null,promo.code)):null;
+  const li=t=>h('li',null,t);
   const head=(k,name)=>h('button',{class:'pc-head',type:'button',role:'radio','aria-checked':String((k==='bundle')===bundle),onclick:()=>pick(k)},
     h('span',{class:'pc-dot','aria-hidden':'true'}),h('span',{class:'pc-name'},name),h('span',{class:'pc-price'},h('b',null,'$'+TT_PRICE[k][per]),monthly?' / month':' / year'));
   const plans=h('div',{class:'pc',role:'radiogroup','aria-label':'Choose your plan'},
     h('div',{class:'pc-card best'+(bundle?' on':'')},
-      h('span',{class:'pc-flag'},monthly?'Best value':'Best value: save $35 a year'),
+      h('span',{class:'pc-flag'},monthly?'Best value':'Best value: save $35'),
       head('bundle','The Bundle'),first('bundle'),
-      h('ul',null,h('li',null,h('b',null,'Everything in Turn-Table'))),
-      h('p',{class:'pc-sec'},'Plus The Science Hook Lab'),
-      h('ul',null,li('Lesson opener generator: pick a topic, get a ready-to-teach hook'),li('Matching worksheets, slides, quizzes and full lesson bundles')),
-      h('div',{class:'pc-acad'},
-        h('p',{class:'pc-sec'},'Plus the full Hook Lab Academy'),
-        h('p',{class:'pc-why'},'The recipe behind every hook: how to get students curious first, then teach.'),
-        h('ul',null,
-          li('The 6-module PDF course','How to find the hook in any topic and turn it into a question students want to answer'),
-          li('The Hook Bank','25 ready-to-use class openers with scripts'),
-          li('Student Curiosity Workbook','Printable pages to notice, wonder, predict and explain')),
-        h('p',{class:'pc-note'},'Read it all online during your trial. Workbook printing unlocks when your membership starts.'))),
+      h('ul',null,li('Everything in Turn-Table'),li('AI lesson hooks, slides and worksheets'),
+        h('li',null,h('b',null,'Hook Academy: '),'PDF course, Hook Bank and student workbook'))),
     h('div',{class:'pc-card'+(bundle?'':' on')},
       head('turntable','Turn-Table'),first('turntable'),
-      h('ul',null,li('All 41 NGSS-aligned middle school science games'),li('Live Quiz and Quiz Board Maker for the whole class'),li('Pre-Tests and Post-Tests with growth reports'),li('See who needs a reteach, student by student'),li('6 classes and 130 students')),
-      bundle?null:h('p',{class:'pc-up'},`The Bundle adds the Hook Lab and the whole Academy for $${swapDiff} more a ${monthly?'month':'year'}.`)));
+      h('ul',null,li('All 41 science games'),li('Live Quiz, Pre/Post-Tests and reports'))));
   body.replaceChildren(h('div',{class:'card td-gate'},
     h('h2',null,T.card_skipped?`Your free day is over, ${T.name}`:`One more step, ${T.name}`),
-    h('p',{class:'lead'},'Pick your plan and start your 7-day free trial'),
-    h('p',{class:'td-nocharge'},'$0 today. Nothing is charged for 7 days.'),
+    h('p',{class:'td-nocharge'},'7 days free. $0 today.'),
     plans,
-    h('div',{class:'td-gatebtns'},h('button',{class:'btn good big',type:'button',onclick:()=>goCheckout()},`Start my free ${bundle?'Bundle':'Turn-Table'} trial: $0 today`),
-      h('p',{class:'td-secure'},'Secure checkout by Stripe. I never see your card number.'),
-      T.card_skipped?null:h('button',{class:'td-skip',type:'button',onclick:e=>skipCard(e.currentTarget)},'Not ready? Try it free for 1 day, no card')),
-    promo?h('p',{class:'td-promo'},h('b',null,promo.label+': '),'use code ',h('b',{class:'td-pcode'},promo.code),` for ${promo.pct}% off your first year${promo.ends?` (${promo.ends})`:''}. Tap "Add promotion code" on the next page.`):null,
-    h('ol',{class:'td-steps'},
-      step('Today',bundle?'Every game and the Hook Lab unlock. $0.':'Every game, Class Games and Pre/Post-Tests unlock. $0.','now'),
-      step(fmt(end),`Trial ends. ${price}${priceNote} starts, unless you cancel.`),
-      monthly?null:step('If you’re charged','Changed your mind? Tell me within 14 days for a full refund.')),
-    h('p',{class:'td-cancel'},h('b',null,'Cancel in seconds, online. '),`Tap Manage billing on your dashboard any time before ${fmt(end)} and you pay nothing. No phone call, no email needed.`),
-    h('p',{class:'td-email'},'Questions before you start? Text me at ',h('a',{href:'sms:+15182456916'},'(518) 245-6916')),
+    h('div',{class:'td-gatebtns'},h('button',{class:'btn good big',type:'button',onclick:()=>goCheckout()},'Start my free trial: $0 today'),
+      h('p',{class:'pc-terms'},`${price}${priceNote} starts ${fmt(end)}. Cancel online before then and pay nothing.`,monthly?'':' 14-day refund after that.'),
+      promo?h('p',{class:'pc-terms'},'Add code ',h('b',{class:'td-pcode'},promo.code),` on the next page${promo.ends?` (${promo.ends})`:''}.`):null,
+      T.card_skipped?null:h('button',{class:'td-skip',type:'button',onclick:e=>skipCard(e.currentTarget)},'Not ready? Try 1 day free, no card')),
     h('div',{class:'td-trust'},
       h('img',{src:'/welcome/img/dennis.webp',alt:'Dennis Turner',width:56,height:56,loading:'lazy'}),
       h('div',null,
-        h('p',null,h('b',null,'Made by Dennis Turner, '),'a 7th grade science teacher in New York. Questions? ',h('a',{href:'mailto:dennisturner@thesciencehooklab.com',onclick:()=>ttTeacherPx('CardPageEmailMe',null,true)},'Email me'),'.'),
-        h('p',null,'Students join with a class code and a made-up nickname: no student emails or real names, and no ads or tracking on student screens. ',h('a',{href:'/privacy/#laws',target:'_blank',rel:'noopener',onclick:()=>ttTeacherPx('CardPagePrivacy',null,true)},'Privacy, FERPA and COPPA')))),
-    h('p',{class:'td-email'},'Your account email: ',h('b',null,T.email||''),' ',T.card_skipped?null:h('a',{href:'#',onclick:e=>{e.preventDefault();ttTeacherPx('CardPageStartOver',null,true);taStartOver(T);}},'Typo? Start over'),' · ',h('a',{href:'#',onclick:e=>{e.preventDefault();ttTeacherPx('CardPageSignOut',null,true);taLogout();}},'Sign out')),
-    /* Phones: keep the button in reach while they read the two plans. */
-    h('div',{class:'pc-stick'},h('button',{class:'btn good big',type:'button',onclick:()=>goCheckout()},`Start my free trial: $0 today`))));
+        h('p',null,h('b',null,'Made by Dennis Turner, '),'7th grade science teacher.'),
+        h('p',null,'Questions? Text ',h('a',{href:'sms:+15182456916'},'(518) 245-6916'),' or ',h('a',{href:'mailto:dennisturner@thesciencehooklab.com',onclick:()=>ttTeacherPx('CardPageEmailMe',null,true)},'email me'),'.'),
+        h('p',null,'No student emails or real names. ',h('a',{href:'/privacy/#laws',target:'_blank',rel:'noopener',onclick:()=>ttTeacherPx('CardPagePrivacy',null,true)},'Privacy')))),
+    h('p',{class:'td-email'},h('b',null,T.email||''),' ',T.card_skipped?null:h('a',{href:'#',onclick:e=>{e.preventDefault();ttTeacherPx('CardPageStartOver',null,true);taStartOver(T);}},'Typo? Start over'),' · ',h('a',{href:'#',onclick:e=>{e.preventDefault();ttTeacherPx('CardPageSignOut',null,true);taLogout();}},'Sign out'))));
 }
 /* Stripe billing portal on the Science Hook Lab (manage card, cancel). */
 async function openBilling(){const r=await tcall('tt_t_checkout_token');if(!r||!r.token)return;
